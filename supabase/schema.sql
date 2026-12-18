@@ -1,0 +1,344 @@
+-- ICTassen — Supabase-schema (Modus B van de sync-adapter)
+-- ---------------------------------------------------------------------------
+-- Draai dit één keer in Supabase > SQL Editor. Het script is idempotent waar dat kan.
+--
+-- Privacy-ontwerp (zie docs/privacy-docent.md):
+--   * Er staan GEEN echte namen, e-mailadressen of IP-adressen van leerlingen in deze database.
+--   * Leerlingen hebben geen Supabase-account. Ze loggen in met klascode + schuilnaam + 3-cijferige
+--     code via de functie student_login(). Die geeft een sessietoken terug (12 uur geldig).
+--   * Leerlingen kunnen GEEN tabel direct lezen of schrijven. Alles loopt via de student_*-functies
+--     hieronder, die het token controleren en alleen de eigen rij aanraken.
+--   * Docenten zijn gewone Supabase Auth-gebruikers die in public.teachers staan. Alleen zij komen
+--     via Row Level Security bij de tabellen.
+--   * classroom_state (pauze, geluidsslot) is voor iedereen leesbaar, zodat leerlingschermen live
+--     kunnen meeluisteren. Er staat niets persoonlijks in.
+-- ---------------------------------------------------------------------------
+
+create extension if not exists pgcrypto with schema extensions;
+
+-- ---------------------------------------------------------------- tabellen
+
+create table if not exists public.teachers (
+  user_id      uuid primary key references auth.users (id) on delete cascade,
+  display_name text check (char_length(display_name) <= 60),
+  created_at   timestamptz not null default now()
+);
+
+create table if not exists public.classes (
+  id          uuid primary key default gen_random_uuid(),
+  code        text not null unique check (code ~ '^[A-Z0-9+]{2,12}$'),   -- bijv. H1A, A1B+G1A
+  name        text check (char_length(name) <= 60),
+  school_year text check (school_year ~ '^\d{4}-\d{4}$'),                -- bijv. 2026-2027
+  status      text not null default 'active' check (status in ('active', 'blocked', 'archived')),
+  created_at  timestamptz not null default now()
+);
+
+create table if not exists public.students (
+  id            uuid primary key default gen_random_uuid(),
+  class_id      uuid not null references public.classes (id) on delete cascade,
+  pseudonym     text not null check (char_length(pseudonym) between 2 and 24),
+  pin_hash      text not null,
+  status        text not null default 'active' check (status in ('active', 'blocked', 'archived')),
+  avatar        jsonb not null default '{}'::jsonb check (pg_column_size(avatar) < 4096),
+  xp            integer not null default 0 check (xp >= 0),
+  badges        text[] not null default '{}',
+  streak_days   smallint not null default 0,
+  last_active   date,
+  failed_logins smallint not null default 0,
+  locked_until  timestamptz,
+  created_at    timestamptz not null default now(),
+  unique (class_id, pseudonym)
+);
+
+create table if not exists public.student_sessions (
+  token      uuid primary key default gen_random_uuid(),
+  student_id uuid not null references public.students (id) on delete cascade,
+  created_at timestamptz not null default now(),
+  expires_at timestamptz not null default now() + interval '12 hours'
+);
+create index if not exists student_sessions_student_idx on public.student_sessions (student_id);
+
+-- Eén rij met class_id NULL = globale stand voor alle klassen; één rij per klas mag de globale overrulen.
+create table if not exists public.classroom_state (
+  id                bigint generated always as identity primary key,
+  class_id          uuid unique references public.classes (id) on delete cascade,
+  paused            boolean not null default false,
+  pause_message     text check (char_length(pause_message) <= 140),
+  sound_locked      boolean not null default true,
+  home_mode_allowed boolean not null default false,
+  active_lesson     text check (active_lesson ~ '^les-\d{2}$'),
+  lesson_phase      text check (lesson_phase in ('start', 'kern', 'pauze', 'exit')),
+  updated_at        timestamptz not null default now()
+);
+create unique index if not exists classroom_state_one_global on public.classroom_state ((class_id is null)) where class_id is null;
+
+create table if not exists public.progress (
+  student_id   uuid not null references public.students (id) on delete cascade,
+  module_id    text not null check (module_id ~ '^[a-z0-9-]{2,40}$'),
+  level        text not null check (level in ('starter', 'pro', 'master', 'eindeloos')),
+  best_score   integer not null default 0 check (best_score >= 0),
+  stars        smallint not null default 0 check (stars between 0 and 3),
+  attempts     integer not null default 0,
+  completed_at timestamptz,
+  updated_at   timestamptz not null default now(),
+  primary key (student_id, module_id, level)
+);
+
+create table if not exists public.exit_tickets (
+  id         uuid primary key default gen_random_uuid(),
+  student_id uuid not null references public.students (id) on delete cascade,
+  class_id   uuid not null references public.classes (id) on delete cascade,
+  lesson_id  text not null check (lesson_id ~ '^les-\d{2}$'),
+  mood       smallint not null check (mood between 1 and 5),
+  learned    text check (char_length(learned) <= 200),
+  needs      text check (char_length(needs) <= 200),
+  created_at timestamptz not null default now(),
+  unique (student_id, lesson_id)
+);
+create index if not exists exit_tickets_class_lesson_idx on public.exit_tickets (class_id, lesson_id);
+
+-- ---------------------------------------------------------------- docentcheck
+
+create or replace function public.is_teacher()
+returns boolean
+language sql stable security definer set search_path = public
+as $$ select exists (select 1 from public.teachers where user_id = auth.uid()) $$;
+
+-- ---------------------------------------------------------------- RLS
+
+alter table public.teachers         enable row level security;
+alter table public.classes          enable row level security;
+alter table public.students         enable row level security;
+alter table public.student_sessions enable row level security;
+alter table public.classroom_state  enable row level security;
+alter table public.progress         enable row level security;
+alter table public.exit_tickets     enable row level security;
+
+drop policy if exists teachers_self on public.teachers;
+create policy teachers_self on public.teachers for select to authenticated using (user_id = auth.uid());
+
+drop policy if exists classes_teacher on public.classes;
+create policy classes_teacher on public.classes for all to authenticated using (public.is_teacher()) with check (public.is_teacher());
+
+drop policy if exists students_teacher on public.students;
+create policy students_teacher on public.students for all to authenticated using (public.is_teacher()) with check (public.is_teacher());
+
+drop policy if exists sessions_teacher on public.student_sessions;
+create policy sessions_teacher on public.student_sessions for all to authenticated using (public.is_teacher()) with check (public.is_teacher());
+
+drop policy if exists progress_teacher on public.progress;
+create policy progress_teacher on public.progress for all to authenticated using (public.is_teacher()) with check (public.is_teacher());
+
+drop policy if exists tickets_teacher on public.exit_tickets;
+create policy tickets_teacher on public.exit_tickets for all to authenticated using (public.is_teacher()) with check (public.is_teacher());
+
+drop policy if exists state_read_all on public.classroom_state;
+create policy state_read_all on public.classroom_state for select to anon, authenticated using (true);
+drop policy if exists state_teacher_write on public.classroom_state;
+create policy state_teacher_write on public.classroom_state for all to authenticated using (public.is_teacher()) with check (public.is_teacher());
+
+-- Realtime: leerlingschermen luisteren naar wijzigingen in de pauze/geluidsstand.
+do $$ begin
+  alter publication supabase_realtime add table public.classroom_state;
+exception when duplicate_object then null; end $$;
+
+-- ---------------------------------------------------------------- leerlingfuncties (anon)
+
+-- Interne helper: geldig token -> leerling. Blokkering van leerling of klas werkt direct.
+create or replace function public._student_from_token(p_token uuid)
+returns public.students
+language plpgsql stable security definer set search_path = public
+as $$
+declare s public.students;
+begin
+  select st.* into s
+  from public.student_sessions ss
+  join public.students st on st.id = ss.student_id
+  join public.classes c on c.id = st.class_id
+  where ss.token = p_token and ss.expires_at > now()
+    and st.status = 'active' and c.status = 'active';
+  if not found then raise exception 'sessie_ongeldig' using errcode = '28000'; end if;
+  return s;
+end $$;
+revoke all on function public._student_from_token(uuid) from public, anon, authenticated;
+
+-- Schuilnamen van een actieve klas, voor de kies-je-naam-knoppen op het loginscherm.
+create or replace function public.class_roster(p_class_code text)
+returns table (pseudonym text)
+language sql stable security definer set search_path = public
+as $$
+  select st.pseudonym from public.students st join public.classes c on c.id = st.class_id
+  where c.code = upper(p_class_code) and c.status = 'active' and st.status = 'active'
+  order by st.pseudonym
+$$;
+
+-- Geeft {token, student} of {error: klas_niet_actief | onbekend | geblokkeerd | even_wachten | onjuiste_code}.
+-- Na 5 foute codes op rij staat de schuilnaam 2 minuten op slot (tegen raden en verkeerd klikken).
+create or replace function public.student_login(p_class_code text, p_pseudonym text, p_pin text)
+returns json
+language plpgsql volatile security definer set search_path = public, extensions
+as $$
+declare s public.students; c public.classes; t uuid;
+begin
+  select * into c from public.classes where code = upper(p_class_code);
+  if not found or c.status <> 'active' then return json_build_object('error', 'klas_niet_actief'); end if;
+  select * into s from public.students where class_id = c.id and pseudonym = p_pseudonym;
+  if not found then return json_build_object('error', 'onbekend'); end if;
+  if s.status <> 'active' then return json_build_object('error', 'geblokkeerd'); end if;
+  if s.locked_until is not null and s.locked_until > now() then return json_build_object('error', 'even_wachten'); end if;
+
+  if s.pin_hash <> crypt(p_pin, s.pin_hash) then
+    update public.students
+       set failed_logins = failed_logins + 1,
+           locked_until  = case when failed_logins + 1 >= 5 then now() + interval '2 minutes' end
+     where id = s.id;
+    -- Geen raise: dan zou de teller-update worden teruggedraaid.
+    return json_build_object('error', 'onjuiste_code');
+  end if;
+
+  update public.students
+     set failed_logins = 0, locked_until = null,
+         streak_days = case when last_active = current_date - 1 then streak_days + 1
+                            when last_active = current_date then streak_days else 1 end,
+         last_active = current_date
+   where id = s.id returning * into s;
+  delete from public.student_sessions where student_id = s.id and expires_at < now();
+  insert into public.student_sessions (student_id) values (s.id) returning token into t;
+
+  return json_build_object('token', t, 'student', json_build_object(
+    'id', s.id, 'pseudonym', s.pseudonym, 'class_id', c.id, 'class_code', c.code,
+    'avatar', s.avatar, 'xp', s.xp, 'badges', s.badges, 'streak_days', s.streak_days));
+end $$;
+
+create or replace function public.student_me(p_token uuid)
+returns json
+language plpgsql stable security definer set search_path = public
+as $$
+declare s public.students;
+begin
+  s := public._student_from_token(p_token);
+  return json_build_object(
+    'id', s.id, 'pseudonym', s.pseudonym, 'class_id', s.class_id,
+    'avatar', s.avatar, 'xp', s.xp, 'badges', s.badges, 'streak_days', s.streak_days,
+    'progress', coalesce((select json_agg(json_build_object('module_id', module_id, 'level', level,
+                    'best_score', best_score, 'stars', stars, 'completed_at', completed_at))
+                  from public.progress where student_id = s.id), '[]'::json));
+end $$;
+
+-- XP-winst per aanroep is begrensd, zodat een gemanipuleerde client niet onbeperkt XP kan geven.
+create or replace function public.student_save_progress(
+  p_token uuid, p_module text, p_level text, p_score integer, p_stars integer, p_xp_gain integer, p_badges text[] default '{}')
+returns json
+language plpgsql volatile security definer set search_path = public
+as $$
+declare s public.students; gain integer := least(greatest(coalesce(p_xp_gain, 0), 0), 250);
+begin
+  s := public._student_from_token(p_token);
+  insert into public.progress as p (student_id, module_id, level, best_score, stars, attempts, completed_at)
+  values (s.id, p_module, p_level, greatest(p_score, 0), least(greatest(p_stars, 0), 3), 1,
+          case when p_stars > 0 then now() end)
+  on conflict (student_id, module_id, level) do update
+     set best_score   = greatest(p.best_score, excluded.best_score),
+         stars        = greatest(p.stars, excluded.stars),
+         attempts     = p.attempts + 1,
+         completed_at = coalesce(p.completed_at, excluded.completed_at),
+         updated_at   = now();
+  update public.students
+     set xp = xp + gain,
+         badges = (select coalesce(array_agg(distinct b), '{}') from unnest(badges || coalesce(p_badges, '{}')) b
+                   where b ~ '^[a-z0-9-]{2,40}$')
+   where id = s.id returning * into s;
+  return json_build_object('xp', s.xp, 'badges', s.badges);
+end $$;
+
+create or replace function public.student_update_avatar(p_token uuid, p_avatar jsonb)
+returns void
+language plpgsql volatile security definer set search_path = public
+as $$
+declare s public.students;
+begin
+  s := public._student_from_token(p_token);
+  if pg_column_size(p_avatar) >= 4096 then raise exception 'avatar_te_groot'; end if;
+  update public.students set avatar = p_avatar where id = s.id;
+end $$;
+
+create or replace function public.student_submit_exit_ticket(
+  p_token uuid, p_lesson text, p_mood integer, p_learned text, p_needs text)
+returns void
+language plpgsql volatile security definer set search_path = public
+as $$
+declare s public.students;
+begin
+  s := public._student_from_token(p_token);
+  insert into public.exit_tickets (student_id, class_id, lesson_id, mood, learned, needs)
+  values (s.id, s.class_id, p_lesson, p_mood, left(p_learned, 200), left(p_needs, 200))
+  on conflict (student_id, lesson_id) do update
+     set mood = excluded.mood, learned = excluded.learned, needs = excluded.needs, created_at = now();
+end $$;
+
+create or replace function public.student_logout(p_token uuid)
+returns void
+language sql volatile security definer set search_path = public
+as $$ delete from public.student_sessions where token = p_token $$;
+
+-- ---------------------------------------------------------------- docentfuncties
+
+-- Bulk toevoegen: p_rows = [{"pseudonym":"NeonVos","pin":"482"}, ...]
+create or replace function public.teacher_add_students(p_class_id uuid, p_rows jsonb)
+returns integer
+language plpgsql volatile security definer set search_path = public, extensions
+as $$
+declare n integer;
+begin
+  if not public.is_teacher() then raise exception 'geen_docent' using errcode = '42501'; end if;
+  insert into public.students (class_id, pseudonym, pin_hash)
+  select p_class_id, trim(r->>'pseudonym'), crypt(r->>'pin', gen_salt('bf'))
+  from jsonb_array_elements(p_rows) r
+  where (r->>'pin') ~ '^\d{3}$'
+  on conflict (class_id, pseudonym) do nothing;
+  get diagnostics n = row_count;
+  return n;
+end $$;
+
+create or replace function public.teacher_reset_pin(p_student_id uuid, p_pin text)
+returns void
+language plpgsql volatile security definer set search_path = public, extensions
+as $$
+begin
+  if not public.is_teacher() then raise exception 'geen_docent' using errcode = '42501'; end if;
+  if p_pin !~ '^\d{3}$' then raise exception 'pin_moet_3_cijfers'; end if;
+  update public.students set pin_hash = crypt(p_pin, gen_salt('bf')), failed_logins = 0, locked_until = null
+   where id = p_student_id;
+end $$;
+
+-- ---------------------------------------------------------------- rechten
+
+revoke all on all tables in schema public from anon;
+grant select on public.classroom_state to anon;
+grant execute on function public.class_roster(text)                                              to anon, authenticated;
+grant execute on function public.student_login(text, text, text)                                to anon, authenticated;
+grant execute on function public.student_me(uuid)                                                to anon, authenticated;
+grant execute on function public.student_save_progress(uuid, text, text, integer, integer, integer, text[]) to anon, authenticated;
+grant execute on function public.student_update_avatar(uuid, jsonb)                              to anon, authenticated;
+grant execute on function public.student_submit_exit_ticket(uuid, text, integer, text, text)    to anon, authenticated;
+grant execute on function public.student_logout(uuid)                                            to anon, authenticated;
+revoke execute on function public.teacher_add_students(uuid, jsonb) from public, anon;
+revoke execute on function public.teacher_reset_pin(uuid, text)    from public, anon;
+grant  execute on function public.teacher_add_students(uuid, jsonb) to authenticated;
+grant  execute on function public.teacher_reset_pin(uuid, text)    to authenticated;
+
+-- ---------------------------------------------------------------- startdata
+
+insert into public.classroom_state (class_id, sound_locked) values (null, true)
+on conflict do nothing;
+
+insert into public.classes (code, name, school_year) values
+  ('A1A', 'A1A', '2026-2027'),
+  ('A1B+G1A', 'A1B + G1A', '2026-2027'),
+  ('H1A', 'H1A', '2026-2027'),
+  ('H1B', 'H1B', '2026-2027')
+on conflict (code) do nothing;
+
+-- Jezelf docent maken (eenmalig, na aanmaken van je account in Authentication > Users):
+--   insert into public.teachers (user_id, display_name)
+--   select id, 'Docent' from auth.users where email = '<jouw e-mailadres>';

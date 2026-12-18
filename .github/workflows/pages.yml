@@ -1,0 +1,54 @@
+name: Controleren en publiceren
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Module-register controleren
+        run: node tools/check-register.mjs
+      - name: Syntaxcheck JavaScript
+        run: find js tools -name '*.js' -o -name '*.mjs' | xargs -n1 node --check
+      - name: Geen leerlingbestanden in de repo
+        run: |
+          if git ls-files | grep -Ei '\.(xlsx|xls|csv)$'; then
+            echo "Spreadsheets/CSV horen niet in de repo (mogelijk leerlinggegevens)."; exit 1
+          fi
+
+  deploy:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: check
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: pages
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@v7
+      - name: Site samenstellen (alleen publieke bestanden)
+        run: |
+          mkdir _site
+          cp -r index.html .nojekyll css js assets _site/
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v5

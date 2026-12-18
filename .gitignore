@@ -1,0 +1,11 @@
+# Leerlinggegevens en exports horen NOOIT in deze repo.
+*.xlsx
+*.xls
+*.csv
+export-*.json
+koppeltabel*
+
+.DS_Store
+node_modules/
+_site/
+.env
