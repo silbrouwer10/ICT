@@ -46,12 +46,19 @@ export function renderModule(root, id) {
         }).join('')}
       </ul>
     </section>
-    <section class="stage" hidden><div class="stage__root"></div></section>`;
+    <section class="stage" hidden>
+      <div class="stage__bar">
+        <button type="button" class="btn btn--ghost" data-act="leave">${icon('arrow-right', { size: 16 })} Ander niveau</button>
+        <b>${esc(m.titel)}</b><span class="stage__level"></span>
+      </div>
+      <div class="stage__root"></div>
+    </section>`;
 
   const stage = root.querySelector('.stage');
   root.querySelectorAll('.levelbtn').forEach((btn) => btn.addEventListener('click', async () => {
     if (m.status === 'gepland') { feedback.hint('Deze missie is nog in aanbouw. Kies er een andere in de hub.'); return; }
     const level = btn.dataset.level;
+    stage.querySelector('.stage__level').textContent = NIVEAUS.find((n) => n.id === level)?.label || level;
     try {
       stage.hidden = false;
       root.querySelector('.module-detail').hidden = true;
@@ -71,6 +78,11 @@ export function renderModule(root, id) {
       feedback.coach(e.message, { type: 'fout' });
     }
   }));
+
+  stage.querySelector('[data-act="leave"]').addEventListener('click', async () => {
+    await unmountActive();
+    renderModule(root, id); // opnieuw tekenen met de nieuwe sterren
+  });
 
   return () => unmountActive();
 }
