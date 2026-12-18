@@ -1,0 +1,74 @@
+// Uitwisselbare sync-adapter.
+// De rest van de app praat ALLEEN met dit object; welke backend erachter zit, bepaalt config.js.
+//
+// Contract (elke adapter implementeert dit, alle methodes zijn async):
+//
+//   Leerling
+//     roster(classCode)                          -> string[]  schuilnamen van een actieve klas
+//     login({ classCode, pseudonym, pin })       -> { ok: true, student } | { ok: false, error }
+//     me()                                       -> student | null   (null = sessie verlopen of geblokkeerd)
+//     logout()
+//     saveProgress({ moduleId, level, score, stars, xp, badges })  -> { xp, badges }
+//     saveAvatar(avatar)
+//     submitExitTicket({ lessonId, mood, learned, needs })
+//
+//   Live klasstatus (leerling en docent)
+//     getClassroomState(classId)                 -> { paused, pauseMessage, soundLocked, homeModeAllowed, activeLesson, lessonPhase }
+//     subscribeClassroomState(classId, cb)       -> unsubscribe()
+//
+//   Docent (Fase 2: beheerderspaneel)
+//     teacherLogin({ email, password }) / teacherLogout() / isTeacher()
+//     listClasses() / createClass({ code, name, schoolYear }) / setClassStatus(classId, status)
+//     listStudents(classId) / addStudents(classId, rows[{ pseudonym, pin }]) / setStudentStatus(studentId, status) / resetPin(studentId, pin)
+//     setClassroomState(classId | null, patch)   null = alle klassen
+//     listExitTickets({ classId?, lessonId? })
+//     exportAll()                                -> { classes, students, progress, exitTickets } zonder pin-hashes
+//
+// Foutcodes bij login: klas_niet_actief | onbekend | geblokkeerd | even_wachten | onjuiste_code | netwerk
+
+import { CONFIG } from './config.js';
+
+let adapterPromise = null;
+
+/** Geeft de actieve adapter. Wordt één keer geladen. */
+export function getSync() {
+  if (!adapterPromise) {
+    adapterPromise = (async () => {
+      const useCloud = CONFIG.mode === 'supabase' && CONFIG.supabase.url && CONFIG.supabase.anonKey;
+      if (CONFIG.mode === 'supabase' && !useCloud) {
+        console.warn('[sync] mode=supabase maar url/anonKey ontbreken; val terug op demo-modus.');
+      }
+      const mod = useCloud
+        ? await import('./adapters/supabase-adapter.js')
+        : await import('./adapters/local-adapter.js');
+      return mod.createAdapter(CONFIG);
+    })();
+  }
+  return adapterPromise;
+}
+
+/** Normaliseert de klasstatus: per-klas-rij wint van de globale rij, veld voor veld waar gezet. */
+export function mergeClassroomState(globalRow, classRow) {
+  const base = {
+    paused: false, pauseMessage: '', soundLocked: true, homeModeAllowed: false,
+    activeLesson: null, lessonPhase: null,
+  };
+  const pick = (row) => row && {
+    paused: row.paused, pauseMessage: row.pause_message ?? row.pauseMessage ?? '',
+    soundLocked: row.sound_locked ?? row.soundLocked, homeModeAllowed: row.home_mode_allowed ?? row.homeModeAllowed,
+    activeLesson: row.active_lesson ?? row.activeLesson ?? null, lessonPhase: row.lesson_phase ?? row.lessonPhase ?? null,
+  };
+  const g = pick(globalRow) || {};
+  const c = pick(classRow) || {};
+  return {
+    ...base,
+    ...strip(g),
+    ...strip(c),
+    // Pauze en geluidsslot: als de globale knop aan staat, geldt die altijd.
+    paused: Boolean(g.paused || c.paused),
+    soundLocked: Boolean(g.soundLocked ?? true) || Boolean(c.soundLocked),
+  };
+}
+function strip(o) {
+  return Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined && v !== null));
+}

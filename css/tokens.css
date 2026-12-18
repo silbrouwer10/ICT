@@ -1,0 +1,89 @@
+/* Design tokens — ICTassen
+ * Eén bron voor kleur, type, ruimte en beweging. Componenten gebruiken alleen deze variabelen.
+ * Dark Mode is standaard; [data-theme="light"] op <html> schakelt om.
+ */
+
+@font-face {
+  font-family: 'Space Grotesk';
+  src: url('../assets/fonts/space-grotesk-latin-wght-normal.woff2') format('woff2-variations');
+  font-weight: 300 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Inter';
+  src: url('../assets/fonts/inter-latin-wght-normal.woff2') format('woff2-variations');
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: url('../assets/fonts/jetbrains-mono-latin-400-normal.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+
+:root {
+  /* Merk-accenten (gelijk in beide thema's) */
+  --c-violet: #7c5cff;   /* primair: knoppen, focus, voortgang */
+  --c-volt:   #c6f432;   /* succes, XP, "gelukt" */
+  --c-cyan:   #3ddcff;   /* info, data, netwerk */
+  --c-coral:  #ff6b6b;   /* fout, waarschuwing, energie */
+  --c-amber:  #ffb547;   /* hint, badges, streak */
+
+  /* Oppervlakken — donker */
+  --bg:        #0a0c16;
+  --surface-1: #11142a;
+  --surface-2: #181c38;
+  --surface-3: #22274a;
+  --line:      rgba(255, 255, 255, 0.08);
+  --line-strong: rgba(255, 255, 255, 0.16);
+  --text:      #eef0ff;
+  --text-dim:  #a3a8c7;
+  --text-faint:#6b7097;
+  --on-accent: #0a0c16;
+  --glow: 0 0 0 1px rgba(124, 92, 255, 0.35), 0 8px 40px -8px rgba(124, 92, 255, 0.45);
+
+  /* Typografie */
+  --font-display: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
+  --font-body: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Code', monospace;
+  --fs-xs: 0.8125rem;
+  --fs-sm: 0.9375rem;
+  --fs-md: 1.0625rem;
+  --fs-lg: 1.375rem;
+  --fs-xl: clamp(1.75rem, 1.2rem + 2vw, 2.5rem);
+  --fs-hero: clamp(2.25rem, 1.4rem + 4vw, 4rem);
+
+  /* Ruimte en vorm */
+  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 24px; --s-6: 32px; --s-7: 48px; --s-8: 72px;
+  --r-sm: 8px; --r-md: 14px; --r-lg: 22px; --r-pill: 999px;
+  --tap: 48px; /* minimale klikhoogte (Chromebook-touch, tablets) */
+
+  /* Beweging */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --t-fast: 140ms; --t-med: 260ms; --t-slow: 520ms;
+
+  color-scheme: dark;
+}
+
+:root[data-theme='light'] {
+  --bg:        #f5f6fb;
+  --surface-1: #ffffff;
+  --surface-2: #eef0f8;
+  --surface-3: #e2e5f2;
+  --line:      rgba(10, 12, 22, 0.08);
+  --line-strong: rgba(10, 12, 22, 0.16);
+  --text:      #111326;
+  --text-dim:  #4a4f6e;
+  --text-faint:#80859f;
+  --c-volt:    #6f9900; /* donkerder voor contrast op wit */
+  --c-cyan:    #0091b8;
+  --c-amber:   #b86e00;
+  --glow: 0 0 0 1px rgba(124, 92, 255, 0.25), 0 8px 30px -10px rgba(124, 92, 255, 0.35);
+  color-scheme: light;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --t-fast: 0ms; --t-med: 0ms; --t-slow: 0ms; }
+}

@@ -1,0 +1,25 @@
+/* Live klasoverlay: "Kijk op het bord"-pauze. Ligt boven alles en vangt alle invoer af. */
+
+.overlay-pause {
+  position: fixed; inset: 0; z-index: 9999;
+  display: grid; place-items: center; padding: var(--s-6);
+  background: radial-gradient(ellipse at 50% 30%, #1a1540 0%, #07080f 70%);
+  color: #eef0ff; text-align: center;
+  opacity: 0; pointer-events: none;
+  transition: opacity var(--t-slow) var(--ease-out);
+}
+.overlay-pause[data-open='true'] { opacity: 1; pointer-events: all; }
+.overlay-pause__inner { display: grid; gap: var(--s-5); justify-items: center; max-width: 640px; }
+.overlay-pause__ring {
+  width: 120px; height: 120px; border-radius: 50%; display: grid; place-items: center;
+  border: 1px solid rgba(124, 92, 255, 0.5); color: var(--c-violet);
+  animation: breathe 4s ease-in-out infinite;
+}
+.overlay-pause h2 { font-size: var(--fs-hero); }
+.overlay-pause p { color: #a3a8c7; font-size: var(--fs-lg); }
+.overlay-pause__msg { padding: var(--s-4) var(--s-5); border-radius: var(--r-md); background: rgba(255, 255, 255, 0.06); color: #eef0ff; font-size: var(--fs-lg); }
+
+@keyframes breathe {
+  0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(124, 92, 255, 0.35); }
+  50% { transform: scale(1.06); box-shadow: 0 0 0 24px rgba(124, 92, 255, 0); }
+}

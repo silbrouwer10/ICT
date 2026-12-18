@@ -1,0 +1,31 @@
+{
+  "id": "les-01",
+  "titel": "Jij bent de programmeur",
+  "leerdoelen": ["22B-1", "22B-2", "22B-3"],
+  "fases": {
+    "start": {
+      "minuten": 4,
+      "type": "herken-de-fout",
+      "opdracht": "Dit stappenplan laat een robot een penalty nemen. Eén stap staat verkeerd. Sleep hem naar de goede plek.",
+      "stappen": ["Loop naar de bal", "Kies een hoek", "Schiet", "Kijk waar de keeper staat"],
+      "juisteVolgorde": [0, 3, 1, 2],
+      "feedbackGoed": "Klopt. Een algoritme werkt alleen als de stappen in een logische volgorde staan. Eerst kijken, dan kiezen.",
+      "feedbackHint": "Kun je een hoek kiezen als je nog niet weet waar de keeper staat?"
+    },
+    "kern": {
+      "modules": [
+        { "id": "strafschop-script", "niveau": "starter" }
+      ],
+      "vrijOntdekken": true
+    },
+    "exit": {
+      "leerkeuzes": [
+        "Ik snap wat een algoritme is",
+        "Ik kan een stappenplan in de goede volgorde zetten",
+        "Ik heb een herhaling (lus) gebruikt",
+        "Ik heb een als-dan-regel gebruikt"
+      ],
+      "vraagVolgendeLes": "Waar wil je volgende les meer uitleg over?"
+    }
+  }
+}
