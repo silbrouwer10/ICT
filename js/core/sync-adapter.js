@@ -4,12 +4,14 @@
 // Contract (elke adapter implementeert dit, alle methodes zijn async):
 //
 //   Leerling
+//     publicClasses()                            -> string[]  actieve klascodes
 //     roster(classCode)                          -> string[]  schuilnamen van een actieve klas
 //     login({ classCode, pseudonym, pin })       -> { ok: true, student } | { ok: false, error }
 //     me()                                       -> student | null   (null = sessie verlopen of geblokkeerd)
 //     logout()
 //     saveProgress({ moduleId, level, score, stars, xp, badges })  -> { xp, badges }
 //     saveAvatar(avatar)
+//     addBadges(badges[])                        -> string[]  alle badges na toekennen
 //     submitExitTicket({ lessonId, mood, learned, needs })
 //
 //   Live klasstatus (leerling en docent)

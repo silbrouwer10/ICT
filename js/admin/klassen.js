@@ -1,0 +1,140 @@
+// Klassen en schuilnamen beheren: toevoegen (ook in bulk), blokkeren, heractiveren, archiveren.
+import { icon } from '../core/icons.js';
+import { esc, guard, download } from '../core/ui.js';
+import { genereerSchuilnamen, parseSchuilnamen } from './schuilnamen.js';
+import { f, toCSV } from './util.js';
+
+const STATUS = { active: 'Actief', blocked: 'Geblokkeerd', archived: 'Gearchiveerd' };
+
+export async function renderKlassen(root, sync, toast) {
+  let classes = await sync.listClasses();
+  let selected = classes.find((c) => c.status !== 'archived')?.id || classes[0]?.id || null;
+  let showArchived = false;
+
+  const draw = async () => {
+    classes = await sync.listClasses();
+    const visible = classes.filter((c) => showArchived || c.status !== 'archived');
+    const cls = classes.find((c) => c.id === selected);
+    const students = cls ? await sync.listStudents(cls.id) : [];
+    root.innerHTML = `
+      <div class="adm-split">
+        <aside class="adm-card adm-classlist">
+          <h2>Klassen</h2>
+          <ul>${visible.map((c) => `
+            <li><button type="button" class="adm-class ${c.id === selected ? 'is-on' : ''}" data-id="${esc(c.id)}">
+              <b>${esc(c.code)}</b><span class="adm-status adm-status--${esc(c.status)}">${STATUS[c.status]}</span></button></li>`).join('')}
+          </ul>
+          <label class="adm-check"><input type="checkbox" data-act="archived" ${showArchived ? 'checked' : ''}> Toon gearchiveerd</label>
+          <form class="adm-newclass">
+            <input class="field" name="code" placeholder="Nieuwe klas, bijv. H1C" maxlength="12" pattern="[A-Za-z0-9+]{2,12}" required>
+            <button class="btn" type="submit">${icon('check', { size: 16 })} Toevoegen</button>
+          </form>
+        </aside>
+        <section class="adm-card adm-students">
+          ${cls ? `
+            <div class="adm-row">
+              <h2>${esc(cls.code)} <small>${students.length} schuilnamen</small></h2>
+              <div class="adm-actions">
+                ${cls.status !== 'active' ? `<button class="btn" data-class-status="active">${icon('check', { size: 16 })} Activeren</button>` : ''}
+                ${cls.status === 'active' ? `<button class="btn" data-class-status="blocked">${icon('lock', { size: 16 })} Hele klas blokkeren</button>` : ''}
+                ${cls.status !== 'archived' ? `<button class="btn btn--ghost" data-class-status="archived">Archiveren</button>` : ''}
+              </div>
+            </div>
+            <table class="adm-table">
+              <thead><tr><th>Schuilnaam</th><th>XP</th><th>Laatst actief</th><th>Status</th><th></th></tr></thead>
+              <tbody>${students.map((s) => `
+                <tr class="${s.status !== 'active' ? 'is-dim' : ''}">
+                  <td><b>${esc(s.pseudonym)}</b></td>
+                  <td>${f(s, 'xp') || 0}</td>
+                  <td>${esc(f(s, 'lastActive') || '—')}</td>
+                  <td><span class="adm-status adm-status--${esc(s.status)}">${STATUS[s.status]}</span></td>
+                  <td class="adm-td-actions">
+                    ${s.status === 'active'
+                      ? `<button class="btn btn--small" data-student="${esc(s.id)}" data-status="blocked">Blokkeren</button>`
+                      : `<button class="btn btn--small" data-student="${esc(s.id)}" data-status="active">Heractiveren</button>`}
+                    <button class="btn btn--small btn--ghost" data-pin="${esc(s.id)}" data-name="${esc(s.pseudonym)}">Nieuwe code</button>
+                  </td>
+                </tr>`).join('') || '<tr><td colspan="5" class="adm-muted">Nog geen schuilnamen in deze klas.</td></tr>'}
+              </tbody>
+            </table>
+            <details class="adm-bulk" ${students.length ? '' : 'open'}>
+              <summary>${icon('user-round', { size: 16 })} Schuilnamen toevoegen</summary>
+              <p class="adm-muted">Plak per regel <code>schuilnaam, code</code> (code = 3 cijfers), of laat de code weg en er wordt er een gemaakt. Je kunt ook schuilnamen laten genereren.</p>
+              <div class="adm-row">
+                <input class="field field--sm" type="number" min="1" max="40" value="26" data-field="count" aria-label="Aantal">
+                <button class="btn" data-act="generate">${icon('sparkles', { size: 16 })} Genereer schuilnamen</button>
+              </div>
+              <textarea class="field adm-textarea" data-field="bulk" rows="8" placeholder="NeonVos, 482&#10;PixelUil, 193&#10;TurboLynx"></textarea>
+              <p class="form-error" data-field="err"></p>
+              <button class="btn btn--primary" data-act="add">${icon('check', { size: 16 })} Toevoegen aan ${esc(cls.code)}</button>
+              <p class="adm-note">${icon('lock', { size: 14 })} Na toevoegen download je meteen een lijst met schuilnamen en codes. Koppel die <b>alleen lokaal</b> aan echte namen. Codes zijn daarna niet meer in te zien, alleen te vervangen.</p>
+            </details>` : '<p class="adm-muted">Maak eerst een klas aan.</p>'}
+        </section>
+      </div>`;
+    wire(cls, students);
+  };
+
+  const wire = (cls, students) => {
+    root.querySelectorAll('.adm-class').forEach((b) => b.addEventListener('click', () => { selected = b.dataset.id; draw(); }));
+    root.querySelector('[data-act="archived"]').addEventListener('change', (e) => { showArchived = e.target.checked; draw(); });
+    root.querySelector('.adm-newclass').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const code = e.target.code.value.trim().toUpperCase();
+      try {
+        const c = await sync.createClass({ code, name: code, schoolYear: schoolYear() });
+        selected = c.id; toast(`Klas ${code} toegevoegd.`); draw();
+      } catch (err) { toast(`Kon klas niet toevoegen: ${err.message}`); }
+    });
+    if (!cls) return;
+    root.querySelectorAll('[data-class-status]').forEach((b) => guard(b, async () => {
+      const st = b.dataset.classStatus;
+      if (st !== 'active' && !confirmInline(b, st === 'blocked' ? 'Zeker? Klik nog een keer om de hele klas te blokkeren.' : 'Klik nog een keer om te archiveren.')) return;
+      await sync.setClassStatus(cls.id, st); toast(`${cls.code}: ${STATUS[st].toLowerCase()}.`); draw();
+    }));
+    root.querySelectorAll('[data-student]').forEach((b) => guard(b, async () => {
+      await sync.setStudentStatus(b.dataset.student, b.dataset.status); draw();
+    }));
+    root.querySelectorAll('[data-pin]').forEach((b) => guard(b, async () => {
+      const pin = String(crypto.getRandomValues(new Uint32Array(1))[0] % 1000).padStart(3, '0');
+      await sync.resetPin(b.dataset.pin, pin);
+      toast(`Nieuwe code voor ${b.dataset.name}: ${pin}`, 15000);
+    }));
+    const bulk = root.querySelector('[data-field="bulk"]');
+    root.querySelector('[data-act="generate"]')?.addEventListener('click', () => {
+      const n = Math.max(1, Math.min(40, Number(root.querySelector('[data-field="count"]').value) || 1));
+      bulk.value = genereerSchuilnamen(n, students.map((s) => s.pseudonym)).map((r) => `${r.pseudonym}, ${r.pin}`).join('\n');
+    });
+    const addBtn = root.querySelector('[data-act="add"]');
+    if (addBtn) guard(addBtn, async () => {
+      const err = root.querySelector('[data-field="err"]');
+      const { rows, fouten } = parseSchuilnamen(bulk.value);
+      if (fouten.length) { err.textContent = fouten.slice(0, 3).join(' '); return; }
+      if (!rows.length) { err.textContent = 'Er staat nog niets in het tekstvak.'; return; }
+      const n = await sync.addStudents(cls.id, rows);
+      download(`schuilnamen-${cls.code}.csv`, toCSV(rows, [
+        { label: 'klas', get: () => cls.code }, { label: 'schuilnaam', get: (r) => r.pseudonym },
+        { label: 'code', get: (r) => r.pin }, { label: 'echte naam (alleen lokaal invullen)', get: () => '' },
+      ]), 'text/csv');
+      toast(`${n} schuilnamen toegevoegd${n < rows.length ? ` (${rows.length - n} bestonden al)` : ''}. De lijst is gedownload.`);
+      draw();
+    });
+  };
+
+  await draw();
+}
+
+function schoolYear(d = new Date()) {
+  const y = d.getMonth() >= 7 ? d.getFullYear() : d.getFullYear() - 1;
+  return `${y}-${y + 1}`;
+}
+
+/** Twee-klik-bevestiging zonder browserdialoog. */
+function confirmInline(btn, text) {
+  if (btn.dataset.armed === '1') return true;
+  btn.dataset.armed = '1';
+  const old = btn.innerHTML;
+  btn.textContent = text;
+  btn.classList.add('is-armed');
+  setTimeout(() => { if (btn.isConnected) { btn.dataset.armed = ''; btn.innerHTML = old; btn.classList.remove('is-armed'); } }, 4000);
+  return false;
+}

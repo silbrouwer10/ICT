@@ -7,23 +7,68 @@ import { LEERWENSEN } from '../data/leerwensen.js';
 import { KERNDOELEN } from '../data/leerdoelen.js';
 import { filterModules, countBy, kerndoelenVan } from '../core/filter-engine.js';
 import { icon } from '../core/icons.js';
+import { esc } from '../core/ui.js';
+import { avatarSVG } from '../core/avatar.js';
+import { levelInfo, BADGES } from '../core/xp.js';
+import { classroomState } from '../core/classroom-live.js';
 
 const TYPE_LABEL = { game: 'Game', simulatie: 'Simulatie', 'web-missie': 'Web-Missie', puzzel: 'Puzzel' };
 const STATUS_LABEL = { gepland: 'In aanbouw', beta: 'Beta', live: 'Live' };
 const ACCENTS = ['--c-violet', '--c-cyan', '--c-volt', '--c-coral', '--c-amber'];
 
-export function renderHub(root) {
+function playerCard(student) {
+  const lv = levelInfo(student.xp);
+  const done = new Set((student.progress || []).filter((p) => p.stars > 0).map((p) => p.moduleId)).size;
+  const badges = (student.badges || []).filter((b) => BADGES[b]);
+  return `
+    <section class="player">
+      <a class="player__avatar" href="#/avatar" aria-label="Avatar aanpassen">${avatarSVG(student.avatar, { size: 104 })}<span>${icon('sparkles', { size: 14 })}</span></a>
+      <div class="player__main">
+        <span class="eyebrow">Welkom terug</span>
+        <h1>${esc(student.pseudonym)}</h1>
+        <div class="xpbar" role="progressbar" aria-label="XP tot volgend level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(lv.progress * 100)}">
+          <div class="xpbar__fill" style="--p:${lv.progress}"></div>
+        </div>
+        <div class="player__stats">
+          <span><b>Level ${lv.level}</b> · ${student.xp - lv.from} / ${lv.to - lv.from} XP</span>
+          <span>${icon('flame', { size: 16 })} ${student.streakDays || 0} ${student.streakDays === 1 ? 'dag' : 'dagen'} op rij</span>
+          <span>${icon('trophy', { size: 16 })} ${done} ${done === 1 ? 'missie' : 'missies'} gehaald</span>
+        </div>
+      </div>
+      <div class="player__badges" aria-label="Badges">
+        ${badges.length
+          ? badges.map((b) => `<span class="badge" style="--accent:var(${BADGES[b].kleur})" title="${esc(BADGES[b].label)}: ${esc(BADGES[b].uitleg)}">${icon(BADGES[b].icoon, { size: 18 })}</span>`).join('')
+          : '<span class="player__nobadge">Je eerste badge wacht op je.</span>'}
+      </div>
+    </section>`;
+}
+
+function lessonBanner() {
+  const st = classroomState();
+  if (!st.activeLesson) return '';
+  const fase = { start: 'Start', kern: 'Ontdekken', pauze: 'Pauze', exit: 'Exit-ticket' }[st.lessonPhase] || 'Les';
+  const target = st.lessonPhase === 'exit' ? `#/exit/${st.activeLesson}` : `#/les/${st.activeLesson}`;
+  return `
+    <a class="lesson-banner" href="${target}">
+      <span class="lesson-banner__pulse"></span>
+      <span><b>Les-modus</b> · ${esc(fase)}</span>
+      <span class="lesson-banner__go">${st.lessonPhase === 'exit' ? 'Exit-ticket invullen' : 'Naar de les'} ${icon('arrow-right', { size: 16 })}</span>
+    </a>`;
+}
+
+export function renderHub(root, student) {
   const filters = { hobby: null, wens: null, kerndoel: null };
 
   root.innerHTML = `
-    <section class="hero">
-      <span class="eyebrow">Brugklas · Digitale geletterdheid</span>
-      <h1>Hack, bouw en ontdek <em>hoe de digitale wereld werkt.</em></h1>
-      <p>Geen toetsjes. Games, simulaties en missies op het echte internet. Kies wat jij vet vindt.</p>
-    </section>
+    ${lessonBanner()}
+    ${playerCard(student)}
+    <h2 class="section-title">Kies je missie</h2>
+    <p class="filter-label">Wat vind jij vet?</p>
     <div class="filters" role="group" aria-label="Filter op hobby" data-field="hobby"></div>
+    <p class="filter-label">Wat wil je leren?</p>
     <div class="filters" role="group" aria-label="Filter op wat je wilt leren" data-field="wens"></div>
-    <div class="filters" role="group" aria-label="Filter op kerndoel" data-field="kerndoel"></div>
+    <details class="filter-more"><summary>Filter op kerndoel</summary>
+    <div class="filters" role="group" aria-label="Filter op kerndoel" data-field="kerndoel"></div></details>
     <div class="grid" aria-live="polite"></div>`;
 
   const grid = root.querySelector('.grid');
@@ -70,7 +115,7 @@ export function renderHub(root) {
       const accent = `var(${hobbyById.get(m.hobbys[0])?.kleur || ACCENTS[i % ACCENTS.length]})`;
       const levels = NIVEAUS.map((n) => `<span class="${m.niveaus.includes(n.id) ? 'on' : ''}" title="${n.label}"></span>`).join('');
       return `
-        <article class="card" style="--accent:${accent}; --i:${i}" aria-labelledby="t-${m.id}">
+        <a class="card" href="#/module/${m.id}" style="--accent:${accent}; --i:${i}" aria-labelledby="t-${m.id}">
           <div class="card__icon">${icon(m.icoon, { size: 24 })}</div>
           <div>
             <h3 id="t-${m.id}">${m.titel}</h3>
@@ -83,7 +128,7 @@ export function renderHub(root) {
             <span class="tag tag--status">${STATUS_LABEL[m.status]}</span>
           </div>
           <div class="levels" aria-label="Niveaus: ${m.niveaus.join(', ')}">${levels}</div>
-        </article>`;
+        </a>`;
     }).join('');
   }
   draw();

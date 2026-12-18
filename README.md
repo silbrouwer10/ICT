@@ -14,7 +14,20 @@ python3 -m http.server 8000
 # open http://localhost:8000
 ```
 
-Standaard draait de site in **demo-modus** (alles in `localStorage`). Demo-klas H1A heeft schuilnamen met code `123`; het demo-docentwachtwoord is `demo`.
+Standaard draait de site in **demo-modus** (alles in `localStorage`). Demo-klas H1A heeft schuilnamen met code `123`. Het beheerderspaneel staat op `/beheer.html`, demo-wachtwoord `demo`.
+
+## Wat er nu werkt (Fase 2)
+
+| Leerling (`index.html`) | Docent (`beheer.html`) |
+| --- | --- |
+| Inloggen met klas, schuilnaam en 3-cijferige code | Live: pauzeknop "Kijk op het bord" voor alle klassen of één klas, met bericht |
+| Hub met XP, level, streak, badges en filters op hobby, wens en kerndoel | Geluidsslot en Thuis-modus vrijgeven |
+| Avatar Studio met onderdelen die vrijkomen per level | Les-modus starten en fase kiezen (start, ontdekken, exit-ticket) |
+| Les-modus met start-activiteit (sleep de stappen) | Klassen en schuilnamen beheren, ook in bulk of gegenereerd; blokkeren, heractiveren, archiveren, nieuwe code |
+| Exit-ticket in 60 seconden | Exit-ticket inbox: wie leverde in, gevoel, wat ze nodig hebben, wie vastloopt |
+| Privacy-uitleg voor leerlingen | Export als CSV of JSON (zonder codes) |
+
+In **demo-modus** staat alles in de browser van één apparaat. Dat is handig om te proberen (open de leerlingsite en `beheer.html` in twee tabbladen), maar voor echte lessen met meerdere laptops is **Supabase** nodig (zie hieronder).
 
 ## Online zetten op GitHub Pages (gratis)
 
@@ -44,7 +57,8 @@ Zie [js/modules/README.md](js/modules/README.md). Kort: één bestand in `js/mod
 | --- | --- |
 | `css/` | design tokens, layout, overlay |
 | `js/core/` | sync-adapter, live klasstatus, module-loader, filters, router, thema |
-| `js/admin/` | beheerderspaneel (Fase 2) |
+| `js/admin/` | beheerderspaneel |
+| `js/views/` | schermen van de leerling-app |
 | `js/data/` | leerdoelen, hobby's, leerwensen, module-register, lessen |
 | `js/modules/` | games en Web-Missies (Fase 3) |
 | `supabase/` | database-schema met RLS |

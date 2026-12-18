@@ -13,7 +13,10 @@ const TOKEN = 'session-token';
 
 const toStudent = (s) => s && ({
   id: s.id, pseudonym: s.pseudonym, classId: s.class_id, classCode: s.class_code,
-  avatar: s.avatar, xp: s.xp, badges: s.badges, streakDays: s.streak_days, progress: s.progress || [],
+  avatar: s.avatar, xp: s.xp, badges: s.badges, streakDays: s.streak_days, exitCount: s.exit_count ?? 0,
+  progress: (s.progress || []).map((p) => ({
+    moduleId: p.module_id, level: p.level, bestScore: p.best_score, stars: p.stars, attempts: p.attempts, completedAt: p.completed_at,
+  })),
 });
 
 export async function createAdapter(config) {
@@ -39,6 +42,13 @@ export async function createAdapter(config) {
     mode: 'supabase',
 
     // ---------------------------------------------------------------- leerling
+    async publicClasses() {
+      const rows = await rpc('public_classes', {});
+      return rows.map((r) => r.code);
+    },
+    async addBadges(badges) {
+      return rpc('student_add_badges', { p_token: token(), p_badges: badges });
+    },
     async roster(classCode) {
       const rows = await rpc('class_roster', { p_class_code: classCode });
       return rows.map((r) => r.pseudonym);

@@ -1,13 +1,13 @@
-# /js/admin — Beheerderspaneel (Fase 2)
+# /js/admin — Beheerderspaneel
 
-Wordt in Fase 2 gebouwd op de bestaande sync-adapter (`/js/core/sync-adapter.js`). Gepland:
+Pagina: `/beheer.html`. Alle acties lopen via `getSync()` (demo of Supabase).
 
 | Bestand | Functie |
 | --- | --- |
-| `admin-app.js` | Docentlogin (Supabase Auth of demo-wachtwoord), navigatie |
-| `klassen.js` | Klassen en schuilnamen toevoegen, ook in bulk via plakken/CSV; blokkeren, heractiveren, archiveren |
-| `live-control.js` | Pauzeknop "Kijk op het bord" (alle klassen of één klas), geluidsslot, Thuis-modus vrijgeven, lesfase |
-| `exit-inbox.js` | Exit-tickets per klas en les, wie vastloopt, welke onderwerpen extra uitleg vragen |
-| `export.js` | CSV/JSON-export (zonder pincodes) |
-
-Alle docentacties lopen via `getSync()`; de adapter-methodes staan al klaar (`teacherLogin`, `setClassroomState`, `addStudents`, ...).
+| `admin-app.js` | Docentlogin (Supabase Auth of demo-wachtwoord), tabs |
+| `live-control.js` | Pauzeknop "Kijk op het bord" (alle klassen of één klas), geluidsslot, Thuis-modus, les-modus en fase |
+| `klassen.js` | Klassen en schuilnamen: toevoegen (bulk/plakken/genereren), blokkeren, heractiveren, archiveren, nieuwe code |
+| `exit-inbox.js` | Exit-tickets per klas en les, gevoel, vragen om uitleg, wie nog niet inleverde, wie vastloopt |
+| `export.js` | CSV/JSON-export zonder codes |
+| `schuilnamen.js` | Generator en parser voor schuilnamen |
+| `util.js` | CSV (met bescherming tegen formule-injectie), veldnamen, datums |
