@@ -1,0 +1,36 @@
+// Verwerkt de uitkomst van een module: opslaan, XP, nieuwe badges en een level-up-moment.
+import { getSync } from './sync-adapter.js';
+import { currentStudent, refresh } from './session.js';
+import { levelInfo, earnedBadges, BADGES } from './xp.js';
+import { feedback } from './feedback.js';
+import { audio } from './audio.js';
+
+export async function recordResult(moduleId, level, result) {
+  const before = currentStudent();
+  if (!before) return null;
+  const sync = await getSync();
+  await sync.saveProgress({ moduleId, level, score: result.score || 0, stars: result.stars || 0, xp: result.xp || 0, badges: result.badges || [] });
+  return settleBadges(before);
+}
+
+/** Vergelijk de stand voor en na, ken nieuwe badges toe en vier level-ups. */
+export async function settleBadges(before = currentStudent(), extra = {}) {
+  const sync = await getSync();
+  let after = await refresh();
+  if (!after) return null;
+  const wanted = earnedBadges({ ...after, ...extra }).filter((b) => !after.badges.includes(b));
+  if (wanted.length) { await sync.addBadges(wanted); after = await refresh(); }
+
+  const newBadges = after.badges.filter((b) => !(before?.badges || []).includes(b));
+  newBadges.forEach((b, i) => setTimeout(() => {
+    if (BADGES[b]) feedback.coach(`Nieuwe badge: ${BADGES[b].label}. ${BADGES[b].uitleg}`, { type: 'goed', ms: 6000 });
+  }, 600 * i));
+  const lvBefore = levelInfo(before?.xp || 0).level;
+  const lvAfter = levelInfo(after.xp).level;
+  if (lvAfter > lvBefore) {
+    audio.play('levelup');
+    feedback.burst(innerWidth / 2, innerHeight / 3, { count: 48 });
+    feedback.coach(`Level ${lvAfter}! Er zijn nieuwe onderdelen vrij in je Avatar Studio.`, { type: 'goed', ms: 7000 });
+  }
+  return { after, newBadges, levelUp: lvAfter > lvBefore };
+}

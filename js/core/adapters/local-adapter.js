@@ -53,6 +53,7 @@ export async function createAdapter() {
     return {
       id: s.id, pseudonym: s.pseudonym, classId: s.classId, classCode: c?.code,
       avatar: s.avatar, xp: s.xp, badges: s.badges, streakDays: s.streakDays,
+      exitCount: db.exitTickets.filter((t) => t.studentId === s.id).length,
       progress: db.progress.filter((p) => p.studentId === s.id),
     };
   };
@@ -62,6 +63,17 @@ export async function createAdapter() {
     mode: 'local',
 
     // ---------------------------------------------------------------- leerling
+    async publicClasses() {
+      load();
+      return db.classes.filter((c) => c.status === 'active').map((c) => c.code).sort();
+    },
+    async addBadges(badges) {
+      const s = currentStudent();
+      if (!s) throw new Error('sessie_ongeldig');
+      s.badges = [...new Set([...s.badges, ...badges.filter((b) => /^[a-z0-9-]{2,40}$/.test(b))])];
+      save();
+      return s.badges;
+    },
     async roster(classCode) {
       load();
       const c = db.classes.find((x) => x.code === classCode.toUpperCase() && x.status === 'active');

@@ -162,6 +162,12 @@ begin
 end $$;
 revoke all on function public._student_from_token(uuid) from public, anon, authenticated;
 
+-- Actieve klascodes, voor de klaskeuze op het loginscherm.
+create or replace function public.public_classes()
+returns table (code text)
+language sql stable security definer set search_path = public
+as $$ select code from public.classes where status = 'active' order by code $$;
+
 -- Schuilnamen van een actieve klas, voor de kies-je-naam-knoppen op het loginscherm.
 create or replace function public.class_roster(p_class_code text)
 returns table (pseudonym text)
@@ -220,8 +226,10 @@ begin
   return json_build_object(
     'id', s.id, 'pseudonym', s.pseudonym, 'class_id', s.class_id,
     'avatar', s.avatar, 'xp', s.xp, 'badges', s.badges, 'streak_days', s.streak_days,
+    'class_code', (select code from public.classes where id = s.class_id),
+    'exit_count', (select count(*) from public.exit_tickets where student_id = s.id),
     'progress', coalesce((select json_agg(json_build_object('module_id', module_id, 'level', level,
-                    'best_score', best_score, 'stars', stars, 'completed_at', completed_at))
+                    'best_score', best_score, 'stars', stars, 'attempts', attempts, 'completed_at', completed_at))
                   from public.progress where student_id = s.id), '[]'::json));
 end $$;
 
@@ -249,6 +257,21 @@ begin
                    where b ~ '^[a-z0-9-]{2,40}$')
    where id = s.id returning * into s;
   return json_build_object('xp', s.xp, 'badges', s.badges);
+end $$;
+
+-- Badges toekennen die niet bij een module horen (bijv. avatar aangepast, exit-tickets).
+create or replace function public.student_add_badges(p_token uuid, p_badges text[])
+returns text[]
+language plpgsql volatile security definer set search_path = public
+as $$
+declare s public.students;
+begin
+  s := public._student_from_token(p_token);
+  update public.students
+     set badges = (select coalesce(array_agg(distinct b), '{}') from unnest(badges || coalesce(p_badges, '{}')) b
+                   where b ~ '^[a-z0-9-]{2,40}$')
+   where id = s.id returning * into s;
+  return s.badges;
 end $$;
 
 create or replace function public.student_update_avatar(p_token uuid, p_avatar jsonb)
@@ -315,6 +338,8 @@ end $$;
 
 revoke all on all tables in schema public from anon;
 grant select on public.classroom_state to anon;
+grant execute on function public.public_classes()                                              to anon, authenticated;
+grant execute on function public.student_add_badges(uuid, text[])                                to anon, authenticated;
 grant execute on function public.class_roster(text)                                              to anon, authenticated;
 grant execute on function public.student_login(text, text, text)                                to anon, authenticated;
 grant execute on function public.student_me(uuid)                                                to anon, authenticated;
