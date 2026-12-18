@@ -29,6 +29,8 @@ Standaard draait de site in **demo-modus** (alles in `localStorage`). Demo-klas 
 
 In **demo-modus** staat alles in de browser van één apparaat. Dat is handig om te proberen (open de leerlingsite en `beheer.html` in twee tabbladen), maar voor echte lessen met meerdere laptops is **Supabase** nodig (zie hieronder).
 
+> Stap-voor-stap met schermnamen: [docs/handleiding-online-zetten.md](docs/handleiding-online-zetten.md)
+
 ## Online zetten op GitHub Pages (gratis)
 
 1. Ga in deze repository naar **Settings → Pages** en kies bij *Source* **GitHub Actions**.

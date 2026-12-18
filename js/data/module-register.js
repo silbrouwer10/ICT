@@ -37,7 +37,7 @@ export const MODULES = [
     niveaus: ['starter', 'pro', 'master', 'eindeloos'],
     minuten: 15,
     geluid: true,
-    status: 'gepland',
+    status: 'beta',
     icoon: 'code-xml',
   },
   {
