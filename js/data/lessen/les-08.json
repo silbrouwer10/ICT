@@ -1,0 +1,143 @@
+{
+  "id": "les-08",
+  "titel": "Het internet: een netwerk van netwerken",
+  "periode": "Periode 2 · Internet en veiligheid",
+  "kleur": "--c-cyan",
+  "minuten": 45,
+  "leerdoelen": [
+    "21A-1",
+    "21A-2",
+    "23C-4"
+  ],
+  "doelen": [
+    "uitleggen dat het internet een netwerk van netwerken is",
+    "het verschil tussen internet en het World Wide Web uitleggen",
+    "vertellen hoe en waar het internet is ontstaan",
+    "uitleggen hoe internet andere werelddelen bereikt"
+  ],
+  "stappen": [
+    {
+      "type": "sorteer",
+      "fase": "start",
+      "titel": "Opwarmen: van 1957 tot nu",
+      "minuten": 4,
+      "opdracht": "Zet deze gebeurtenissen op volgorde, van oud naar nieuw.",
+      "stappen": [
+        "1988: Nederland is als eerste land in Europa aangesloten",
+        "1957: de Sovjet-Unie schiet de Spoetnik de ruimte in",
+        "1991: Tim Berners-Lee maakt het World Wide Web",
+        "1969: vier universiteiten in de VS worden verbonden (ARPANET)"
+      ],
+      "juisteVolgorde": [
+        1,
+        3,
+        0,
+        2
+      ],
+      "feedbackGoed": "Goed. Eerst kwam het internet (1969), pas daarna het World Wide Web (1991). Het zijn dus twee verschillende dingen.",
+      "feedbackHint": "Kijk naar de jaartallen. Welke is het kleinst?"
+    },
+    {
+      "type": "uitleg",
+      "fase": "ontdekken",
+      "titel": "Wat is het internet?",
+      "minuten": 5,
+      "kaarten": [
+        {
+          "kop": "Een netwerk van netwerken",
+          "tekst": "Jouw huis, de school, je provider en de servers van Google en TikTok hebben allemaal een eigen netwerk. Al die netwerken zijn met elkaar verbonden. Samen vormen ze het internet. Het is van niemand."
+        },
+        {
+          "kop": "Internet is niet het www",
+          "tekst": "Het internet is het wegennet. Het World Wide Web is één soort verkeer op die wegen: de websites in je browser. Ook mail, games en videobellen rijden over het internet."
+        },
+        {
+          "kop": "Robuust",
+          "tekst": "Er zijn heel veel routes. Gaat er één kapot, dan kiest je bericht een andere weg. Leuk weetje: het allereerste bericht moest LOGIN zijn, maar na LO crashte het systeem."
+        },
+        {
+          "kop": "Onder de zee",
+          "tekst": "Bijna al het internetverkeer tussen werelddelen (99%) gaat door zeekabels op de bodem van de oceaan, niet via satellieten. Er liggen er meer dan 500. Websites staan in datacenters, bijvoorbeeld in de Eemshaven in Groningen."
+        }
+      ]
+    },
+    {
+      "type": "bakjes",
+      "fase": "doen",
+      "titel": "Internet of website?",
+      "minuten": 5,
+      "opdracht": "Alles hieronder gebruikt internet. Maar is het ook een website in je browser (het World Wide Web)?",
+      "bakken": [
+        "Website (www)",
+        "Wel internet, geen website"
+      ],
+      "items": [
+        {
+          "tekst": "Een website over dieren bekijken in Chrome",
+          "bak": 0,
+          "uitleg": "Een website in je browser. Dat is het World Wide Web."
+        },
+        {
+          "tekst": "Een WhatsApp-bericht sturen",
+          "bak": 1,
+          "uitleg": "WhatsApp is een app. Die gebruikt internet, maar is geen website."
+        },
+        {
+          "tekst": "Fortnite online spelen",
+          "bak": 1,
+          "uitleg": "Een game praat via internet met servers, maar het is geen website."
+        },
+        {
+          "tekst": "Het nieuws lezen op nos.nl",
+          "bak": 0,
+          "uitleg": "nos.nl open je in je browser. Dus www."
+        },
+        {
+          "tekst": "Videobellen in Teams",
+          "bak": 1,
+          "uitleg": "Teams gebruikt internet, maar videobellen is geen website."
+        },
+        {
+          "tekst": "Iets opzoeken op Wikipedia",
+          "bak": 0,
+          "uitleg": "Wikipedia is een website. Dat is www."
+        }
+      ]
+    },
+    {
+      "type": "doe",
+      "fase": "doen",
+      "titel": "Zeekabel-speurtocht",
+      "minuten": 10,
+      "opdracht": "Ga op de wereldkaart van zeekabels op onderzoek. Vink af wat je gevonden hebt.",
+      "checklist": [
+        "Zoom in op Nederland. Waar komen kabels aan land? Noem er twee.",
+        "Klik op twee kabels. Met welke landen verbinden ze Nederland?",
+        "Zoek de langste kabel die je kunt vinden. Van waar naar waar loopt hij?",
+        "In welke oceaan liggen de meeste kabels? Bedenk waarom."
+      ],
+      "link": {
+        "url": "https://www.submarinecablemap.com",
+        "label": "submarinecablemap.com"
+      },
+      "tip": "Schrijf je antwoorden in je werkboek bij opdracht 1.4.",
+      "klaar": "Mooi gespeurd. Nu weet je hoe jouw filmpje de oceaan over komt."
+    },
+    {
+      "type": "zelfcheck",
+      "fase": "afsluiten",
+      "titel": "Even terugkijken",
+      "minuten": 2,
+      "opdracht": "Hoe goed kun je dit nu? Wees eerlijk, dit telt niet mee voor een cijfer."
+    }
+  ],
+  "exit": {
+    "leerkeuzes": [
+      "Ik snap dat internet een netwerk van netwerken is",
+      "Ik weet het verschil tussen internet en www",
+      "Ik weet hoe internet andere werelddelen bereikt",
+      "Ik vind de geschiedenis van internet nog lastig"
+    ],
+    "vraagVolgendeLes": "Waar wil je volgende les meer uitleg over?"
+  }
+}

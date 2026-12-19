@@ -2,6 +2,7 @@
 import { initTheme, toggleTheme } from './core/theme.js';
 import { startBackground } from './core/background.js';
 import { startClassroomLive, onClassroomState } from './core/classroom-live.js';
+import { arcadeFreeNow } from './core/sync-adapter.js';
 import { restoreSession, currentStudent, onStudent, logout, homeMode } from './core/session.js';
 import { route, fallback, startRouter, go } from './core/router.js';
 import { icon } from './core/icons.js';
@@ -18,6 +19,7 @@ import { renderLootbox } from './views/lootbox.js';
 import { renderExitTicket } from './views/exit-ticket.js';
 import { renderLesson } from './views/lesson.js';
 import { renderPrivacy } from './views/privacy.js';
+import { renderArcade } from './views/arcade.js';
 
 initTheme();
 startBackground(document.getElementById('bg-canvas'));
@@ -32,6 +34,7 @@ const dock = document.getElementById('dock');
 const DOCK = [
   { path: '/', label: 'Start', ic: 'house', match: /^#\/?(hub)?$/ },
   { path: '/spellen', label: 'Spellen', ic: 'gamepad-2', match: /^#\/(spellen|module\/)/ },
+  { path: '/arcade', label: 'Arcade', ic: 'joystick', match: /^#\/arcade/ },
   { path: '/kluis', label: 'Kluis', ic: 'palette', match: /^#\/(kluis|avatar|lootbox)/ },
   { path: '/ik', label: 'Prestaties', ic: 'trophy', match: /^#\/ik/ },
 ];
@@ -121,6 +124,7 @@ route('/avatar', page(renderKluis));
 route('/lootbox', page(renderLootbox));
 route('/les/:id', page(renderLesson));
 route('/exit/:id', page(renderExitTicket));
+route('/arcade', page((root) => renderArcade(root)));
 fallback(() => go('/'));
 
 // ---------------------------------------------------------------- live klasstatus
@@ -135,20 +139,24 @@ async function connectLive(classId) {
 }
 
 let lastLesson = '';
+let lastArcade = '';
 onClassroomState((st) => {
   liveState = st;
   paintTopbar();
   // Les-modus of fase gewijzigd? Ververs de startpagina of lespagina, zodat de banner klopt.
   const key = `${st.activeLesson}|${st.lessonPhase}`;
-  if (key !== lastLesson) {
-    const changed = lastLesson !== '';
-    lastLesson = key;
-    // De les zelf niet opnieuw tekenen (dan raakt een leerling zijn stap kwijt), alleen de startpagina.
-    if (changed && /^#?\/?(hub)?$/.test(location.hash)) dispatchEvent(new HashChangeEvent('hashchange'));
-    if (changed && st.lessonPhase === 'exit' && st.activeLesson && location.hash.startsWith('#/les/')) go(`/exit/${st.activeLesson}`);
-    if (changed && st.lessonPhase === 'exit' && currentStudent() && st.activeLesson) {
-      feedback.coach('Tijd voor je exit-ticket. Het kost je maar een minuut.', { type: 'info', ms: 8000 });
-    }
+  const arcadeKey = String(st.arcadeUntil);
+  const lessonChanged = key !== lastLesson && lastLesson !== '';
+  const arcadeChanged = arcadeKey !== lastArcade && lastArcade !== '';
+  lastLesson = key; lastArcade = arcadeKey;
+  // De les zelf niet opnieuw tekenen (dan raakt een leerling zijn stap kwijt), alleen de startpagina.
+  if ((lessonChanged || arcadeChanged) && /^#?\/?(hub)?$/.test(location.hash)) dispatchEvent(new HashChangeEvent('hashchange'));
+  if (arcadeChanged && arcadeFreeNow(st) && currentStudent() && !/^#\/arcade/.test(location.hash)) {
+    feedback.coach('Speeltijd! De arcade is nu gratis open.', { type: 'goed', ms: 7000 });
+  }
+  if (lessonChanged && st.lessonPhase === 'exit' && st.activeLesson && location.hash.startsWith('#/les/')) go(`/exit/${st.activeLesson}`);
+  if (lessonChanged && st.lessonPhase === 'exit' && currentStudent() && st.activeLesson) {
+    feedback.coach('Tijd voor je exit-ticket. Het kost je maar een minuut.', { type: 'info', ms: 8000 });
   }
 });
 

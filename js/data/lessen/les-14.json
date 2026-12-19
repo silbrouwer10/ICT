@@ -1,0 +1,145 @@
+{
+  "id": "les-14",
+  "titel": "Gamen, schermtijd en slimme trucs",
+  "periode": "Periode 2 · Internet en veiligheid",
+  "kleur": "--c-amber",
+  "minuten": 45,
+  "leerdoelen": [
+    "21B-4",
+    "23B-2",
+    "23B-3"
+  ],
+  "doelen": [
+    "vertellen met welke trucs apps en games me vasthouden",
+    "signalen van een verslaving herkennen",
+    "een eigen plan maken voor mijn schermtijd"
+  ],
+  "stappen": [
+    {
+      "type": "bakjes",
+      "fase": "start",
+      "titel": "Opwarmen: hobby of probleem?",
+      "minuten": 5,
+      "opdracht": "Veel gamen is niet meteen een verslaving. Het wordt een probleem als je scherm de baas is over jou. Wat past waarbij?",
+      "bakken": [
+        "Gewoon een hobby",
+        "Signaal om op te letten"
+      ],
+      "items": [
+        {
+          "tekst": "Je speelt een uur en stopt als je moet eten",
+          "bak": 0,
+          "uitleg": "Jij bepaalt wanneer je stopt. Prima."
+        },
+        {
+          "tekst": "Je bent vaak veel langer bezig dan je van plan was",
+          "bak": 1,
+          "uitleg": "Dat is een signaal. Het scherm bepaalt, niet jij."
+        },
+        {
+          "tekst": "Je slaap of huiswerk schiet erbij in",
+          "bak": 1,
+          "uitleg": "Als andere dingen eronder lijden, is het tijd om op te letten."
+        },
+        {
+          "tekst": "Je gamet met vrienden in het weekend",
+          "bak": 0,
+          "uitleg": "Samen spelen is gezellig en sociaal."
+        },
+        {
+          "tekst": "Je wordt boos als je moet stoppen",
+          "bak": 1,
+          "uitleg": "Een duidelijk signaal."
+        },
+        {
+          "tekst": "Je telefoon ligt 's nachts naast je bed",
+          "bak": 1,
+          "uitleg": "Meldingen houden je wakker. Leg hem buiten je kamer."
+        }
+      ]
+    },
+    {
+      "type": "uitleg",
+      "fase": "ontdekken",
+      "titel": "Waarom is stoppen zo moeilijk?",
+      "minuten": 4,
+      "kaarten": [
+        {
+          "kop": "Jouw tijd is geld",
+          "tekst": "Apps en games verdienen geld aan jouw tijd en aandacht. Daarom zitten er slimme trucs in die je vasthouden."
+        },
+        {
+          "kop": "De trucs",
+          "tekst": "Eindeloos scrollen: er komt altijd nog een filmpje. Autoplay: de volgende video start vanzelf. Streaks: je wilt je reeks niet kwijt. Meldingen: een pling lokt je terug. Lootboxes: je weet niet wat je krijgt, net als bij een gokkast."
+        },
+        {
+          "kop": "Ook hier",
+          "tekst": "Ook dit platform heeft kisten en een arcade. Daarom gaat de arcade pas open als je klaar bent met de les, en duurt een rondje maar kort. Zo blijf jij de baas."
+        }
+      ]
+    },
+    {
+      "type": "koppel",
+      "fase": "doen",
+      "titel": "Truc-scanner",
+      "minuten": 5,
+      "opdracht": "Tik op een begrip en daarna op de uitleg die erbij hoort.",
+      "paren": [
+        {
+          "begrip": "Eindeloos scrollen",
+          "uitleg": "Er is geen einde waar je vanzelf stopt."
+        },
+        {
+          "begrip": "Autoplay",
+          "uitleg": "De volgende aflevering begint vanzelf."
+        },
+        {
+          "begrip": "Streak",
+          "uitleg": "Je moet elke dag terugkomen, anders ben je je reeks kwijt."
+        },
+        {
+          "begrip": "Melding",
+          "uitleg": "Een pling op je scherm lokt je terug naar de app."
+        },
+        {
+          "begrip": "Lootbox",
+          "uitleg": "Een verrassingsbeloning, net als een gokkast."
+        },
+        {
+          "begrip": "Schermtijd",
+          "uitleg": "De tijd die je per dag op een scherm doorbrengt."
+        }
+      ]
+    },
+    {
+      "type": "doe",
+      "fase": "doen",
+      "titel": "Mijn schermplan",
+      "minuten": 5,
+      "opdracht": "Maak je eigen plan voor de komende week. Dit is alleen voor jezelf, niemand ziet wat je kiest.",
+      "checklist": [
+        "Ik heb twee trucs gekozen die ik bij mezelf herken.",
+        "Ik heb twee dingen gekozen om te proberen, bijvoorbeeld meldingen uit, telefoon 's nachts buiten mijn kamer, eerst huiswerk of een app-limiet.",
+        "Ik heb mijn plan opgeschreven in mijn werkboek bij opdracht 6.4.",
+        "Ik kijk thuis bij Instellingen hoeveel schermtijd ik echt heb."
+      ],
+      "tip": "Een plan werkt het best als het klein en concreet is. Liever één ding echt doen dan vier dingen half."
+    },
+    {
+      "type": "zelfcheck",
+      "fase": "afsluiten",
+      "titel": "Even terugkijken",
+      "minuten": 2,
+      "opdracht": "Hoe goed kun je dit nu? Wees eerlijk, dit telt niet mee voor een cijfer."
+    }
+  ],
+  "exit": {
+    "leerkeuzes": [
+      "Ik ken de trucs van apps en games",
+      "Ik herken signalen van een verslaving",
+      "Ik heb een plan voor mijn schermtijd",
+      "Ik wil meer weten over mijn eigen schermtijd"
+    ],
+    "vraagVolgendeLes": "Waar wil je volgende les meer uitleg over?"
+  }
+}

@@ -1,0 +1,146 @@
+{
+  "id": "les-04",
+  "titel": "Slim opslaan",
+  "periode": "Periode 1 · Mijn digitale werkplek",
+  "kleur": "--c-volt",
+  "minuten": 45,
+  "leerdoelen": [
+    "21A-1",
+    "21A-3"
+  ],
+  "doelen": [
+    "Verkenner openen en mijn bestanden vinden",
+    "een handige bestandsnaam kiezen",
+    "een bestand op een goede plek opslaan"
+  ],
+  "stappen": [
+    {
+      "type": "bakjes",
+      "fase": "start",
+      "titel": "Opwarmen: welke naam vind jij terug?",
+      "minuten": 5,
+      "opdracht": "Over drie maanden zoek je je geschiedenisverslag. Welke bestandsnamen helpen je, en welke niet?",
+      "bakken": [
+        "Handige naam",
+        "Onhandige naam"
+      ],
+      "items": [
+        {
+          "tekst": "Geschiedenis_Verslag_Middeleeuwen_jan",
+          "bak": 0,
+          "uitleg": "Vak, soort werk, onderwerp en datum. Je weet meteen wat erin zit."
+        },
+        {
+          "tekst": "Document1",
+          "bak": 1,
+          "uitleg": "Zo heten honderden bestanden. Je weet niet wat erin staat."
+        },
+        {
+          "tekst": "verslag def def 2",
+          "bak": 1,
+          "uitleg": "Welk verslag? En welke is nu echt de laatste?"
+        },
+        {
+          "tekst": "Biologie_Presentatie_Schildpadden",
+          "bak": 0,
+          "uitleg": "Vak, soort werk en onderwerp. Top."
+        },
+        {
+          "tekst": "abcxyz",
+          "bak": 1,
+          "uitleg": "Zegt helemaal niets over wat erin staat."
+        },
+        {
+          "tekst": "Engels_Woordjes_H3",
+          "bak": 0,
+          "uitleg": "Kort en duidelijk. Vak, onderwerp en hoofdstuk."
+        }
+      ],
+      "afsluiter": "Een goede naam: vak, soort werk, onderwerp. Dan vind je het altijd terug."
+    },
+    {
+      "type": "uitleg",
+      "fase": "ontdekken",
+      "titel": "Waar staat alles?",
+      "minuten": 4,
+      "kaarten": [
+        {
+          "kop": "Bestanden en documenten",
+          "tekst": "Een bestand is een opgeslagen stukje digitale informatie: een foto, liedje, programma of document. Een document is een bestand dat jij kunt lezen of bewerken, zoals een Word-bestand of een pdf."
+        },
+        {
+          "kop": "Verkenner",
+          "tekst": "In Verkenner (op een Mac heet het Finder) zie je al je bestanden. Je opent het snel met Windows-toets + E. Links staan Documenten, Afbeeldingen en Downloads."
+        },
+        {
+          "kop": "Opslaan als",
+          "tekst": "Kies op school altijd Opslaan als. Dan kies jij zelf waar het bestand komt en hoe het heet. Sla niets op in Downloads: dat kan zomaar worden leeggemaakt."
+        }
+      ]
+    },
+    {
+      "type": "koppel",
+      "fase": "doen",
+      "titel": "Waar hoort het?",
+      "minuten": 5,
+      "opdracht": "Tik op een begrip en daarna op de uitleg die erbij hoort.",
+      "paren": [
+        {
+          "begrip": "Documenten",
+          "uitleg": "Hier zet je je schoolwerk, zoals verslagen."
+        },
+        {
+          "begrip": "Afbeeldingen",
+          "uitleg": "Hier bewaar je foto's en plaatjes."
+        },
+        {
+          "begrip": "Downloads",
+          "uitleg": "Hier komt alles wat je net hebt gedownload. Niet bewaren!"
+        },
+        {
+          "begrip": "Prullenbak",
+          "uitleg": "Hier blijven verwijderde bestanden nog even liggen."
+        },
+        {
+          "begrip": "Windows-toets + E",
+          "uitleg": "Opent Verkenner in één keer."
+        },
+        {
+          "begrip": "Opslaan als",
+          "uitleg": "Jij kiest zelf de plek en de naam van een bestand."
+        }
+      ]
+    },
+    {
+      "type": "doe",
+      "fase": "doen",
+      "titel": "Maak je eerste goede bestand",
+      "minuten": 10,
+      "opdracht": "Maak een Word-document en sla het op de juiste manier op.",
+      "checklist": [
+        "Open Verkenner met Windows-toets + E.",
+        "Open Word en maak een nieuw leeg document. Typ er één zin in.",
+        "Kies Bestand en daarna Opslaan als.",
+        "Kies de map Documenten.",
+        "Geef het een handige naam, bijvoorbeeld ICT_Opdracht_Opslaan, en klik op Opslaan.",
+        "Zoek je bestand op in Verkenner. Kun je het vinden?"
+      ]
+    },
+    {
+      "type": "zelfcheck",
+      "fase": "afsluiten",
+      "titel": "Even terugkijken",
+      "minuten": 2,
+      "opdracht": "Hoe goed kun je dit nu? Wees eerlijk, dit telt niet mee voor een cijfer."
+    }
+  ],
+  "exit": {
+    "leerkeuzes": [
+      "Ik kan Verkenner openen",
+      "Ik kan een handige bestandsnaam bedenken",
+      "Ik weet waarom ik niet in Downloads opsla",
+      "Ik vind opslaan nog lastig"
+    ],
+    "vraagVolgendeLes": "Waar wil je volgende les meer uitleg over?"
+  }
+}

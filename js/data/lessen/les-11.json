@@ -1,0 +1,160 @@
+{
+  "id": "les-11",
+  "titel": "Phishing: echt of nep?",
+  "periode": "Periode 2 · Internet en veiligheid",
+  "kleur": "--c-coral",
+  "minuten": 45,
+  "leerdoelen": [
+    "23A-5",
+    "23A-2",
+    "21B-2"
+  ],
+  "doelen": [
+    "een phishingbericht herkennen aan minstens drie kenmerken",
+    "vertellen wat ik doe als ik toch op een nep-link heb geklikt"
+  ],
+  "stappen": [
+    {
+      "type": "bakjes",
+      "fase": "start",
+      "titel": "Opwarmen: alarmbel of niet?",
+      "minuten": 5,
+      "opdracht": "Welke zinnen laten bij jou een alarmbel afgaan?",
+      "bakken": [
+        "Alarmbel",
+        "Gewoon"
+      ],
+      "items": [
+        {
+          "tekst": "Binnen 24 uur, anders wordt je account verwijderd!",
+          "bak": 0,
+          "uitleg": "Haast en dreiging. Oplichters willen dat je niet nadenkt."
+        },
+        {
+          "tekst": "Je hebt 10.000 gratis V-Bucks gewonnen!",
+          "bak": 0,
+          "uitleg": "Te mooi om waar te zijn."
+        },
+        {
+          "tekst": "Morgen valt het 3e uur uit, kijk in Somtoday.",
+          "bak": 1,
+          "uitleg": "Geen link, geen haast, geen geld. Je kunt het zelf controleren."
+        },
+        {
+          "tekst": "Stuur me de code die je net per sms kreeg.",
+          "bak": 0,
+          "uitleg": "Een code deel je nooit. Daarmee nemen ze je account over."
+        },
+        {
+          "tekst": "Beste klant, log hier in om je gegevens te controleren.",
+          "bak": 0,
+          "uitleg": "Een vreemde aanhef en een inloglink. Klassieke phishing."
+        },
+        {
+          "tekst": "Zullen we zaterdag om 2 uur afspreken bij het veld?",
+          "bak": 1,
+          "uitleg": "Een gewoon bericht van iemand die je kent."
+        }
+      ]
+    },
+    {
+      "type": "uitleg",
+      "fase": "ontdekken",
+      "titel": "Vissen naar je gegevens",
+      "minuten": 4,
+      "kaarten": [
+        {
+          "kop": "Wat is phishing?",
+          "tekst": "Een oplichter wil je wachtwoord, inlogcode of geld. Hij stuurt een nepbericht via mail, sms, WhatsApp of DM, met een link naar een nepwebsite die er precies zo uitziet als de echte."
+        },
+        {
+          "kop": "Vijf kenmerken",
+          "tekst": "Haast of dreiging. Te mooi om waar te zijn. Een vreemde afzender. Je moet inloggen of een code sturen. Taalfouten of een rare aanhef, zoals Beste klant."
+        },
+        {
+          "kop": "Oeps, geklikt?",
+          "tekst": "Geen paniek. Verander meteen je wachtwoord, ook op andere sites waar je hetzelfde gebruikt. Zet tweestapsverificatie aan. Vertel het aan een volwassene of de ICT-afdeling."
+        }
+      ]
+    },
+    {
+      "type": "speuren",
+      "fase": "doen",
+      "titel": "Echt of nep?",
+      "minuten": 10,
+      "opdracht": "Lees elk bericht. Tik op alles wat je verdacht vindt. Kies daarna: echt of nep?",
+      "berichten": [
+        {
+          "kanaal": "sms",
+          "van": "+44 7700 900123",
+          "vanUitleg": "Een buitenlands nummer voor een Nederlands pakketje. Vreemd.",
+          "tekst": "Je pakket kon niet worden bezorgd. Betaal [[binnen 12 uur|Haast. Je moet snel handelen zonder na te denken.]] [[€1,99 bezorgkosten|Een klein bedrag, zodat je minder snel twijfelt. Maar ze willen je bankgegevens.]] via [[bezorg-pakket-nl.info|Geen echte website van een bezorger. Let op de rare naam.]] anders gaat het retour.",
+          "nep": true,
+          "uitleg": "Nep. Een buitenlands nummer, haast, een vreemde link en geld. Een echte bezorger stuurt je naar zijn eigen app of website."
+        },
+        {
+          "kanaal": "whatsapp",
+          "van": "Onbekend nummer",
+          "vanUitleg": "Een onbekend nummer dat zegt dat het je kind is.",
+          "tekst": "Hoi mam, [[mijn telefoon is kapot, dit is mijn nieuwe nummer|De bekende vriend-in-nood-truc. Zo verklaart de oplichter het onbekende nummer.]]. Kun je [[snel €350 overmaken|Haast en geld. Twee alarmbellen tegelijk.]]? Ik leg het straks uit. [[Niet bellen want mijn microfoon doet het niet|Ze willen niet dat je belt, want dan hoor je dat het een ander is.]].",
+          "nep": true,
+          "uitleg": "Nep. Dit heet de vriend-in-nood-fraude. Bel altijd het oude nummer om te checken."
+        },
+        {
+          "kanaal": "teams",
+          "van": "Je mentor",
+          "vanUitleg": "Een bekende afzender, in de schoolomgeving waar je mentor altijd berichten stuurt.",
+          "tekst": "Hoi allemaal, morgen vallen het 3e en 4e uur uit. Kijk in Somtoday voor het nieuwe rooster. Groetjes, je mentor",
+          "nep": false,
+          "uitleg": "Echt. Geen link, geen haast, geen geld of code. En je kunt het zelf controleren in Somtoday."
+        },
+        {
+          "kanaal": "mail",
+          "van": "prijzen@pixellegends-giveaway.co",
+          "vanUitleg": "Een vreemd adres dat eindigt op .co in plaats van de echte website van de game.",
+          "onderwerp": "GEFELICITEERD!! Je hebt 5.000 GemCoins gewonnen",
+          "tekst": "[[Beste Speler|Een algemene aanhef. Ze weten je naam niet.]], uit alle gamers van jouw school ben JIJ geselecteerd! [[Log binnen 48 uur in|Haast. Je moet snel zijn.]] met je game-account via de link hieronder om je [[gratis GemCoins|Te mooi om waar te zijn.]] op te halen.",
+          "nep": true,
+          "uitleg": "Nep. Een rare afzender, een algemene aanhef, haast en iets gratis. Ze willen je inloggegevens."
+        }
+      ]
+    },
+    {
+      "type": "sorteer",
+      "fase": "doen",
+      "titel": "Oeps, ik heb geklikt!",
+      "minuten": 4,
+      "opdracht": "Je hebt op een nep-link geklikt en je wachtwoord ingevuld. Zet de stappen in de beste volgorde.",
+      "stappen": [
+        "Zet tweestapsverificatie aan",
+        "Verander meteen je wachtwoord",
+        "Vertel het aan een volwassene of de ICT-afdeling",
+        "Verander het ook op andere sites waar je hetzelfde wachtwoord gebruikt"
+      ],
+      "juisteVolgorde": [
+        1,
+        3,
+        0,
+        2
+      ],
+      "feedbackGoed": "Goed zo. Eerst de deur op slot (nieuw wachtwoord), dan de andere deuren, dan een extra slot, en dan hulp vragen.",
+      "feedbackHint": "Wat moet het allereerst gebeuren, zodat de oplichter er niet meer in kan?"
+    },
+    {
+      "type": "zelfcheck",
+      "fase": "afsluiten",
+      "titel": "Even terugkijken",
+      "minuten": 2,
+      "opdracht": "Hoe goed kun je dit nu? Wees eerlijk, dit telt niet mee voor een cijfer."
+    }
+  ],
+  "exit": {
+    "leerkeuzes": [
+      "Ik kan phishing herkennen aan drie kenmerken",
+      "Ik weet wat ik doe als ik op een nep-link klik",
+      "Ik vind sommige berichten nog lastig te beoordelen",
+      "Ik weet wat tweestapsverificatie is"
+    ],
+    "vraagVolgendeLes": "Waar wil je volgende les meer uitleg over?"
+  }
+}

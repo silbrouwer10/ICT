@@ -29,7 +29,19 @@ const TYPE = {
   koppel: { ic: 'link', label: 'Koppelen' },
   module: { ic: 'gamepad-2', label: 'Game' },
   zelfcheck: { ic: 'flag', label: 'Terugkijken' },
+  doe: { ic: 'clipboard-check', label: 'Doe-opdracht' },
+  speuren: { ic: 'search', label: 'Speuren' },
 };
+// Elke les heeft dezelfde vier fases, met vaste kleur en icoon. Zo herkennen leerlingen de opbouw meteen.
+export const FASES = {
+  start: { label: 'Opwarmen', kleur: '--c-amber', ic: 'flame' },
+  ontdekken: { label: 'Ontdekken', kleur: '--c-cyan', ic: 'search' },
+  doen: { label: 'Doen', kleur: '--c-violet', ic: 'gamepad-2' },
+  afsluiten: { label: 'Terugkijken', kleur: '--c-volt', ic: 'flag' },
+};
+const FASE_VAN_TYPE = { uitleg: 'ontdekken', module: 'doen', doe: 'doen', speuren: 'doen', zelfcheck: 'afsluiten' };
+const faseOf = (s) => (FASES[s.fase] ? s.fase : FASE_VAN_TYPE[s.type] || 'doen');
+
 const shuffle = (a) => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 
 export async function renderLesson(root, lessonId) {
@@ -42,7 +54,6 @@ export async function renderLesson(root, lessonId) {
   const me = currentStudent();
   const saved = me?.lessons?.find((l) => l.lessonId === lessonId);
   const done = new Set(saved?.done || []);
-  let help = Boolean(saved?.help);
   const total = lesson.stappen.length;
   const firstOpen = () => { for (let i = 0; i < total; i++) if (!done.has(i)) return i; return total; };
   let current = Math.min(saved?.step ?? firstOpen(), firstOpen());
@@ -56,7 +67,7 @@ export async function renderLesson(root, lessonId) {
           <span class="eyebrow">${esc(lesson.periode || 'Les')}</span>
           <h1>${esc(lesson.titel)}</h1>
         </div>
-        <button type="button" class="les__hand" data-act="help" aria-pressed="false">${icon('hand', { size: 20 })}<span>Ik loop vast</span></button>
+        <ol class="les__fases" aria-label="De vier fases van elke les">${Object.values(FASES).map((f) => `<li style="--f: var(${f.kleur})">${icon(f.ic, { size: 16 })}<span>${f.label}</span></li>`).join('')}</ol>
       </header>
       <details class="les__goals">
         <summary>${icon('target', { size: 18 })} Na deze les kun je…</summary>
@@ -68,15 +79,6 @@ export async function renderLesson(root, lessonId) {
 
   const routeEl = root.querySelector('.les__route');
   const stepEl = root.querySelector('.les__step');
-  const handBtn = root.querySelector('[data-act="help"]');
-
-  const paintHand = () => {
-    handBtn.setAttribute('aria-pressed', String(help));
-    handBtn.classList.toggle('is-up', help);
-    handBtn.querySelector('span').textContent = help ? 'Je docent komt eraan' : 'Ik loop vast';
-  };
-  paintHand();
-
   const sync = await getSync();
   const save = async (extra = {}) => {
     try {
@@ -87,22 +89,15 @@ export async function renderLesson(root, lessonId) {
     } catch { /* offline: volgende keer opnieuw */ }
   };
 
-  let helpBusy = false;
-  handBtn.addEventListener('click', async () => {
-    if (helpBusy) return;
-    helpBusy = true;
-    help = !help; paintHand();
-    if (help) feedback.coach('Je hand is opgestoken. Je docent ziet dat op het scherm. Probeer intussen de hint of de vorige stap nog eens.', { type: 'info', ms: 6000 });
-    await save({ help });
-    helpBusy = false;
-  });
-
   const paintRoute = () => {
     const open = firstOpen();
     routeEl.innerHTML = lesson.stappen.map((s, i) => {
       const t = TYPE[s.type] || TYPE.uitleg;
+      const f = faseOf(s);
+      const first = i === 0 || faseOf(lesson.stappen[i - 1]) !== f;
       const state = done.has(i) ? 'done' : i === current ? 'now' : i <= open ? 'open' : 'locked';
-      return `<li class="les-node is-${state} ${i === current ? 'is-current' : ''}">
+      return `<li class="les-node is-${state} ${i === current ? 'is-current' : ''} ${first ? 'is-fase-start' : ''}" style="--f: var(${FASES[f].kleur})">
+        ${first ? `<span class="les-node__fase">${FASES[f].label}</span>` : ''}
         <button type="button" data-i="${i}" ${state === 'locked' ? 'disabled' : ''} aria-label="Stap ${i + 1}: ${esc(s.titel)}${done.has(i) ? ' (klaar)' : ''}">
           <span class="les-node__dot">${done.has(i) ? icon('check', { size: 18 }) : icon(t.ic, { size: 18 })}</span>
           <span class="les-node__txt"><small>${esc(t.label)}</small>${esc(s.titel)}</span>
@@ -129,7 +124,7 @@ export async function renderLesson(root, lessonId) {
     const t = TYPE[s.type] || TYPE.uitleg;
     stepEl.innerHTML = `
       <div class="les-step__top">
-        <span class="les-step__n">Stap ${i + 1} van ${total}</span>
+        <span class="les-step__n" style="color: var(${FASES[faseOf(s)].kleur})">${FASES[faseOf(s)].label} · stap ${i + 1} van ${total}</span>
         <span class="les-step__type">${icon(t.ic, { size: 16 })} ${esc(t.label)}${s.minuten ? ` · ${s.minuten} min` : ''}</span>
       </div>
       <h2>${esc(s.titel)}</h2>
@@ -163,9 +158,9 @@ export async function renderLesson(root, lessonId) {
       <div class="les-finish">
         <div class="les-finish__badge">${icon('trophy', { size: 40 })}</div>
         <h2>Les klaar. Sterk werk!</h2>
-        <p>Nog één ding: het exit-ticket. Dat duurt nog geen minuut en je docent gebruikt het voor de volgende les.</p>
+        <p>Nog één ding: het exit-ticket. Dat duurt nog geen minuut. Daarna gaat de arcade voor je open.</p>
         <a class="btn btn--primary btn--lg" href="#/exit/${esc(lessonId)}">${icon('clipboard-check', { size: 20 })} Naar het exit-ticket</a>
-        ${games.length ? `<h3>Daarna: vrij spelen</h3>
+        ${games.length ? `<h3>Of oefen verder met een game uit de les</h3>
         <div class="les-finish__games">${games.map((m) => `
           <a class="les-game" href="#/module/${m.id}">${coverSVG(m.id)}<span>${esc(m.titel)}</span></a>`).join('')}</div>` : ''}
       </div>`;
@@ -419,6 +414,89 @@ const STEPS = {
     };
     Promise.resolve(lesson).then((l) => render(l?.doelen || []));
   },
+
+  // ---------------------------------------------------------------- doe (opdracht op je eigen laptop)
+  doe(body, s, { complete, lessonId, index, already }) {
+    const key = `doe:${currentStudent()?.id}:${lessonId}:${index}`;
+    const ticks = new Set(already ? s.checklist.map((_, i) => i) : store.get(key, []));
+    body.innerHTML = `
+      ${s.link ? `<a class="doe-link" href="${esc(s.link.url)}" target="_blank" rel="noopener noreferrer">${icon('globe', { size: 20 })}<span><b>${esc(s.link.label || s.link.url)}</b><small>Opent in een nieuw tabblad. Kom daarna hier terug.</small></span>${icon('arrow-right', { size: 18 })}</a>` : ''}
+      <ol class="doe-list">${s.checklist.map((c, i) => `
+        <li><button type="button" class="doe-item" role="checkbox" aria-checked="${ticks.has(i)}" data-i="${i}">
+          <span class="doe-item__box">${icon('check', { size: 16 })}</span><span>${esc(c)}</span></button></li>`).join('')}</ol>
+      ${s.tip ? `<p class="doe-tip">${icon('sparkles', { size: 16 })} ${esc(s.tip)}</p>` : ''}`;
+    const check = () => { if (ticks.size === s.checklist.length) complete(); };
+    body.querySelector('.doe-list').addEventListener('click', (e) => {
+      const b = e.target.closest('.doe-item'); if (!b) return;
+      const i = Number(b.dataset.i);
+      if (ticks.has(i)) ticks.delete(i); else ticks.add(i);
+      b.setAttribute('aria-checked', String(ticks.has(i)));
+      store.set(key, [...ticks]);
+      audio.play('click');
+      if (ticks.size === s.checklist.length) { feedback.coach(s.klaar || 'Alles afgevinkt. Goed bezig.', { type: 'goed', ms: 5000 }); }
+      check();
+    });
+    check();
+  },
+
+  // ---------------------------------------------------------------- speuren (echt of nep?)
+  // In de tekst markeert [[woorden|uitleg]] een aanwijzing die je kunt aantikken.
+  speuren(body, s, { complete, already }) {
+    let k = 0;
+    const solved = new Set(already ? s.berichten.map((_, i) => i) : []);
+    const paint = () => {
+      const b = s.berichten[k];
+      const found = new Set();
+      const clues = [];
+      const tekst = esc(b.tekst).replace(/\[\[(.+?)\|(.+?)\]\]/g, (_, woorden, uitleg) => {
+        clues.push(uitleg);
+        return `<button type="button" class="sp-clue" data-c="${clues.length - 1}">${woorden}</button>`;
+      });
+      if (b.vanUitleg) clues.push(b.vanUitleg);
+      const vanIdx = b.vanUitleg ? clues.length - 1 : -1;
+      body.innerHTML = `
+        <div class="sp-tabs">${s.berichten.map((_, i) => `<button type="button" class="sp-tab ${i === k ? 'on' : ''} ${solved.has(i) ? 'done' : ''}" data-k="${i}">${solved.has(i) ? icon('check', { size: 14 }) : ''} Bericht ${i + 1}</button>`).join('')}</div>
+        <div class="sp-msg sp-msg--${esc(b.kanaal || 'sms')}">
+          <div class="sp-msg__head">
+            <span class="sp-msg__kanaal">${esc({ sms: 'Sms', mail: 'E-mail', whatsapp: 'WhatsApp', dm: 'Bericht', teams: 'Teams' }[b.kanaal] || 'Bericht')}</span>
+            <span class="sp-msg__van">Van: ${vanIdx >= 0 ? `<button type="button" class="sp-clue" data-c="${vanIdx}">${esc(b.van)}</button>` : esc(b.van || '')}</span>
+            ${b.onderwerp ? `<b class="sp-msg__onderwerp">${esc(b.onderwerp)}</b>` : ''}
+          </div>
+          <p class="sp-msg__body">${tekst}</p>
+        </div>
+        <p class="sp-hint">Tik op alles wat je verdacht vindt. Kies daarna: echt of nep?</p>
+        <div class="sp-verdict">
+          <button type="button" class="btn btn--lg sp-btn sp-btn--echt" data-v="echt">Echt</button>
+          <button type="button" class="btn btn--lg sp-btn sp-btn--nep" data-v="nep">Nep</button>
+        </div>`;
+      body.querySelectorAll('.sp-tab').forEach((t) => t.addEventListener('click', () => { k = Number(t.dataset.k); paint(); }));
+      body.querySelector('.sp-msg').addEventListener('click', (e) => {
+        const c = e.target.closest('.sp-clue');
+        if (!c) { if (e.target.closest('.sp-msg__body')) feedback.hint('Hier zie ik niets vreemds. Kijk naar de afzender, de link en de toon.'); return; }
+        const i = Number(c.dataset.c);
+        if (found.has(i)) return;
+        found.add(i); c.classList.add('is-found'); audio.play('goed');
+        feedback.coach(clues[i], { type: 'goed', ms: 5000 });
+      });
+      body.querySelectorAll('.sp-btn').forEach((btn) => btn.addEventListener('click', () => {
+        const nep = btn.dataset.v === 'nep';
+        if (nep !== Boolean(b.nep)) {
+          audio.play('fout');
+          btn.classList.add('is-wrong'); setTimeout(() => btn.classList.remove('is-wrong'), 450);
+          feedback.hint(b.nep ? 'Kijk nog eens goed. Er zitten aanwijzingen in die op oplichting wijzen.' : 'Kijk nog eens. Ken je de afzender? Wordt er om geld, een code of haast gevraagd?');
+          return;
+        }
+        body.querySelectorAll('.sp-clue').forEach((c) => c.classList.add('is-found'));
+        audio.play('goed'); feedback.burst(btn);
+        feedback.coach(b.uitleg, { type: 'goed', ms: 8000 });
+        solved.add(k);
+        if (solved.size === s.berichten.length) { complete(); paint(); return; }
+        setTimeout(() => { k = s.berichten.findIndex((_, i) => !solved.has(i)); paint(); }, 1600);
+      }));
+    };
+    paint();
+    if (already) complete();
+  },
 };
 
 /** Husselen, maar nooit al in de goede volgorde beginnen. */
@@ -429,6 +507,51 @@ function shuffleUntilWrong(arr, goed) {
 
 // ====================================================================== visuals bij uitleg
 const VISUALS = {
+  /** Kraaktijd: hoe lang doet een computer over het raden van een wachtwoord? Niets wordt opgeslagen. */
+  kraak(el) {
+    const VAAK = ['123456', 'welkom123', 'qwerty', 'wachtwoord', 'password', 'p@ssw0rd!', 'p@ssw0rd', '12345678', 'voetbal', 'ajax', 'iloveyou', 'abc123', 'welkom', 'hallo123'];
+    el.innerHTML = `
+      <div class="kraak">
+        <label class="kraak__label" for="kraak-in">Typ een voorbeeld. Gebruik nooit je echte wachtwoord.</label>
+        <input id="kraak-in" class="field kraak__in" autocomplete="off" spellcheck="false" maxlength="60" placeholder="bijv. Sanne2013 of giraf-regen-pannenkoek-trampoline">
+        <div class="kraak__meter"><i></i></div>
+        <p class="kraak__out" aria-live="polite">Een computer probeert 10 miljard wachtwoorden per seconde.</p>
+        <div class="kraak__try">${['welkom123', 'Sanne2013', 'P@ssw0rd!', 'Kx7#pQ2m', 'olifant-pizza-wolk-trampoline'].map((w) => `<button type="button" class="chip" data-w="${w}">${w}</button>`).join('')}</div>
+      </div>`;
+    const inp = el.querySelector('input');
+    const bar = el.querySelector('.kraak__meter i');
+    const out = el.querySelector('.kraak__out');
+    const fmt = (sec) => {
+      const pct = Math.min(100, 8 + Math.log10(sec + 1) * 5.5);
+      if (sec < 1) return ['meteen', 2];
+      const U = [['seconden', 1], ['minuten', 60], ['uur', 3600], ['dagen', 86400], ['jaar', 31536000], ['duizend jaar', 31536e6], ['miljoen jaar', 31536e9], ['miljard jaar', 31536e12]];
+      let u = U[0];
+      for (const x of U) if (sec >= x[1]) u = x;
+      const v = sec / u[1];
+      const n = v < 10 ? v.toFixed(1).replace('.', ',') : Math.round(v).toLocaleString('nl-NL');
+      return [`ongeveer ${n} ${u[0]}`, pct];
+    };
+    const update = () => {
+      const w = inp.value;
+      if (!w) { bar.style.width = '0'; out.textContent = 'Een computer probeert 10 miljard wachtwoorden per seconde.'; return; }
+      let tekst; let pct; let kleur;
+      if (VAAK.includes(w.toLowerCase())) { tekst = 'Meteen gekraakt: dit staat in de lijst met meest gebruikte wachtwoorden.'; pct = 3; kleur = '--c-coral'; } else {
+        let set = 0;
+        if (/[a-z]/.test(w)) set += 26; if (/[A-Z]/.test(w)) set += 26; if (/\d/.test(w)) set += 10; if (/[^a-zA-Z0-9]/.test(w)) set += 33;
+        // Een naam of woord met een jaartal erachter raden hackers eerst.
+        const patroon = /^[A-Za-z]+\d{2,4}[!?.]?$/.test(w);
+        const sec = patroon ? 2e5 / 1e10 * 50 : (set ** w.length) / 1e10;
+        const [t, p] = fmt(sec);
+        tekst = `Kraaktijd: ${t}.${patroon ? ' Naam of woord met een jaartal raden hackers als eerste.' : w.length >= 16 ? ' Lengte wint!' : ''}`;
+        pct = p; kleur = pct < 35 ? '--c-coral' : pct < 60 ? '--c-amber' : '--c-volt';
+      }
+      bar.style.width = `${pct}%`; bar.style.background = `var(${kleur})`;
+      out.textContent = tekst;
+    };
+    inp.addEventListener('input', update);
+    el.querySelector('.kraak__try').addEventListener('click', (e) => { const b = e.target.closest('[data-w]'); if (b) { inp.value = b.dataset.w; update(); } });
+    return () => { inp.value = ''; };
+  },
   /** DNS: kies een naam, de DNS zoekt het nummer op. */
   dns(el) {
     const NAMEN = [

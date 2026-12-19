@@ -3,13 +3,9 @@
 .les__head { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--s-4); flex-wrap: wrap; }
 .les__head h1 { font-size: clamp(1.8rem, 4vw, 2.6rem); line-height: 1.05; }
 .les__head .eyebrow { color: var(--les); }
-.les__hand { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 var(--s-4); border-radius: var(--r-pill); cursor: pointer;
-  border: 1px solid var(--line-strong); background: var(--surface-1); color: var(--text); font: 600 var(--fs-sm) var(--font-body);
-  transition: transform var(--t-fast) var(--ease-spring), background var(--t-fast), border-color var(--t-fast); }
-.les__hand:hover { transform: translateY(-2px); border-color: var(--c-amber); }
-.les__hand.is-up { background: color-mix(in srgb, var(--c-amber) 22%, var(--surface-1)); border-color: var(--c-amber); }
-.les__hand.is-up svg { color: var(--c-amber); animation: wave 1.6s ease-in-out infinite; transform-origin: 50% 90%; }
-@keyframes wave { 0%, 60%, 100% { transform: rotate(0); } 15%, 45% { transform: rotate(-14deg); } 30% { transform: rotate(12deg); } }
+.les__fases { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; margin: 0; padding: 0; }
+.les__fases li { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: var(--r-pill); font: 600 var(--fs-xs) var(--font-body);
+  color: var(--f); background: color-mix(in srgb, var(--f) 12%, var(--surface-1)); border: 1px solid color-mix(in srgb, var(--f) 35%, transparent); }
 
 .les__goals { border-radius: var(--r-md); background: var(--surface-1); border: 1px solid var(--line); padding: 0 var(--s-4); }
 .les__goals summary { display: flex; align-items: center; gap: 8px; min-height: 48px; cursor: pointer; font-weight: 600; color: var(--text-dim); list-style: none; }
@@ -171,7 +167,64 @@
   .les-node__txt { font-size: 11px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .les__step.is-in, .ux-card, .bk-chip, .les-finish__badge, .les__hand.is-up svg, .les-step__foot [data-act='next'].is-ready { animation: none; }
+  .les__step.is-in, .ux-card, .bk-chip, .les-finish__badge, .les-step__foot [data-act='next'].is-ready { animation: none; }
   .dns__msg.go { animation: none; left: 100%; transform: translate(-100%, -50%); }
   .dns__msg.back { animation: none; }
 }
+
+/* fases in de route */
+.les-node { --f: var(--les); }
+.les-node__fase { position: absolute; top: -2px; left: 50%; transform: translate(-50%, -100%); white-space: nowrap; font: 700 10px var(--font-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--f); }
+.les__route { padding-top: calc(var(--s-2) + 16px); }
+.les__route::before, .les__route::after { top: calc(var(--s-2) + 16px + 22px); }
+.les-node.is-open .les-node__dot, .les-node.is-current .les-node__dot { border-color: var(--f); }
+.les-node.is-open .les-node__dot { color: var(--f); }
+.les-node.is-current .les-node__dot { background: color-mix(in srgb, var(--f) 24%, var(--surface-1)); box-shadow: 0 0 0 6px color-mix(in srgb, var(--f) 18%, transparent); }
+
+/* doe-opdracht */
+.doe-link { display: flex; align-items: center; gap: var(--s-3); padding: var(--s-3) var(--s-4); border-radius: var(--r-lg); text-decoration: none; color: var(--text);
+  background: color-mix(in srgb, var(--c-cyan) 12%, var(--surface-2)); border: 1px solid color-mix(in srgb, var(--c-cyan) 45%, transparent); transition: transform var(--t-fast) var(--ease-spring); }
+.doe-link:hover { transform: translateY(-2px); }
+.doe-link span { display: grid; margin-right: auto; }
+.doe-link small { color: var(--text-dim); }
+.doe-link > svg:first-child { color: var(--c-cyan); }
+.doe-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-2); counter-reset: doe; }
+.doe-item { display: flex; align-items: center; gap: var(--s-3); width: 100%; min-height: 56px; padding: var(--s-2) var(--s-4); border-radius: 14px; cursor: pointer; text-align: left;
+  border: 1px solid var(--line-strong); background: var(--surface-2); color: var(--text); font: 500 var(--fs-md) var(--font-body); transition: border-color var(--t-fast), background var(--t-fast); }
+.doe-item__box { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; border: 2px solid var(--line-strong); color: transparent; transition: all var(--t-fast) var(--ease-spring); }
+.doe-item[aria-checked='true'] { border-color: color-mix(in srgb, var(--c-volt) 55%, transparent); background: color-mix(in srgb, var(--c-volt) 9%, var(--surface-2)); }
+.doe-item[aria-checked='true'] .doe-item__box { background: var(--c-volt); border-color: var(--c-volt); color: #0a0c16; transform: scale(1.08); }
+.doe-tip { display: flex; gap: 8px; align-items: flex-start; color: var(--text-dim); }
+.doe-tip svg { flex: none; margin-top: 3px; color: var(--c-amber); }
+
+/* speuren: echt of nep */
+.sp-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+.sp-tab { display: inline-flex; align-items: center; gap: 4px; min-height: 40px; padding: 0 var(--s-3); border-radius: var(--r-pill); cursor: pointer; border: 1px solid var(--line-strong); background: var(--surface-1); color: var(--text-dim); font: 600 var(--fs-sm) var(--font-body); }
+.sp-tab.on { color: var(--text); border-color: var(--les); }
+.sp-tab.done { color: var(--c-volt); }
+.sp-msg { max-width: 560px; padding: var(--s-4); border-radius: 22px; background: var(--bg); border: 1px solid var(--line-strong); box-shadow: 0 20px 40px -24px rgba(0,0,0,.6); animation: step-in .35s var(--ease-spring) both; }
+.sp-msg--whatsapp { border-color: color-mix(in srgb, #25d366 40%, var(--line)); }
+.sp-msg--mail, .sp-msg--teams { border-radius: 14px; }
+.sp-msg__head { display: grid; gap: 2px; padding-bottom: var(--s-2); margin-bottom: var(--s-2); border-bottom: 1px solid var(--line); font-size: var(--fs-sm); color: var(--text-dim); }
+.sp-msg__kanaal { font: 700 var(--fs-xs) var(--font-mono); text-transform: uppercase; letter-spacing: .1em; color: var(--les); }
+.sp-msg__onderwerp { color: var(--text); }
+.sp-msg__body { font-size: var(--fs-md); line-height: 1.6; cursor: help; }
+.sp-clue { display: inline; padding: 0 2px; margin: 0; border: 0; border-radius: 4px; background: none; color: inherit; font: inherit; cursor: pointer; text-decoration: underline dotted color-mix(in srgb, var(--text) 35%, transparent); text-underline-offset: 3px; }
+.sp-clue:hover { background: color-mix(in srgb, var(--c-amber) 14%, transparent); }
+.sp-clue.is-found { background: color-mix(in srgb, var(--c-coral) 28%, transparent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--c-coral) 60%, transparent); text-decoration: none; animation: pop .3s var(--ease-spring); }
+.sp-hint { color: var(--text-faint); font-size: var(--fs-sm); }
+.sp-verdict { display: flex; gap: var(--s-3); flex-wrap: wrap; }
+.sp-btn { min-width: 140px; }
+.sp-btn--echt:hover { border-color: var(--c-volt); }
+.sp-btn--nep:hover { border-color: var(--c-coral); }
+.sp-btn.is-wrong { border-color: var(--c-coral); animation: shake .4s; }
+
+/* kraaktijd */
+.kraak { display: grid; gap: var(--s-2); padding: var(--s-3); border-radius: var(--r-md); background: var(--bg); border: 1px solid var(--line); }
+.kraak__label { font-size: var(--fs-sm); color: var(--text-dim); }
+.kraak__in { font-family: var(--font-mono); }
+.kraak__meter { height: 14px; border-radius: 7px; background: var(--surface-3); overflow: hidden; }
+.kraak__meter i { display: block; height: 100%; width: 0; border-radius: 7px; transition: width .4s var(--ease-spring), background .3s; }
+.kraak__out { font-weight: 600; min-height: 1.5em; }
+.kraak__try { display: flex; flex-wrap: wrap; gap: 6px; }
+.kraak__try .chip { font-family: var(--font-mono); font-size: var(--fs-xs); }

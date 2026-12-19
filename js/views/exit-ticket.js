@@ -8,6 +8,7 @@ import { icon } from '../core/icons.js';
 import { esc, guard } from '../core/ui.js';
 import { go } from '../core/router.js';
 import { loadLesson } from './lesson.js';
+import { markExitDone } from '../arcade/gate.js';
 
 const MOODS = [
   { v: 1, label: 'Lastig', face: 'M8 16q4-3 8 0' },
@@ -64,11 +65,12 @@ export async function renderExitTicket(root, lessonId) {
     } catch {
       err.textContent = 'Inleveren lukte niet. Check je wifi en probeer het nog een keer.'; return;
     }
+    markExitDone(before?.id, lessonId);
     feedback.burst(btn);
     const res = await settleBadges(before);
     const extra = (res?.after?.coins ?? 0) - (before?.coins ?? 0);
     if (extra > 0) flyCoins(extra, res.after.coins);
     feedback.coach(`Ingeleverd. Je docent leest mee en gebruikt dit voor de volgende les.${extra > 0 ? ` Je krijgt ${extra} munten.` : ''}`, { type: 'goed' });
-    go('/');
+    go('/arcade');
   });
 }

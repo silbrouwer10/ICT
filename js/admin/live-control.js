@@ -1,7 +1,8 @@
-// Live klasbediening: "Kijk op het bord", geluidsslot, Thuis-modus en lesfase.
+// Live klasbediening: "Kijk op het bord", geluidsslot, Thuis-modus, lesfase en speeltijd in de arcade.
 import { icon } from '../core/icons.js';
 import { esc, guard } from '../core/ui.js';
 import { LESSEN } from '../data/lessen/index.js';
+import { arcadeFreeNow } from '../core/sync-adapter.js';
 
 const FASES = [
   { id: 'start', label: 'Les open', uitleg: 'Iedereen werkt de route door' },
@@ -38,10 +39,21 @@ export async function renderLive(root, sync, toast) {
         <h2>Les-modus</h2>
         <select class="field" data-field="lesson">
           <option value="">Geen les actief (vrij ontdekken)</option>
-          ${LESSEN.map((l) => `<option value="${l.id}">${esc(l.id)} · ${esc(l.titel)}</option>`).join('')}
+          ${[...new Set(LESSEN.map((l) => l.periode || 0))].map((p) => `<optgroup label="${p ? `Periode ${p}` : 'Overig'}">${LESSEN.filter((l) => (l.periode || 0) === p).map((l) => `<option value="${l.id}">Les ${Number(l.id.replace(/\D/g, '')) || esc(l.id)} · ${esc(l.titel)}</option>`).join('')}</optgroup>`).join('')}
         </select>
         <div class="adm-phases">
           ${FASES.map((p) => `<button type="button" class="adm-phase" data-phase="${p.id}"><b>${p.label}</b><small>${p.uitleg}</small></button>`).join('')}
+        </div>
+      </section>
+      <section class="adm-card adm-arcade">
+        <div class="adm-pause__head">
+          <h2>Arcade</h2>
+          <span class="adm-pill" data-pill="arcade"></span>
+        </div>
+        <p class="adm-muted">Tijdens een les is de arcade dicht tot een leerling de route en het exit-ticket af heeft. Met speeltijd gaat hij voor iedereen gratis open.</p>
+        <div class="adm-arcade__btns">
+          ${[5, 10, 15].map((m) => `<button type="button" class="btn" data-arcade="${m}">${icon('timer', { size: 18 })} ${m} min speeltijd</button>`).join('')}
+          <button type="button" class="btn btn--ghost" data-arcade="0">Stop speeltijd</button>
         </div>
       </section>
     </div>`;
@@ -60,11 +72,22 @@ export async function renderLive(root, sync, toast) {
     $('[data-field="home"]').checked = Boolean(state.homeModeAllowed);
     $('[data-field="home"]').disabled = Boolean(state.soundLocked);
     $('[data-field="lesson"]').value = state.activeLesson || '';
+    paintArcade();
     root.querySelectorAll('.adm-phase').forEach((b) => {
       b.disabled = !state.activeLesson;
       b.setAttribute('aria-pressed', String(state.lessonPhase === b.dataset.phase));
     });
   };
+
+  function paintArcade() {
+    const free = arcadeFreeNow(state);
+    const left = free ? Math.ceil((new Date(state.arcadeUntil) - Date.now()) / 1000) : 0;
+    const pill = $('[data-pill="arcade"]');
+    pill.textContent = free ? `Speeltijd: nog ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}` : state.activeLesson ? 'Dicht tot les af is' : 'Open (kost munten)';
+    pill.classList.toggle('is-live', free);
+    $('[data-arcade="0"]').disabled = !free;
+  }
+  const arcadeTick = setInterval(() => { if (root.isConnected) paintArcade(); }, 1000);
 
   const subscribe = () => {
     stop?.();
@@ -98,8 +121,13 @@ export async function renderLive(root, sync, toast) {
   $('[data-field="home"]').addEventListener('change', (e) => set({ homeModeAllowed: e.target.checked }));
   $('[data-field="lesson"]').addEventListener('change', (e) => set({ activeLesson: e.target.value || null, lessonPhase: e.target.value ? 'start' : null }, e.target.value ? 'Les-modus gestart.' : 'Les-modus uit.'));
   root.querySelectorAll('.adm-phase').forEach((b) => guard(b, () => set({ lessonPhase: b.dataset.phase }, `Fase: ${b.querySelector('b').textContent}.`)));
+  root.querySelectorAll('[data-arcade]').forEach((b) => guard(b, () => {
+    const min = Number(b.dataset.arcade);
+    return set({ arcadeUntil: min ? new Date(Date.now() + min * 60000).toISOString() : null },
+      min ? `Speeltijd: ${min} minuten de arcade gratis open.` : 'Speeltijd gestopt.');
+  }));
 
   subscribe();
   paint();
-  return () => stop?.();
+  return () => { stop?.(); clearInterval(arcadeTick); };
 }

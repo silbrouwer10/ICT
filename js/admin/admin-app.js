@@ -4,7 +4,6 @@ import { getSync } from '../core/sync-adapter.js';
 import { icon } from '../core/icons.js';
 import { esc, guard } from '../core/ui.js';
 import { renderLive } from './live-control.js';
-import { renderLesVolgen } from './les-volgen.js';
 import { renderKlassen } from './klassen.js';
 import { renderInbox } from './exit-inbox.js';
 import { renderExport } from './export.js';
@@ -16,7 +15,6 @@ let cleanup = null;
 
 const TABS = [
   { id: 'live', label: 'Live', icoon: 'radar', render: renderLive },
-  { id: 'volgen', label: 'Les volgen', icoon: 'route', render: renderLesVolgen },
   { id: 'klassen', label: 'Klassen', icoon: 'user-round', render: renderKlassen },
   { id: 'inbox', label: 'Exit-tickets', icoon: 'clipboard-check', render: renderInbox },
   { id: 'export', label: 'Export', icoon: 'layout-grid', render: renderExport },

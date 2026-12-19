@@ -1,0 +1,124 @@
+{
+  "id": "les-12",
+  "titel": "Wachtwoorden en je digitale voetafdruk",
+  "periode": "Periode 2 · Internet en veiligheid",
+  "kleur": "--c-violet",
+  "minuten": 45,
+  "leerdoelen": [
+    "23A-1",
+    "23A-3",
+    "23B-4",
+    "23A-5"
+  ],
+  "doelen": [
+    "een sterke wachtzin maken",
+    "uitleggen wat tweestapsverificatie is",
+    "uitleggen wat mijn digitale voetafdruk is",
+    "een nepprofiel (catfish) herkennen"
+  ],
+  "stappen": [
+    {
+      "type": "sorteer",
+      "fase": "start",
+      "titel": "Opwarmen: van zwak naar sterk",
+      "minuten": 4,
+      "opdracht": "Hackers proberen miljarden wachtwoorden per seconde. Zet deze van zwak (boven) naar sterk (onder).",
+      "stappen": [
+        "P@ssw0rd!",
+        "olifant-pizza-wolk-trampoline",
+        "qwerty",
+        "Sanne2013"
+      ],
+      "juisteVolgorde": [
+        2,
+        3,
+        0,
+        1
+      ],
+      "feedbackGoed": "Precies. Lengte is het belangrijkst. Een wachtzin van vier woorden is veel sterker dan een kort wachtwoord met tekens.",
+      "feedbackHint": "Kijk vooral naar de lengte. Welke is het langst?"
+    },
+    {
+      "type": "uitleg",
+      "fase": "ontdekken",
+      "titel": "Maak het hackers moeilijk",
+      "minuten": 6,
+      "kaarten": [
+        {
+          "kop": "Probeer het zelf",
+          "tekst": "Typ hieronder een verzonnen wachtwoord. Gebruik niet je echte! Kijk hoe lang een computer erover doet om het te kraken.",
+          "visual": "kraak"
+        },
+        {
+          "kop": "Jij bent de hacker",
+          "tekst": "Imme heeft een openbaar account. Ze is jarig in 2008, haar hond heet Bobby en ze is fan van Donar. Haar wachtwoord? Bobby2008. Gebruik dus nooit je naam, huisdier, verjaardag of club."
+        },
+        {
+          "kop": "Tweestapsverificatie",
+          "tekst": "Een extra slot. Je hebt twee dingen nodig: je wachtwoord (iets wat je weet) en een code op je telefoon (iets wat je hebt). Heeft een hacker je wachtwoord, dan komt hij er nog steeds niet in."
+        }
+      ]
+    },
+    {
+      "type": "uitleg",
+      "fase": "ontdekken",
+      "titel": "Je digitale voetafdruk",
+      "minuten": 4,
+      "kaarten": [
+        {
+          "kop": "Sporen",
+          "tekst": "Alles wat je online doet, laat sporen achter: foto's, likes, reacties, zoekopdrachten. Iets weghalen lukt vaak niet meer: iemand kan al een screenshot hebben. Vraag jezelf af: wil ik dat dit over vijf jaar nog te vinden is?"
+        },
+        {
+          "kop": "Wat verraadt een foto?",
+          "tekst": "Een straatnaambord, je huisnummer, je schooltrui of de locatie die je telefoon in de foto opslaat. Zet je profiel op privé en deel geen adres, telefoonnummer of school."
+        },
+        {
+          "kop": "Datalek",
+          "tekst": "Ook als jij voorzichtig bent, kan een bedrijf gehackt worden. Dat heet een datalek. Daarom: gebruik nooit overal hetzelfde wachtwoord."
+        }
+      ]
+    },
+    {
+      "type": "speuren",
+      "fase": "doen",
+      "titel": "Echt profiel of catfish?",
+      "minuten": 6,
+      "opdracht": "Een catfish doet zich online voor als iemand anders. Tik op de aanwijzingen en kies: echt of nep?",
+      "berichten": [
+        {
+          "kanaal": "dm",
+          "van": "daan_2012",
+          "vanUitleg": "Account van 2 dagen oud, 0 berichten en 3 volgers. Een splinternieuw profiel.",
+          "tekst": "Hoi! [[Je lijkt me echt leuk|Overdreven complimenten van iemand die je niet kent.]]. [[Zullen we verder praten op Snapchat?|Hij wil snel naar een andere app, waar berichten verdwijnen.]] [[Niet tegen je ouders zeggen hè|Geheimhouding. Dit is de grootste alarmbel.]], die snappen dat toch niet.",
+          "nep": true,
+          "uitleg": "Nep. Een nieuw account, snel naar een andere app en geheimhouding. Blokkeer en meld het, en vertel het aan een volwassene."
+        },
+        {
+          "kanaal": "dm",
+          "van": "Juf Esra (voetbalclub)",
+          "vanUitleg": "Je trainer, die je in het echt kent en die al lang in de teamgroep zit.",
+          "tekst": "Hoi allemaal, de training van woensdag gaat door. Neem een bidon mee, het wordt warm. Tot dan!",
+          "nep": false,
+          "uitleg": "Echt. Je kent haar in het echt, ze vraagt niets geks en er is geen geheimhouding."
+        }
+      ]
+    },
+    {
+      "type": "zelfcheck",
+      "fase": "afsluiten",
+      "titel": "Even terugkijken",
+      "minuten": 2,
+      "opdracht": "Hoe goed kun je dit nu? Wees eerlijk, dit telt niet mee voor een cijfer."
+    }
+  ],
+  "exit": {
+    "leerkeuzes": [
+      "Ik kan een sterke wachtzin maken",
+      "Ik weet wat tweestapsverificatie is",
+      "Ik weet wat mijn digitale voetafdruk is",
+      "Ik kan een catfish herkennen"
+    ],
+    "vraagVolgendeLes": "Waar wil je volgende les meer uitleg over?"
+  }
+}

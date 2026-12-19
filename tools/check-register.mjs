@@ -31,7 +31,7 @@ for (const m of MODULES) {
 }
 
 // Lessen: bestaat het bestand, klopt het aantal stappen en bestaan de games die erin zitten?
-const STAPTYPES = ['sorteer', 'bakjes', 'uitleg', 'koppel', 'module', 'zelfcheck'];
+const STAPTYPES = ['sorteer', 'bakjes', 'uitleg', 'koppel', 'module', 'zelfcheck', 'doe', 'speuren'];
 const mods = new Map(MODULES.map((m) => [m.id, m]));
 for (const l of LESSEN) {
   const e = (msg) => errors.push(`${l.id}: ${msg}`);

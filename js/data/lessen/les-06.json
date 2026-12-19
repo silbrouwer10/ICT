@@ -1,0 +1,146 @@
+{
+  "id": "les-06",
+  "titel": "Downloaden, verwijderen en sneltoetsen",
+  "periode": "Periode 1 · Mijn digitale werkplek",
+  "kleur": "--c-volt",
+  "minuten": 45,
+  "leerdoelen": [
+    "23A-3",
+    "23A-6",
+    "21A-3"
+  ],
+  "doelen": [
+    "veilig iets downloaden en installeren",
+    "een bestand en een programma op de goede manier verwijderen",
+    "de belangrijkste sneltoetsen gebruiken"
+  ],
+  "stappen": [
+    {
+      "type": "bakjes",
+      "fase": "start",
+      "titel": "Opwarmen: slim of link?",
+      "minuten": 5,
+      "opdracht": "Je gaat een programma downloaden. Wat is slim en wat is link?",
+      "bakken": [
+        "Slim",
+        "Link"
+      ],
+      "items": [
+        {
+          "tekst": "Downloaden uit de Microsoft Store of de officiële website",
+          "bak": 0,
+          "uitleg": "Een betrouwbare bron. De kans op een virus is veel kleiner."
+        },
+        {
+          "tekst": "Een gratis versie van een dure game van een onbekende site",
+          "bak": 1,
+          "uitleg": "Te mooi om waar te zijn. Hier zit vaak malware in."
+        },
+        {
+          "tekst": "Extra toolbars en apps uitvinken tijdens installeren",
+          "bak": 0,
+          "uitleg": "Goed zo. Anders zit je browser straks vol rommel."
+        },
+        {
+          "tekst": "Overal snel op Volgende klikken zonder te lezen",
+          "bak": 1,
+          "uitleg": "Zo installeer je ongemerkt extra's die je niet wilt."
+        },
+        {
+          "tekst": "Updates installeren als je laptop dat vraagt",
+          "bak": 0,
+          "uitleg": "Updates dichten gaten in de beveiliging."
+        },
+        {
+          "tekst": "Een app laten meekijken met je camera, terwijl dat niet nodig is",
+          "bak": 1,
+          "uitleg": "Denk na: waarom zou een rekenmachine je camera nodig hebben?"
+        }
+      ],
+      "afsluiter": "Twijfel je? Vraag het je docent of de ICT-afdeling van school."
+    },
+    {
+      "type": "uitleg",
+      "fase": "ontdekken",
+      "titel": "Weg is niet altijd weg",
+      "minuten": 4,
+      "kaarten": [
+        {
+          "kop": "De Prullenbak",
+          "tekst": "Verwijder je een bestand, dan gaat het eerst naar de Prullenbak. Per ongeluk weggegooid? Dan kun je het daar terugzetten."
+        },
+        {
+          "kop": "Een programma verwijderen",
+          "tekst": "Een snelkoppeling weggooien verwijdert niet het programma. Ook de map weggooien is niet slim: een programma staat op meer plekken. Doe het goed: Start, Instellingen, Apps, Geïnstalleerde apps, drie puntjes, Verwijderen."
+        },
+        {
+          "kop": "Sneltoetsen",
+          "tekst": "Met sneltoetsen werk je veel sneller. Ctrl + C is kopiëren, Ctrl + V is plakken, Ctrl + X is knippen. Knippen verplaatst iets, kopiëren maakt een extra exemplaar."
+        }
+      ]
+    },
+    {
+      "type": "koppel",
+      "fase": "doen",
+      "titel": "Sneltoetsen-meester",
+      "minuten": 5,
+      "opdracht": "Tik op een begrip en daarna op de uitleg die erbij hoort.",
+      "paren": [
+        {
+          "begrip": "Ctrl + C",
+          "uitleg": "Kopiëren"
+        },
+        {
+          "begrip": "Ctrl + V",
+          "uitleg": "Plakken"
+        },
+        {
+          "begrip": "Ctrl + X",
+          "uitleg": "Knippen (verplaatsen)"
+        },
+        {
+          "begrip": "Ctrl + Z",
+          "uitleg": "Ongedaan maken"
+        },
+        {
+          "begrip": "Windows-toets + Shift + S",
+          "uitleg": "Een schermafbeelding van een stukje scherm maken"
+        },
+        {
+          "begrip": "Ctrl + Alt + Delete",
+          "uitleg": "Noodmenu als je laptop vastloopt"
+        }
+      ]
+    },
+    {
+      "type": "doe",
+      "fase": "doen",
+      "titel": "Oefenen met je bestanden",
+      "minuten": 8,
+      "opdracht": "Probeer het zelf in Verkenner.",
+      "checklist": [
+        "Maak in je map ICT een nieuw Word-bestand met de naam Oefenen.",
+        "Kopieer het met Ctrl + C en plak het in Documenten met Ctrl + V.",
+        "Verwijder het bestand in Documenten.",
+        "Open de Prullenbak en zet het bestand terug.",
+        "Maak een schermafbeelding van je Prullenbak met Windows-toets + Shift + S."
+      ]
+    },
+    {
+      "type": "zelfcheck",
+      "fase": "afsluiten",
+      "titel": "Even terugkijken",
+      "minuten": 2,
+      "opdracht": "Hoe goed kun je dit nu? Wees eerlijk, dit telt niet mee voor een cijfer."
+    }
+  ],
+  "exit": {
+    "leerkeuzes": [
+      "Ik weet hoe ik veilig download",
+      "Ik kan een bestand terugzetten uit de Prullenbak",
+      "Ik ken de sneltoetsen voor kopiëren en plakken",
+      "Ik vind programma's verwijderen nog lastig"
+    ],
+    "vraagVolgendeLes": "Waar wil je volgende les meer uitleg over?"
+  }
+}

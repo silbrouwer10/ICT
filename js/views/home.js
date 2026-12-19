@@ -8,6 +8,7 @@ import { avatarSVG } from '../core/avatar.js';
 import { coverSVG } from '../core/covers.js';
 import { levelInfo, BADGES } from '../core/xp.js';
 import { classroomState } from '../core/classroom-live.js';
+import { arcadeAccess } from '../arcade/gate.js';
 import { icon } from '../core/icons.js';
 import { esc } from '../core/ui.js';
 
@@ -76,6 +77,18 @@ function nowCard(student) {
     </a>`;
 }
 
+function arcadeTile(student) {
+  const a = arcadeAccess(classroomState(), student);
+  const sub = !a.open ? 'Gaat open als je de les en je exit-ticket af hebt.'
+    : a.free ? 'Speeltijd! Nu gratis spelen.' : `Korte minigames. Een rondje kost ${a.price} munten.`;
+  return `
+      <a class="tile tile--arcade ${a.free ? 'is-ready' : ''} ${a.open ? '' : 'is-locked'}" href="#/arcade">
+        <span class="tile__icon">${icon(a.open ? 'joystick' : 'lock', { size: 28 })}</span>
+        <b>Arcade</b><small>${sub}</small>
+        ${a.free ? '<span class="tile__ping" aria-hidden="true"></span>' : ''}
+      </a>`;
+}
+
 export function renderHome(root, student) {
   const lv = levelInfo(student.xp);
   const owner = { level: lv.level, inventory: student.inventory || [] };
@@ -121,6 +134,7 @@ export function renderHome(root, student) {
         <span class="tile__icon">${icon('gamepad-2', { size: 28 })}</span>
         <b>Spellen</b><small>${playable().length === 1 ? '1 spel staat klaar' : `${playable().length} spellen staan klaar`}. Er komen er meer.</small>
       </a>
+      ${arcadeTile(student)}
       <a class="tile tile--kluis ${boxReady ? 'is-ready' : ''}" href="${boxReady ? '#/lootbox' : '#/kluis'}">
         <span class="tile__icon">${icon(boxReady ? 'gift' : 'palette', { size: 28 })}</span>
         <b>${boxReady ? 'Lootbox klaar!' : 'Kluis'}</b>
