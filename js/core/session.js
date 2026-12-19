@@ -26,7 +26,6 @@ export async function login(input) {
   const sync = await getSync();
   const res = await sync.login(input);
   if (res.ok) {
-    store.set('last-class', input.classCode.toUpperCase());
     student = await sync.me();
     emit();
     startCheck();

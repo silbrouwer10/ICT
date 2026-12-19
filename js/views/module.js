@@ -3,7 +3,8 @@
 
 import { moduleById, NIVEAUS } from '../data/module-register.js';
 import { leerdoelById, kerndoelByCode } from '../data/leerdoelen.js';
-import { hobbyById } from '../data/hobbys.js';
+import { coverSVG } from '../core/covers.js';
+import { query } from '../core/router.js';
 import { mountModule, unmountActive } from '../core/module-loader.js';
 import { recordResult } from '../core/rewards.js';
 import { feedback } from '../core/feedback.js';
@@ -13,48 +14,81 @@ import { icon } from '../core/icons.js';
 import { esc } from '../core/ui.js';
 import { currentStudent } from '../core/session.js';
 
+const NIVEAU_UITLEG = {
+  starter: 'Rustig beginnen. Je leert hoe het werkt.',
+  pro: 'Meer uitdaging. Nu moet je slimmer zijn.',
+  master: 'Voor kenners. Lukt het met zo min mogelijk?',
+  eindeloos: 'Steeds moeilijker. Hoe ver kom jij?',
+};
+
 export function renderModule(root, id) {
   const m = moduleById.get(id);
-  if (!m) { location.hash = '#/hub'; return; }
+  if (!m) { location.hash = '#/spellen'; return; }
   const student = currentStudent();
-  const accent = `var(${hobbyById.get(m.hobbys[0])?.kleur || '--c-violet'})`;
   const best = (lvl) => (student?.progress || []).find((p) => p.moduleId === id && p.level === lvl);
+  const levels = NIVEAUS.filter((n) => m.niveaus.includes(n.id));
+  const wanted = query().get('niveau');
+  const suggest = levels.find((n) => n.id === wanted)
+    || levels.find((n) => n.id !== 'eindeloos' && !(best(n.id)?.stars > 0)) || levels[0];
 
   root.innerHTML = `
-    <a class="back-link" href="#/hub">${icon('house', { size: 16 })} Terug naar de hub</a>
-    <section class="module-detail" style="--accent:${accent}">
-      <div class="card__icon card__icon--lg">${icon(m.icoon, { size: 32 })}</div>
-      <h1>${esc(m.titel)}</h1>
-      <p class="lead">${esc(m.pitch)}</p>
-      <div class="levelpick" role="group" aria-label="Kies je niveau">
-        ${NIVEAUS.filter((n) => m.niveaus.includes(n.id)).map((n) => {
-          const b = best(n.id);
-          const stars = [0, 1, 2].map((i) => `<i class="${b && b.stars > i ? 'on' : ''}"></i>`).join('');
-          return `<button type="button" class="levelbtn" data-level="${n.id}"><b>${n.label}</b><span class="stars" aria-label="${b?.stars || 0} van 3 sterren">${stars}</span></button>`;
-        }).join('')}
+    <a class="back-link" href="#/spellen">${icon('gamepad-2', { size: 16 })} Alle spellen</a>
+    <section class="module-detail">
+      <div class="mod-hero">
+        <div class="mod-hero__cover">${coverSVG(m.id, { soon: m.status === 'gepland' })}</div>
+        <div class="mod-hero__text">
+          <h1>${esc(m.titel)}</h1>
+          <p class="lead">${esc(m.pitch)}</p>
+          <span class="mod-hero__meta">${icon('zap', { size: 16 })} ongeveer ${m.minuten} minuten per ronde</span>
+        </div>
       </div>
       ${m.status === 'gepland' ? `
         <div class="building">
           ${icon('settings', { size: 20 })}
-          <div><b>Deze missie wordt nu gebouwd.</b><p>Nog even geduld. Kijk ondertussen wat je gaat leren, of probeer een andere missie.</p></div>
-        </div>` : ''}
-      <h2 class="section-title">Wat je hier leert</h2>
-      <ul class="goals">
-        ${m.leerdoelen.map((lid) => {
-          const d = leerdoelById.get(lid);
-          return `<li><span class="tag">${esc(d.kerndoel)}</span><span>${esc(d.omschrijving.charAt(0).toUpperCase() + d.omschrijving.slice(1))}</span><small>${esc(kerndoelByCode.get(d.kerndoel)?.naam || '')}</small></li>`;
+          <div><b>Deze game wordt nu gebouwd.</b><p>Nog even geduld. Kies zolang een andere game bij Spellen.</p></div>
+        </div>` : `
+      <h2 class="section-title">Kies je niveau</h2>
+      <div class="levelpick" role="group" aria-label="Kies je niveau">
+        ${levels.map((n) => {
+          const b = best(n.id);
+          const stars = [0, 1, 2].map((i) => `<i class="${b && b.stars > i ? 'on' : ''}"></i>`).join('');
+          return `<button type="button" class="levelbtn ${n.id === suggest.id ? 'is-suggest' : ''}" data-level="${n.id}">
+            ${n.id === suggest.id ? '<span class="levelbtn__tip">Aanrader</span>' : ''}
+            <b>${n.label}</b><small>${NIVEAU_UITLEG[n.id] || ''}</small>
+            <span class="stars" aria-label="${b?.stars || 0} van 3 sterren">${n.id === 'eindeloos' ? '' : stars}</span>
+            <span class="levelbtn__go">${icon('arrow-right', { size: 18 })} Speel</span>
+          </button>`;
         }).join('')}
+      </div>`}
+      <h2 class="section-title">Wat je hier leert</h2>
+      <ul class="learn-list">
+        ${(m.jijLeert || []).map((t) => `<li>${icon('check', { size: 18 })}<span>${esc(t)}</span></li>`).join('')}
       </ul>
+      <details class="for-teacher"><summary>Voor je docent: kerndoelen</summary>
+        <ul class="goals">
+          ${m.leerdoelen.map((lid) => {
+            const d = leerdoelById.get(lid);
+            return `<li><span class="tag">${esc(d.kerndoel)}</span><span>${esc(d.omschrijving.charAt(0).toUpperCase() + d.omschrijving.slice(1))}</span><small>${esc(kerndoelByCode.get(d.kerndoel)?.naam || '')}</small></li>`;
+          }).join('')}
+        </ul>
+      </details>
     </section>
-    <section class="stage" hidden><div class="stage__root"></div></section>`;
+    <section class="stage" hidden>
+      <div class="stage__bar">
+        <button type="button" class="btn btn--ghost" data-act="leave">${icon('x', { size: 16 })} Stoppen</button>
+        <b>${esc(m.titel)}</b><span class="stage__level"></span>
+      </div>
+      <div class="stage__root"></div>
+    </section>`;
 
   const stage = root.querySelector('.stage');
   root.querySelectorAll('.levelbtn').forEach((btn) => btn.addEventListener('click', async () => {
-    if (m.status === 'gepland') { feedback.hint('Deze missie is nog in aanbouw. Kies er een andere in de hub.'); return; }
     const level = btn.dataset.level;
+    stage.querySelector('.stage__level').textContent = NIVEAUS.find((n) => n.id === level)?.label || level;
     try {
       stage.hidden = false;
       root.querySelector('.module-detail').hidden = true;
+      document.body.classList.add('is-playing');
       const mod = await mountModule(id, {
         root: stage.querySelector('.stage__root'),
         level,
@@ -68,9 +102,17 @@ export function renderModule(root, id) {
     } catch (e) {
       stage.hidden = true;
       root.querySelector('.module-detail').hidden = false;
+      document.body.classList.remove('is-playing');
       feedback.coach(e.message, { type: 'fout' });
     }
   }));
 
-  return () => unmountActive();
+  stage.querySelector('[data-act="leave"]').addEventListener('click', async () => {
+    await unmountActive();
+    document.body.classList.remove('is-playing');
+    root.closest('main')?.scrollTo?.(0, 0);
+    renderModule(root, id); // opnieuw tekenen met de nieuwe sterren
+  });
+
+  return () => { document.body.classList.remove('is-playing'); return unmountActive(); };
 }

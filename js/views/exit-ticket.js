@@ -2,6 +2,7 @@
 import { getSync } from '../core/sync-adapter.js';
 import { currentStudent } from '../core/session.js';
 import { settleBadges } from '../core/rewards.js';
+import { flyCoins } from '../core/celebrate.js';
 import { feedback } from '../core/feedback.js';
 import { icon } from '../core/icons.js';
 import { esc, guard } from '../core/ui.js';
@@ -64,8 +65,10 @@ export async function renderExitTicket(root, lessonId) {
       err.textContent = 'Inleveren lukte niet. Check je wifi en probeer het nog een keer.'; return;
     }
     feedback.burst(btn);
-    feedback.coach('Ingeleverd. Je docent leest mee en gebruikt dit voor de volgende les.', { type: 'goed' });
-    await settleBadges(before);
-    go('/hub');
+    const res = await settleBadges(before);
+    const extra = (res?.after?.coins ?? 0) - (before?.coins ?? 0);
+    if (extra > 0) flyCoins(extra, res.after.coins);
+    feedback.coach(`Ingeleverd. Je docent leest mee en gebruikt dit voor de volgende les.${extra > 0 ? ` Je krijgt ${extra} munten.` : ''}`, { type: 'goed' });
+    go('/');
   });
 }

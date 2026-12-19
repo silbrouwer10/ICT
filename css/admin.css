@@ -105,3 +105,27 @@
 .adm-needs li { display: grid; gap: 2px; padding: var(--s-3); border-radius: var(--r-md); background: var(--surface-2); }
 .adm-needs small { color: var(--text-faint); font-size: var(--fs-xs); }
 .adm-tags { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+
+/* ---------- codes en inlogkaartjes */
+.adm-code { font: 700 var(--fs-md) var(--font-mono); letter-spacing: 0.12em; color: var(--c-volt); }
+.adm-who { display: inline-flex; align-items: center; gap: var(--s-2); }
+.adm-who svg { border-radius: 8px; flex: none; }
+.print-cards { position: fixed; inset: 0; z-index: 200; overflow: auto; padding: var(--s-5); background: var(--bg); }
+.print-cards__bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3); margin-bottom: var(--s-5); }
+.print-cards__bar p { margin-right: auto; color: var(--text-dim); }
+.print-cards__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(84mm, 1fr)); gap: 6mm; }
+.login-card { display: grid; grid-template-columns: auto 1fr; gap: 4mm; align-items: center; padding: 5mm; border: 1.5px dashed #9aa0c0;
+  border-radius: 4mm; background: #fff; color: #16182e; break-inside: avoid; }
+.login-card__fig svg { border-radius: 12px; }
+.login-card__main { display: grid; }
+.login-card__label { font: 600 9pt var(--font-mono); text-transform: uppercase; letter-spacing: 0.1em; color: #5b5f7a; }
+.login-card__code { font: 700 30pt var(--font-mono); letter-spacing: 0.15em; line-height: 1.1; }
+.login-card__name { font: 600 11pt var(--font-display); }
+.login-card__url { grid-column: 1 / -1; margin: 0; font-size: 8.5pt; color: #5b5f7a; overflow-wrap: anywhere; }
+@media print {
+  body.is-printing > *:not(.print-cards) { display: none !important; }
+  body.is-printing { background: #fff !important; }
+  .print-cards { position: static; padding: 0; background: #fff; overflow: visible; }
+  .print-cards__bar { display: none; }
+  .print-cards__grid { grid-template-columns: repeat(2, 1fr); }
+}
