@@ -9,8 +9,8 @@
 export const CONFIG = {
   mode: 'local',
   supabase: {
-    url: '',
-    anonKey: '',
+    url: 'https://jvlwexjqiloaokzdjghm.supabase.co/rest/v1/',
+    anonKey: 'sb_publishable_Ujpfaiid3Vadu2QNYgdDAg_dYDv6YVu',
   },
   // Hoe vaak leerlingschermen de klasstatus opnieuw ophalen als realtime wegvalt (ms).
   pollIntervalMs: 5000,
