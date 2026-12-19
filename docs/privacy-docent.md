@@ -6,13 +6,21 @@
 | --- | --- |
 | Klascode (bijv. H1A) en schooljaar | Leerlingen groeperen, live pauze per klas |
 | Schuilnaam (bijv. NeonVos) | Inloggen en voortgang tonen |
-| Gehashte 3-cijferige code | Voorkomen dat iemand per ongeluk op de verkeerde naam klikt |
+| Inlogcode van 3 cijfers (uniek per leerling) | Inloggen in één stap. De docent kan de code zien om kaartjes te printen |
 | Status (actief / geblokkeerd / gearchiveerd) | Toegang beheren |
-| XP, badges, streak, avatar-instellingen | Motivatie in het platform |
+| XP, munten, badges, streak, gekozen figuur en verzamelde items | Motivatie in het platform |
 | Voortgang per module en niveau | Zien waar leerlingen vastlopen |
 | Exit-tickets (score 1–5, twee korte tekstregels) | Lesevaluatie |
 
-Niet opgeslagen: echte namen, e-mailadressen, geboortedata, foto's, IP-adressen in eigen tabellen, trackers of advertenties. Lettertypes en iconen worden zelf gehost; er gaan geen verzoeken naar Google Fonts of andere derden. Video's (alleen in Thuis-modus) laden via `youtube-nocookie.com`.
+Niet opgeslagen: echte namen, e-mailadressen, geboortedata, foto's, trackers of advertenties. Om het raden van codes af te remmen, bewaart de database bij een foute code een tijdstip en een hash van het netwerkadres met een dagzout. Die rijen worden na een uur verwijderd.
+
+## Code van 3 cijfers: gemak, geen geheim
+
+Met ongeveer 100 leerlingen op 900 mogelijke codes is een willekeurige gok ongeveer 1 op 9 raak. De code beschermt dus tegen verkeerd klikken, niet tegen een vastberaden klasgenoot. Dat is aanvaardbaar omdat er geen persoonsgegevens achter zitten: alleen een schuilnaam, punten en exit-tickets. Na 40 foute codes in 10 minuten vanaf hetzelfde netwerk moet iedereen op dat netwerk even wachten. Vermoed je misbruik, geef dan met *Nieuwe code* een andere code.
+
+## Lootboxes
+
+Munten verdien je alleen door te spelen (1 munt per XP) en met exit-tickets (25 per les). Munten zijn niet te kopen, niet in te wisselen en hebben geen waarde buiten het platform. De kansen per zeldzaamheid staan open op het lootbox-scherm, de server trekt (niet de browser), en zolang er nog iets te winnen is krijg je nooit een dubbel item. Er is geen echt geld bij betrokken. Lettertypes en iconen worden zelf gehost; er gaan geen verzoeken naar Google Fonts of andere derden. Video's (alleen in Thuis-modus) laden via `youtube-nocookie.com`.
 
 ## De koppeltabel blijft bij de docent
 
@@ -30,8 +38,8 @@ Let op: pseudonieme gegevens blijven onder de AVG persoonsgegevens, omdat de sch
 
 ## Uitleg voor leerlingen (B1)
 
-> Je logt in met een schuilnaam, niet met je echte naam. Op de site staat nergens wie jij echt bent. Alleen je docent weet welke schuilnaam bij jou hoort, en die lijst staat niet op internet.
+> Je logt in met een code van 3 cijfers. Daar hoort een schuilnaam bij, niet je echte naam. Op de site staat nergens wie jij echt bent. Alleen je docent weet welke schuilnaam bij jou hoort, en die lijst staat niet op internet.
 >
-> We bewaren alleen wat je nodig hebt om verder te spelen: je XP, je badges, je avatar en welke games je hebt gedaan. En wat je invult op je exit-ticket, zodat je docent weet wat je volgende les nodig hebt.
+> We bewaren alleen wat je nodig hebt om verder te spelen: je XP, munten, badges, je figuur en items, en welke games je hebt gedaan. En wat je invult op je exit-ticket, zodat je docent weet wat je volgende les nodig hebt.
 >
 > Geen reclame. Geen volgers. Geen e-mailadres. Je code van 3 cijfers is er zodat niemand per ongeluk op jouw naam klikt. Deel hem niet.

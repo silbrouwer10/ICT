@@ -1,5 +1,5 @@
 // Hub: alle modules als kaarten, te filteren op wat je vet vindt (hobby), wat je wilt leren (wens)
-// en op kerndoel. In Fase 2 komen hier XP, avatar, streak en de les-modus bij.
+// en op kerndoel. Bovenaan staan je figuur, XP, munten, streak en de les-modus.
 
 import { MODULES, NIVEAUS } from '../data/module-register.js';
 import { HOBBYS, hobbyById } from '../data/hobbys.js';
@@ -9,6 +9,7 @@ import { filterModules, countBy, kerndoelenVan } from '../core/filter-engine.js'
 import { icon } from '../core/icons.js';
 import { esc } from '../core/ui.js';
 import { avatarSVG } from '../core/avatar.js';
+import { LOOTBOX_PRIJS } from '../core/catalog.js';
 import { levelInfo, BADGES } from '../core/xp.js';
 import { classroomState } from '../core/classroom-live.js';
 
@@ -22,7 +23,7 @@ function playerCard(student) {
   const badges = (student.badges || []).filter((b) => BADGES[b]);
   return `
     <section class="player">
-      <a class="player__avatar" href="#/avatar" aria-label="Avatar aanpassen">${avatarSVG(student.avatar, { size: 104 })}<span>${icon('sparkles', { size: 14 })}</span></a>
+      <a class="player__avatar" href="#/avatar" aria-label="Naar je kluis">${avatarSVG(student.avatar, { size: 104 })}<span>${icon('sparkles', { size: 14 })}</span></a>
       <div class="player__main">
         <span class="eyebrow">Welkom terug</span>
         <h1>${esc(student.pseudonym)}</h1>
@@ -33,6 +34,11 @@ function playerCard(student) {
           <span><b>Level ${lv.level}</b> · ${student.xp - lv.from} / ${lv.to - lv.from} XP</span>
           <span>${icon('flame', { size: 16 })} ${student.streakDays || 0} ${student.streakDays === 1 ? 'dag' : 'dagen'} op rij</span>
           <span>${icon('trophy', { size: 16 })} ${done} ${done === 1 ? 'missie' : 'missies'} gehaald</span>
+          <span class="player__coins">${icon('coins', { size: 16 })} <b>${student.coins || 0}</b> munten</span>
+        </div>
+        <div class="player__actions">
+          <a class="btn" href="#/avatar">${icon('palette', { size: 18 })} Kluis</a>
+          <a class="btn ${(student.coins || 0) >= LOOTBOX_PRIJS ? 'btn--primary is-ready' : ''}" href="#/lootbox">${icon('gift', { size: 18 })} Lootbox${(student.coins || 0) >= LOOTBOX_PRIJS ? ' openen' : ''}</a>
         </div>
       </div>
       <div class="player__badges" aria-label="Badges">

@@ -11,7 +11,8 @@ import { esc } from './core/ui.js';
 import { renderHub } from './views/hub.js';
 import { renderLogin } from './views/login.js';
 import { renderModule } from './views/module.js';
-import { renderAvatarStudio } from './views/avatar-studio.js';
+import { renderKluis } from './views/kluis.js';
+import { renderLootbox } from './views/lootbox.js';
 import { renderExitTicket } from './views/exit-ticket.js';
 import { renderLesson } from './views/lesson.js';
 import { renderPrivacy } from './views/privacy.js';
@@ -38,7 +39,7 @@ function paintTopbar() {
         ${icon(homeOn ? 'volume-2' : 'volume-x', { label: homeOn ? 'Thuis-modus aan' : 'Thuis-modus uit' })}</button>` : ''}
     <button type="button" class="btn btn--icon" data-act="theme">${icon(light ? 'moon' : 'sun', { label: light ? 'Donkere modus' : 'Lichte modus' })}</button>
     ${s ? `
-      <a class="avatar-chip" href="#/avatar" title="Avatar aanpassen">${avatarSVG(s.avatar, { size: 36 })}<span>${esc(s.pseudonym)}</span></a>
+      <a class="avatar-chip" href="#/avatar" title="Jouw kluis">${avatarSVG(s.avatar, { size: 36 })}<span>${esc(s.pseudonym)}</span></a>
       <button type="button" class="btn btn--icon" data-act="logout">${icon('log-out', { label: 'Uitloggen' })}</button>` : ''}`;
 }
 actions.addEventListener('click', async (e) => {
@@ -70,7 +71,8 @@ route('/login', page(renderLogin, { auth: false }));
 route('/privacy', page(renderPrivacy, { auth: false }));
 route('/hub', page((root) => renderHub(root, currentStudent())));
 route('/module/:id', page(renderModule));
-route('/avatar', page(renderAvatarStudio));
+route('/avatar', page(renderKluis));
+route('/lootbox', page(renderLootbox));
 route('/les/:id', page(renderLesson));
 route('/exit/:id', page(renderExitTicket));
 fallback(() => go('/'));
@@ -106,7 +108,7 @@ onStudent((s) => {
   paintTopbar();
   connectLive(s?.classId ?? null);
   if (!s && currentPath && !/^#\/(login|privacy)/.test(location.hash)) {
-    feedback.coach('Je bent uitgelogd. Log opnieuw in met je schuilnaam.', { type: 'info' });
+    feedback.coach('Je bent uitgelogd. Log opnieuw in met je code.', { type: 'info' });
     go('/login');
   }
 });

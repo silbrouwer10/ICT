@@ -13,7 +13,8 @@ const TOKEN = 'session-token';
 
 const toStudent = (s) => s && ({
   id: s.id, pseudonym: s.pseudonym, classId: s.class_id, classCode: s.class_code,
-  avatar: s.avatar, xp: s.xp, badges: s.badges, streakDays: s.streak_days, exitCount: s.exit_count ?? 0,
+  avatar: s.avatar, xp: s.xp, coins: s.coins ?? 0, inventory: s.inventory || [], badges: s.badges,
+  streakDays: s.streak_days, exitCount: s.exit_count ?? 0,
   progress: (s.progress || []).map((p) => ({
     moduleId: p.module_id, level: p.level, bestScore: p.best_score, stars: p.stars, attempts: p.attempts, completedAt: p.completed_at,
   })),
@@ -49,13 +50,9 @@ export async function createAdapter(config) {
     async addBadges(badges) {
       return rpc('student_add_badges', { p_token: token(), p_badges: badges });
     },
-    async roster(classCode) {
-      const rows = await rpc('class_roster', { p_class_code: classCode });
-      return rows.map((r) => r.pseudonym);
-    },
-    async login({ classCode, pseudonym, pin }) {
+    async login({ code }) {
       try {
-        const res = await rpc('student_login', { p_class_code: classCode, p_pseudonym: pseudonym, p_pin: String(pin) });
+        const res = await rpc('student_login', { p_code: String(code) });
         if (res.error) return { ok: false, error: res.error };
         store.set(TOKEN, res.token);
         return { ok: true, student: toStudent(res.student) };
@@ -84,6 +81,9 @@ export async function createAdapter(config) {
     },
     async saveAvatar(avatar) {
       await rpc('student_update_avatar', { p_token: token(), p_avatar: avatar });
+    },
+    async openLootbox() {
+      return rpc('student_open_lootbox', { p_token: token() });
     },
     async submitExitTicket({ lessonId, mood, learned = '', needs = '' }) {
       await rpc('student_submit_exit_ticket', { p_token: token(), p_lesson: lessonId, p_mood: mood, p_learned: learned, p_needs: needs });
@@ -122,12 +122,15 @@ export async function createAdapter(config) {
     async setClassStatus(classId, status) { must(await sb.from('classes').update({ status }).eq('id', classId)); },
     async listStudents(classId) {
       return must(await sb.from('students')
-        .select('id, class_id, pseudonym, status, avatar, xp, badges, streak_days, last_active, failed_logins, locked_until')
+        .select('id, class_id, pseudonym, login_code, status, avatar, xp, coins, inventory, badges, streak_days, last_active')
         .eq('class_id', classId).order('pseudonym'));
     },
-    async addStudents(classId, rows) { return rpc('teacher_add_students', { p_class_id: classId, p_rows: rows }); },
+    async addStudents(classId, rows) {
+      const res = await rpc('teacher_add_students', { p_class_id: classId, p_rows: rows.map((r) => ({ pseudonym: r.pseudonym })) });
+      return (res || []).map((r) => ({ pseudonym: r.pseudonym, loginCode: r.login_code }));
+    },
     async setStudentStatus(studentId, status) { must(await sb.from('students').update({ status }).eq('id', studentId)); },
-    async resetPin(studentId, pin) { await rpc('teacher_reset_pin', { p_student_id: studentId, p_pin: pin }); },
+    async resetCode(studentId) { return rpc('teacher_reset_code', { p_student_id: studentId }); },
     async setClassroomState(classId, patch) {
       const row = {
         ...(patch.paused !== undefined && { paused: patch.paused }),
@@ -152,7 +155,7 @@ export async function createAdapter(config) {
     async exportAll() {
       const [classes, students, progress, exitTickets] = await Promise.all([
         sb.from('classes').select('*'),
-        sb.from('students').select('id, class_id, pseudonym, status, avatar, xp, badges, streak_days, last_active, created_at'),
+        sb.from('students').select('id, class_id, pseudonym, status, avatar, xp, coins, inventory, badges, streak_days, last_active, created_at'),
         sb.from('progress').select('*'),
         sb.from('exit_tickets').select('*'),
       ]);

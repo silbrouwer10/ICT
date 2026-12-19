@@ -64,8 +64,9 @@ export async function renderExitTicket(root, lessonId) {
       err.textContent = 'Inleveren lukte niet. Check je wifi en probeer het nog een keer.'; return;
     }
     feedback.burst(btn);
-    feedback.coach('Ingeleverd. Je docent leest mee en gebruikt dit voor de volgende les.', { type: 'goed' });
-    await settleBadges(before);
+    const res = await settleBadges(before);
+    const extra = (res?.after?.coins ?? 0) - (before?.coins ?? 0);
+    feedback.coach(`Ingeleverd. Je docent leest mee en gebruikt dit voor de volgende les.${extra > 0 ? ` Je krijgt ${extra} munten.` : ''}`, { type: 'goed' });
     go('/hub');
   });
 }

@@ -19,6 +19,8 @@ jobs:
           node-version: 22
       - name: Module-register controleren
         run: node tools/check-register.mjs
+      - name: Items in schema.sql gelijk aan catalog.js
+        run: node tools/genereer-items-sql.mjs --check
       - name: Syntaxcheck JavaScript
         run: find js tools -name '*.js' -o -name '*.mjs' | xargs -n1 node --check
       - name: Geen leerlingbestanden in de repo

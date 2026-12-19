@@ -30,6 +30,8 @@ Reken op 15 minuten voor A en 20 minuten voor B.
 2. Plak de volledige inhoud van [`supabase/schema.sql`](../supabase/schema.sql) en klik op *Run*.
 3. Je ziet "Success". Het script kun je later opnieuw draaien bij een update; bestaande gegevens blijven staan.
 
+> **Update december 2026 (inloggen met alleen een code, munten en lootboxes):** draai `supabase/schema.sql` opnieuw. Bestaande leerlingen krijgen automatisch een eigen code van 3 cijfers. De oude pincodes vervallen. Print daarna onder **Klassen** per klas de *Inlogkaartjes*.
+
 ### 3. Jezelf docent maken
 1. Ga naar *Authentication → Users → Add user → Create new user*. Vul je e-mail en een sterk wachtwoord in en vink *Auto Confirm User* aan.
 2. Ga terug naar de *SQL Editor* en voer uit (met jouw e-mailadres):
@@ -55,9 +57,9 @@ Reken op 15 minuten voor A en 20 minuten voor B.
 
 ### 5. Klassen en leerlingen
 1. Open `…/beheer.html` en log in met je docentaccount.
-2. Onder **Klassen** staan A1A, A1B+G1A, H1A en H1B al klaar. Kies een klas, klik *Genereer schuilnamen* (of plak je eigen lijst) en *Toevoegen*.
-3. Er wordt meteen een CSV gedownload met schuilnamen en codes. **Vul daar lokaal de echte namen in en bewaar het bestand alleen op een beveiligde schoolschijf.** Codes zijn daarna niet meer in te zien, alleen te vervangen (knop *Nieuwe code*).
-4. Deel per leerling de schuilnaam en code, bijvoorbeeld op een briefje.
+2. Onder **Klassen** staan A1A, A1B+G1A, H1A en H1B al klaar. Kies een klas, klik *Genereer schuilnamen* (of plak je eigen lijst, één naam per regel) en *Toevoegen*. Elke leerling krijgt automatisch een eigen code van 3 cijfers.
+3. Er wordt meteen een CSV gedownload met schuilnamen en codes. **Vul daar lokaal de echte namen in en bewaar het bestand alleen op een beveiligde schoolschijf.** De codes blijven in het beheerpaneel zichtbaar; met *Nieuwe code* vervang je er één.
+4. Klik *Inlogkaartjes* en dan *Printen*. Knip de kaartjes uit en geef elke leerling het eigen kaartje. Leerlingen tikken alleen hun code in en klikken op *Ja, dat ben ik*.
 
 ### 6. Testen in de les
 - Open de site op twee apparaten: één als leerling, één als docent.
