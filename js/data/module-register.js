@@ -9,6 +9,7 @@
 //   id            unieke sleutel, ook de bestandsnaam in /js/modules/ en de sleutel in Supabase `progress.module_id`
 //   titel, pitch  tekst voor de hub (B1-niveau, kort)
 //   type          'game' | 'simulatie' | 'web-missie' | 'puzzel'
+//   jijLeert      2-4 korte zinnen in leerlingtaal (B1): wat leer je hier?
 //   leerdoelen    ids uit js/data/leerdoelen.js (minimaal 1)
 //   hobbys        ids uit js/data/hobbys.js
 //   wensen        ids uit js/data/leerwensen.js
@@ -31,6 +32,7 @@ export const MODULES = [
     titel: 'Strafschop Script',
     pitch: 'Programmeer je spits met codeblokken. De keeper leert mee, dus jouw algoritme moet slimmer worden.',
     type: 'game',
+    jijLeert: ['Een algoritme maken: stappen in de goede volgorde', 'Herhalen met een lus, zodat je minder blokken nodig hebt', 'Als-dan-regels: je spits reageert op de keeper'],
     leerdoelen: ['22B-2', '22B-3', '22B-4', '22B-5', '22A-3'],
     hobbys: ['voetbal', 'balsport', 'gamen'],
     wensen: ['game-maken', 'programmeren'],
@@ -45,6 +47,7 @@ export const MODULES = [
     titel: 'Clubsite Studio',
     pitch: 'Bouw de website van jouw club, manege of dansschool. Live HTML en CSS, met echte ontwerpeisen.',
     type: 'puzzel',
+    jijLeert: ['Hoe een website is opgebouwd met HTML', 'Met CSS kleuren, letters en indeling kiezen', 'Een site maken die fijn werkt voor bezoekers'],
     leerdoelen: ['22A-2', '22A-4', '22A-5', '22B-1', '23A-3'],
     hobbys: ['voetbal', 'balsport', 'paarden', 'dans', 'creatief', 'muziek', 'mode', 'outdoor', 'vechtsport'],
     wensen: ['website', 'programmeren', 'hacken'],
@@ -59,6 +62,7 @@ export const MODULES = [
     titel: 'Glitch Heist',
     pitch: 'Een ethische hack-escaperoom. Kraak het systeem van een nep-bedrijf en dicht daarna zelf de gaten.',
     type: 'puzzel',
+    jijLeert: ['Hoe hackers zwakke plekken zoeken', 'Waarom sterke wachtwoorden en updates helpen', 'Zelf de gaten dichten, zoals een ethische hacker'],
     leerdoelen: ['23A-2', '23A-3', '23A-4', '23A-6', '23A-1'],
     hobbys: ['gamen', 'outdoor'],
     wensen: ['hacken', 'computer'],
@@ -73,6 +77,7 @@ export const MODULES = [
     titel: 'Feed Fabriek',
     pitch: 'Jij bent het algoritme. Stel de feed af voor duizend nep-volgers en zie hoe een filterbubbel ontstaat.',
     type: 'simulatie',
+    jijLeert: ['Hoe een algoritme kiest wat jij in je feed ziet', 'Wat een filterbubbel is', 'Waarom je niet alles moet geloven wat vaak voorbijkomt'],
     leerdoelen: ['21B-4', '21B-5', '23B-2', '23B-3', '21C-1'],
     hobbys: ['dans', 'mode', 'creatief', 'muziek', 'gamen'],
     wensen: ['apps', 'animeren'],
@@ -87,6 +92,7 @@ export const MODULES = [
     titel: 'Bronjacht',
     pitch: 'Een viraal filmpje gaat rond. Is het echt? Ga het internet op, zoek slim en kom terug met bewijs.',
     type: 'web-missie',
+    jijLeert: ['Slim zoeken op internet', 'Checken of een bron te vertrouwen is', 'Nepnieuws en bewerkte beelden herkennen'],
     leerdoelen: ['21B-1', '21B-2', '21B-3', '21A-5', '22A-5'],
     hobbys: ['voetbal', 'paarden', 'dans', 'outdoor'],
     wensen: ['nepnieuws'],
@@ -101,6 +107,7 @@ export const MODULES = [
     titel: 'Train je Model',
     pitch: 'Leer een mini-AI het verschil tussen een pony en een paard, of een dribbel en een pass. En ontdek waar hij de mist in gaat.',
     type: 'simulatie',
+    jijLeert: ['Hoe AI leert van voorbeelden', 'Waarom AI soms de mist in gaat', 'Wat goede en slechte data is'],
     leerdoelen: ['21D-1', '21D-3', '21D-5', '21C-1', '21C-5'],
     hobbys: ['paarden', 'voetbal', 'creatief', 'dans'],
     wensen: ['animeren', 'computer'],

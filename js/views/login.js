@@ -94,7 +94,7 @@ export async function renderLogin(root) {
           <button type="button" class="btn btn--ghost" data-act="nee">Nee, andere code</button>
         </div>
       </div>`;
-    panel.querySelector('[data-act="ja"]').addEventListener('click', () => go('/hub'), { once: true });
+    panel.querySelector('[data-act="ja"]').addEventListener('click', () => go('/'), { once: true });
     panel.querySelector('[data-act="nee"]').addEventListener('click', async () => { await logout(); showPad(); }, { once: true });
     panel.querySelector('[data-act="ja"]').focus();
   }

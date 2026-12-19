@@ -21,7 +21,7 @@ Standaard draait de site in **demo-modus** (alles in `localStorage`). Demo-leerl
 | Leerling (`index.html`) | Docent (`beheer.html`) |
 | --- | --- |
 | Inloggen in één stap: eigen code van 3 cijfers, daarna "Ben jij dit?" | Live: pauzeknop "Kijk op het bord" voor alle klassen of één klas, met bericht |
-| Hub met XP, level, streak, badges en filters op hobby, wens en kerndoel | Geluidsslot en Thuis-modus vrijgeven |
+| Startscherm met "dit kun je nu doen", menu onderin (Start, Spellen, Kluis, Prestaties), XP, level, streak, badges en filters op hobby en leerwens | Geluidsslot en Thuis-modus vrijgeven |
 | Kluis met figuren, skins, extra's en achtergronden (geen mensen), vrij per level of uit een lootbox | Les-modus starten en fase kiezen (start, ontdekken, exit-ticket) |
 | Munten (1 per XP, 25 per exit-ticket) en lootboxes met open kansen | Klassen en schuilnamen beheren, ook in bulk of gegenereerd; codes zien, nieuwe code, inlogkaartjes printen; blokkeren, heractiveren, archiveren |
 | Les-modus met start-activiteit (sleep de stappen) | |

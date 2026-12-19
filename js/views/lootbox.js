@@ -39,7 +39,7 @@ export function renderLootbox(root) {
   let student = currentStudent();
 
   root.innerHTML = `
-    <a class="back-link" href="#/avatar">${icon('arrow-right', { size: 16 })} Naar je kluis</a>
+    <a class="back-link" href="#/kluis">${icon("palette", { size: 16 })} Naar je kluis</a>
     <section class="lootbox">
       <div class="lootbox__stage">
         <div class="lootbox__rays" aria-hidden="true"></div>
@@ -131,7 +131,7 @@ export function renderLootbox(root) {
       <p class="lootbox__slot">${SLOT_LABEL[it.slot]}</p>
       <div class="lootbox__actions">
         <button type="button" class="btn btn--primary" data-act="wear">${icon('sparkles', { size: 18 })} Meteen gebruiken</button>
-        <a class="btn" href="#/avatar">${icon('palette', { size: 18 })} Naar je kluis</a>
+        <a class="btn" href="#/kluis">${icon('palette', { size: 18 })} Naar je kluis</a>
       </div>`;
     reveal.hidden = false;
     feedback.burst(reveal, { count: it.zeldzaamheid === 'legendarisch' ? 64 : 32 });

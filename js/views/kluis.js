@@ -20,7 +20,6 @@ export function renderKluis(root) {
   let tab = 'figuur';
 
   root.innerHTML = `
-    <a class="back-link" href="#/hub">${icon('house', { size: 16 })} Terug naar de hub</a>
     <section class="studio">
       <div class="studio__preview">
         <div class="studio__avatar"></div>
@@ -93,9 +92,9 @@ export function renderKluis(root) {
       return;
     }
     feedback.burst(btn);
-    feedback.coach('Opgeslagen. Zo zie je eruit in de hub.', { type: 'goed' });
+    feedback.coach('Opgeslagen. Zo ziet iedereen je nu.', { type: 'goed' });
     await settleBadges(student, { avatarChanged: JSON.stringify(draft) !== JSON.stringify(saved) });
-    go('/hub');
+    go('/');
   });
   paint();
 }

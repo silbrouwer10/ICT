@@ -1,0 +1,76 @@
+// Cover-art voor games: kleine vector-scènes, zodat elke game er in de speelhal uitziet als een echte game.
+// Geen afbeeldingen van buiten, alles is SVG. Nieuwe game? Voeg een scène toe in SCENES (of hij krijgt de standaard).
+
+const PALET = {
+  'strafschop-script': ['#1f7a4a', '#0b2e1c', '#c6f432'],
+  'clubsite-studio':   ['#2f6bff', '#10173d', '#3ddcff'],
+  'glitch-heist':      ['#3b1a7a', '#0c0620', '#ff5fa8'],
+  'feed-fabriek':      ['#ff6b6b', '#3a0f2a', '#ffb547'],
+  'bronjacht':         ['#0f5a63', '#071a20', '#7af0c8'],
+  'train-je-model':    ['#d9620b', '#2a1203', '#ffd76a'],
+  'pakketpost':        ['#1279b8', '#061826', '#3ddcff'],
+};
+
+const SCENES = {
+  'strafschop-script': (a) => `
+    <path d="M0 132h320v48H0z" fill="#000" opacity=".18"/>
+    ${[0, 1, 2, 3, 4, 5].map((i) => `<rect x="${i * 56}" y="120" width="28" height="60" fill="#fff" opacity=".04"/>`).join('')}
+    <path d="M110 56h100v64H110z" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M114 60h92v58H114z" fill="url(#net)" opacity=".5"/>
+    <circle cx="200" cy="146" r="13" fill="#fff" stroke="#16182e" stroke-width="1.5"/><path d="M200 140.5l5.2 3.8-2 6.1h-6.4l-2-6.1z" fill="#16182e"/>
+    <path d="M200 146C214 120 196 96 178 84" stroke="${a}" stroke-width="3" stroke-dasharray="6 7" fill="none" class="cv-flow"/>
+    <g class="cv-float" font-family="JetBrains Mono, monospace" font-weight="700" fill="${a}">
+      <text x="28" y="60" font-size="26">{</text><text x="276" y="60" font-size="26">}</text>
+      <rect x="30" y="84" width="60" height="14" rx="5" fill="${a}" opacity=".9"/><rect x="30" y="104" width="44" height="14" rx="5" fill="#fff" opacity=".85"/>
+      <rect x="236" y="84" width="54" height="14" rx="5" fill="#fff" opacity=".85"/>
+    </g>`,
+  'clubsite-studio': (a) => `
+    <g class="cv-float"><rect x="56" y="30" width="208" height="128" rx="12" fill="#0b1230" stroke="#fff" stroke-opacity=".25"/>
+    <circle cx="72" cy="44" r="4" fill="#ff6b6b"/><circle cx="84" cy="44" r="4" fill="#ffb547"/><circle cx="96" cy="44" r="4" fill="#c6f432"/>
+    <rect x="70" y="58" width="180" height="34" rx="6" fill="${a}" opacity=".85"/>
+    <rect x="70" y="100" width="56" height="44" rx="6" fill="#fff" opacity=".18"/><rect x="132" y="100" width="56" height="44" rx="6" fill="#fff" opacity=".18"/><rect x="194" y="100" width="56" height="44" rx="6" fill="#fff" opacity=".18"/></g>
+    <text x="236" y="176" font-family="JetBrains Mono, monospace" font-size="22" fill="${a}" font-weight="700">&lt;/&gt;</text>`,
+  'glitch-heist': (a) => `
+    <g class="cv-float"><circle cx="160" cy="92" r="58" fill="#120a2c" stroke="#fff" stroke-opacity=".3" stroke-width="4"/>
+    <circle cx="160" cy="92" r="40" fill="none" stroke="${a}" stroke-width="4" stroke-dasharray="10 8" class="cv-spin"/>
+    <circle cx="160" cy="92" r="12" fill="${a}"/></g>
+    ${[30, 62, 128, 150].map((y, i) => `<rect x="${i % 2 ? 210 : 30}" y="${y}" width="${60 + i * 12}" height="5" fill="${i % 2 ? '#3ddcff' : a}" opacity=".7" class="cv-glitch" style="animation-delay:${i * 0.3}s"/>`).join('')}`,
+  'feed-fabriek': (a) => `
+    <g class="cv-float"><rect x="116" y="18" width="88" height="152" rx="16" fill="#140a1f" stroke="#fff" stroke-opacity=".3" stroke-width="3"/>
+    <rect x="126" y="34" width="68" height="40" rx="6" fill="${a}" opacity=".85"/><rect x="126" y="80" width="68" height="40" rx="6" fill="#fff" opacity=".2"/><rect x="126" y="126" width="68" height="30" rx="6" fill="#fff" opacity=".12"/></g>
+    ${[[64, 70], [250, 52], [258, 120], [52, 130]].map(([x, y], i) => `<path transform="translate(${x} ${y}) scale(${1 + (i % 2) * 0.4})" d="M0 6c-6-8-16-2-12 6l12 10 12-10c4-8-6-14-12-6z" fill="${i % 2 ? '#fff' : a}" class="cv-float" style="animation-delay:${i * 0.4}s"/>`).join('')}`,
+  'bronjacht': (a) => `
+    <rect x="48" y="40" width="150" height="110" rx="10" fill="#0a2228" stroke="#fff" stroke-opacity=".25"/>
+    ${[56, 72, 88, 104, 120].map((y, i) => `<rect x="62" y="${y}" width="${110 - (i % 3) * 22}" height="7" rx="3" fill="#fff" opacity=".22"/>`).join('')}
+    <g class="cv-float"><circle cx="208" cy="98" r="38" fill="${a}" fill-opacity=".14" stroke="${a}" stroke-width="7"/><path d="M236 126l34 34" stroke="${a}" stroke-width="12" stroke-linecap="round"/></g>
+    <path d="M196 90l10 10 18-20" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`,
+  'train-je-model': (a) => {
+    const L = [[60, [50, 90, 130]], [160, [36, 72, 108, 144]], [260, [70, 110]]];
+    let s = '';
+    for (let i = 0; i < 2; i++) for (const y1 of L[i][1]) for (const y2 of L[i + 1][1]) s += `<path d="M${L[i][0]} ${y1}L${L[i + 1][0]} ${y2}" stroke="#fff" stroke-opacity=".18"/>`;
+    for (const [x, ys] of L) for (const y of ys) s += `<circle cx="${x}" cy="${y}" r="11" fill="${x === 160 ? a : '#fff'}" opacity="${x === 160 ? 1 : 0.85}" class="cv-pulse"/>`;
+    return s;
+  },
+  'pakketpost': (a) => `
+    <path d="M30 140C90 60 140 160 200 90S290 60 300 40" stroke="#fff" stroke-opacity=".25" stroke-width="4" fill="none" stroke-dasharray="2 10" stroke-linecap="round"/>
+    ${[[30, 140], [118, 112], [200, 90], [300, 40]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="10" fill="#0b2a3f" stroke="${a}" stroke-width="3"/>`).join('')}
+    <g class="cv-float"><rect x="138" y="44" width="52" height="38" rx="7" fill="${a}"/><path d="M138 50l26 18 26-18" stroke="#0b2a3f" stroke-width="3" fill="none"/></g>`,
+};
+
+const DEFAULT = (a) => [...Array(6)].map((_, i) => `<circle cx="${50 + i * 44}" cy="${90 + Math.sin(i) * 30}" r="${10 + (i % 3) * 6}" fill="${a}" opacity="${0.25 + (i % 3) * 0.2}" class="cv-float" style="animation-delay:${i * 0.3}s"/>`).join('');
+
+let n = 0;
+/** SVG-cover voor een module. `soon` maakt hem grijs (nog in aanbouw). */
+export function coverSVG(id, { soon = false } = {}) {
+  const [c1, c2, a] = PALET[id] || ['#7c5cff', '#16182e', '#3ddcff'];
+  const k = `cv${n++}`;
+  return `<svg class="cover${soon ? ' cover--soon' : ''}" viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="${k}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient>
+      <pattern id="net" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M0 0L8 8M8 0L0 8" stroke="#fff" stroke-width=".6"/></pattern>
+      <radialGradient id="${k}g" cx=".75" cy=".2" r=".7"><stop offset="0" stop-color="#fff" stop-opacity=".25"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+    </defs>
+    <rect width="320" height="180" fill="url(#${k})"/><rect width="320" height="180" fill="url(#${k}g)"/>
+    ${(SCENES[id] || DEFAULT)(a)}
+  </svg>`;
+}
