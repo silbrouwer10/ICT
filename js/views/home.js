@@ -42,15 +42,23 @@ function nowCard(student) {
   if (st.activeLesson) {
     const les = LESSEN.find((l) => l.id === st.activeLesson);
     const exit = st.lessonPhase === 'exit';
+    const mine = student.lessons?.find((l) => l.lessonId === st.activeLesson);
+    const stappen = les?.stappen;
+    const klaar = mine && stappen && mine.done.length >= stappen;
+    const tekst = exit ? 'Tijd voor je exit-ticket. Het kost je maar een minuut.'
+      : klaar ? 'Je hebt alle stappen gedaan. Vul je exit-ticket in en speel daarna vrij.'
+        : mine?.done?.length ? `Je hebt ${mine.done.length} van de ${stappen || '?'} stappen gedaan. Ga verder waar je was.`
+          : 'Je docent heeft de les gestart. Begin bij stap 1.';
+    const naarExit = exit || klaar;
     return `
-      <a class="now now--lesson" href="${exit ? `#/exit/${st.activeLesson}` : `#/les/${st.activeLesson}`}">
+      <a class="now now--lesson" href="${naarExit ? `#/exit/${st.activeLesson}` : `#/les/${st.activeLesson}`}">
         <span class="now__pulse" aria-hidden="true"></span>
         <div class="now__text">
           <span class="eyebrow">Nu in de les</span>
           <h2>${esc(les?.titel || 'Les van vandaag')}</h2>
-          <p>${exit ? 'Tijd voor je exit-ticket. Het kost je maar een minuut.' : 'Je docent heeft de les gestart. Doe mee!'}</p>
+          <p>${tekst}</p>
         </div>
-        <span class="btn btn--primary btn--lg now__go">${exit ? 'Exit-ticket' : 'Naar de les'} ${icon('arrow-right', { size: 20 })}</span>
+        <span class="btn btn--primary btn--lg now__go">${naarExit ? 'Exit-ticket' : mine?.done?.length ? 'Verder met de les' : 'Start de les'} ${icon('arrow-right', { size: 20 })}</span>
       </a>`;
   }
   const next = nextGame(student);

@@ -13,6 +13,7 @@
 //     saveAvatar(avatar)
 //     addBadges(badges[])                        -> string[]  alle badges na toekennen
 //     submitExitTicket({ lessonId, mood, learned, needs })
+//     saveLessonStep({ lessonId, step, done[], help? })  -> { xp, coins, done }   10 XP per nieuwe stap; help: true/false/undefined
 //
 //   Live klasstatus (leerling en docent)
 //     getClassroomState(classId)                 -> { paused, pauseMessage, soundLocked, homeModeAllowed, activeLesson, lessonPhase }
@@ -26,6 +27,9 @@
 //     setStudentStatus(studentId, status) / resetCode(studentId) -> nieuwe code
 //     setClassroomState(classId | null, patch)   null = alle klassen
 //     listExitTickets({ classId?, lessonId? })
+//     listLessonProgress({ classId, lessonId })  -> [{ studentId, step, done[], helpAt, updatedAt }]
+//     clearHelp(studentId, lessonId)             hand van een leerling weer omlaag
+//     subscribeLessonProgress(classId, cb)       -> unsubscribe()   cb() bij elke wijziging
 //     exportAll()                                -> { classes, students, progress, exitTickets } zonder inlogcodes
 //
 // Foutcodes bij login: onjuiste_code | geblokkeerd | klas_niet_actief | even_wachten | netwerk

@@ -6,6 +6,8 @@ import { MODULES, NIVEAUS } from '../js/data/module-register.js';
 import { leerdoelById } from '../js/data/leerdoelen.js';
 import { hobbyById } from '../js/data/hobbys.js';
 import { wensById } from '../js/data/leerwensen.js';
+import { readFileSync } from 'node:fs';
+import { LESSEN } from '../js/data/lessen/index.js';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const TYPES = ['game', 'simulatie', 'web-missie', 'puzzel'];
@@ -28,9 +30,33 @@ for (const m of MODULES) {
   if (m.status !== 'gepland' && !existsSync(`${root}js/modules/${m.bestand || `${m.id}.js`}`)) e('bestand ontbreekt in js/modules/');
 }
 
+// Lessen: bestaat het bestand, klopt het aantal stappen en bestaan de games die erin zitten?
+const STAPTYPES = ['sorteer', 'bakjes', 'uitleg', 'koppel', 'module', 'zelfcheck'];
+const mods = new Map(MODULES.map((m) => [m.id, m]));
+for (const l of LESSEN) {
+  const e = (msg) => errors.push(`${l.id}: ${msg}`);
+  let les;
+  try { les = JSON.parse(readFileSync(`${root}js/data/lessen/${l.id}.json`, 'utf8')); } catch (x) { e(`bestand ontbreekt of is geen geldige JSON (${x.message})`); continue; }
+  if (les.id !== l.id) e(`id in het bestand is "${les.id}"`);
+  if (!Array.isArray(les.stappen) || !les.stappen.length) { e('geen stappen'); continue; }
+  if (les.stappen.length > 30) e('maximaal 30 stappen');
+  if (l.stappen !== les.stappen.length) e(`index.js zegt ${l.stappen} stappen, het bestand heeft er ${les.stappen.length}`);
+  les.leerdoelen?.forEach((id) => leerdoelById.has(id) || e(`onbekend leerdoel "${id}"`));
+  les.stappen.forEach((st, i) => {
+    if (!STAPTYPES.includes(st.type)) e(`stap ${i + 1}: onbekend type "${st.type}"`);
+    if (st.type === 'module') {
+      const m = mods.get(st.module);
+      if (!m) e(`stap ${i + 1}: onbekende game "${st.module}"`);
+      else if (m.status === 'gepland') e(`stap ${i + 1}: game "${st.module}" is nog gepland`);
+      else if (st.niveau && !m.niveaus.includes(st.niveau)) e(`stap ${i + 1}: niveau "${st.niveau}" bestaat niet in ${st.module}`);
+    }
+  });
+  if (!les.exit?.leerkeuzes?.length) e('exit.leerkeuzes ontbreekt');
+}
+
 if (errors.length) {
   console.error(`Module-register: ${errors.length} fout(en)\n - ${errors.join('\n - ')}`);
   process.exit(1);
 }
 const doelen = new Set(MODULES.flatMap((m) => m.leerdoelen));
-console.log(`Module-register OK: ${MODULES.length} modules, ${doelen.size} van ${leerdoelById.size} leerdoelen gedekt.`);
+console.log(`Module-register OK: ${MODULES.length} modules, ${doelen.size} van ${leerdoelById.size} leerdoelen gedekt. ${LESSEN.length} lessen in orde.`);

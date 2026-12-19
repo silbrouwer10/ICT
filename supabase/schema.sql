@@ -130,6 +130,19 @@ create table if not exists public.exit_tickets (
 );
 create index if not exists exit_tickets_class_lesson_idx on public.exit_tickets (class_id, lesson_id);
 
+-- Waar staat elke leerling in de les? Voor het live overzicht van de docent en de handopsteken-knop.
+create table if not exists public.lesson_progress (
+  student_id uuid not null references public.students (id) on delete cascade,
+  class_id   uuid not null references public.classes (id) on delete cascade,
+  lesson_id  text not null check (lesson_id ~ '^les-\d{2}$'),
+  step       smallint not null default 0 check (step between 0 and 29),
+  done       smallint[] not null default '{}',
+  help_at    timestamptz,
+  updated_at timestamptz not null default now(),
+  primary key (student_id, lesson_id)
+);
+create index if not exists lesson_progress_class_idx on public.lesson_progress (class_id, lesson_id);
+
 -- ---------------------------------------------------------------- docentcheck
 
 create or replace function public.is_teacher()
@@ -148,6 +161,7 @@ alter table public.progress         enable row level security;
 alter table public.exit_tickets     enable row level security;
 alter table public.login_failures   enable row level security;
 alter table public.items            enable row level security;
+alter table public.lesson_progress  enable row level security;
 
 drop policy if exists teachers_self on public.teachers;
 create policy teachers_self on public.teachers for select to authenticated using (user_id = auth.uid());
@@ -167,6 +181,9 @@ create policy progress_teacher on public.progress for all to authenticated using
 drop policy if exists tickets_teacher on public.exit_tickets;
 create policy tickets_teacher on public.exit_tickets for all to authenticated using (public.is_teacher()) with check (public.is_teacher());
 
+drop policy if exists lessonprog_teacher on public.lesson_progress;
+create policy lessonprog_teacher on public.lesson_progress for all to authenticated using (public.is_teacher()) with check (public.is_teacher());
+
 drop policy if exists items_read_all on public.items;
 create policy items_read_all on public.items for select to anon, authenticated using (true);
 
@@ -178,6 +195,10 @@ create policy state_teacher_write on public.classroom_state for all to authentic
 -- Realtime: leerlingschermen luisteren naar wijzigingen in de pauze/geluidsstand.
 do $$ begin
   alter publication supabase_realtime add table public.classroom_state;
+exception when duplicate_object then null; end $$;
+-- Het docentpaneel ziet live wie waar is in de les en wie hulp vraagt.
+do $$ begin
+  alter publication supabase_realtime add table public.lesson_progress;
 exception when duplicate_object then null; end $$;
 
 -- ---------------------------------------------------------------- leerlingfuncties (anon)
@@ -317,7 +338,9 @@ begin
     'exit_count', (select count(*) from public.exit_tickets where student_id = s.id),
     'progress', coalesce((select json_agg(json_build_object('module_id', module_id, 'level', level,
                     'best_score', best_score, 'stars', stars, 'attempts', attempts, 'completed_at', completed_at))
-                  from public.progress where student_id = s.id), '[]'::json));
+                  from public.progress where student_id = s.id), '[]'::json),
+    'lessons', coalesce((select json_agg(json_build_object('lesson_id', lesson_id, 'step', step, 'done', done, 'help', help_at is not null))
+                  from public.lesson_progress where student_id = s.id), '[]'::json));
 end $$;
 
 -- XP-winst per aanroep is begrensd, zodat een gemanipuleerde client niet onbeperkt XP kan geven.
@@ -435,6 +458,33 @@ begin
   end if;
 end $$;
 
+-- Lesstap opslaan. Elke stap die voor het eerst klaar is levert 10 XP (en dus 10 munten) op.
+-- p_help: true = hand opsteken, false = hand omlaag, null = niets veranderen.
+create or replace function public.student_lesson_step(
+  p_token uuid, p_lesson text, p_step integer, p_done integer[], p_help boolean default null)
+returns json
+language plpgsql volatile security definer set search_path = public
+as $$
+declare s public.students; old smallint[]; nieuw smallint[]; gain integer;
+begin
+  s := public._student_from_token(p_token);
+  if p_lesson !~ '^les-\d{2}$' then raise exception 'onbekende_les' using errcode = '22023'; end if;
+  select done into old from public.lesson_progress where student_id = s.id and lesson_id = p_lesson;
+  nieuw := (select coalesce(array_agg(distinct d order by d), '{}') from unnest(coalesce(old, '{}') || coalesce(p_done, '{}')::smallint[]) d
+            where d between 0 and 29);
+  gain := 10 * (cardinality(nieuw) - cardinality(coalesce(old, '{}')));
+  insert into public.lesson_progress as lp (student_id, class_id, lesson_id, step, done, help_at)
+  values (s.id, s.class_id, p_lesson, least(greatest(coalesce(p_step, 0), 0), 29), nieuw, case when p_help then now() end)
+  on conflict (student_id, lesson_id) do update
+     set step = excluded.step, done = excluded.done, class_id = excluded.class_id,
+         help_at = case when p_help is null then lp.help_at when p_help then coalesce(lp.help_at, now()) end,
+         updated_at = now();
+  if gain > 0 then
+    update public.students set xp = xp + gain, coins = coins + gain where id = s.id returning * into s;
+  end if;
+  return json_build_object('xp', s.xp, 'coins', s.coins, 'done', nieuw);
+end $$;
+
 create or replace function public.student_logout(p_token uuid)
 returns void
 language sql volatile security definer set search_path = public
@@ -493,6 +543,7 @@ grant execute on function public.student_save_progress(uuid, text, text, integer
 grant execute on function public.student_update_avatar(uuid, jsonb)                              to anon, authenticated;
 grant execute on function public.student_submit_exit_ticket(uuid, text, integer, text, text)    to anon, authenticated;
 grant execute on function public.student_logout(uuid)                                            to anon, authenticated;
+grant execute on function public.student_lesson_step(uuid, text, integer, integer[], boolean)  to anon, authenticated;
 revoke execute on function public.teacher_add_students(uuid, jsonb) from public, anon;
 revoke execute on function public.teacher_reset_code(uuid)          from public, anon;
 grant  execute on function public.teacher_add_students(uuid, jsonb) to authenticated;

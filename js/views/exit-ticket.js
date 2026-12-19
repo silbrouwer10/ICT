@@ -20,8 +20,8 @@ const face = (d) => `<svg viewBox="0 0 24 24" width="40" height="40" fill="none"
 
 export async function renderExitTicket(root, lessonId) {
   const lesson = await loadLesson(lessonId).catch(() => null);
-  const keuzes = lesson?.fases?.exit?.leerkeuzes || ['Ik heb iets nieuws geleerd', 'Ik heb iets gemaakt', 'Ik heb geoefend met wat ik al kon'];
-  const vraag = lesson?.fases?.exit?.vraagVolgendeLes || 'Waar wil je volgende les meer uitleg over?';
+  const keuzes = (lesson?.exit || lesson?.fases?.exit)?.leerkeuzes || ['Ik heb iets nieuws geleerd', 'Ik heb iets gemaakt', 'Ik heb geoefend met wat ik al kon'];
+  const vraag = (lesson?.exit || lesson?.fases?.exit)?.vraagVolgendeLes || 'Waar wil je volgende les meer uitleg over?';
   const pick = { mood: null, learned: null };
 
   root.innerHTML = `

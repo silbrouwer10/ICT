@@ -4,9 +4,8 @@ import { esc, guard } from '../core/ui.js';
 import { LESSEN } from '../data/lessen/index.js';
 
 const FASES = [
-  { id: 'start', label: 'Start', uitleg: 'Voorkennis ophalen' },
-  { id: 'kern', label: 'Ontdekken', uitleg: 'Missies van vandaag' },
-  { id: 'exit', label: 'Exit-ticket', uitleg: 'Max. 60 seconden' },
+  { id: 'start', label: 'Les open', uitleg: 'Iedereen werkt de route door' },
+  { id: 'exit', label: 'Exit-ticket', uitleg: 'Iedereen naar het exit-ticket' },
 ];
 
 export async function renderLive(root, sync, toast) {

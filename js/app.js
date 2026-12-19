@@ -143,7 +143,9 @@ onClassroomState((st) => {
   if (key !== lastLesson) {
     const changed = lastLesson !== '';
     lastLesson = key;
-    if (changed && /^#\/?(hub|les\/|$)/.test(location.hash)) dispatchEvent(new HashChangeEvent('hashchange'));
+    // De les zelf niet opnieuw tekenen (dan raakt een leerling zijn stap kwijt), alleen de startpagina.
+    if (changed && /^#?\/?(hub)?$/.test(location.hash)) dispatchEvent(new HashChangeEvent('hashchange'));
+    if (changed && st.lessonPhase === 'exit' && st.activeLesson && location.hash.startsWith('#/les/')) go(`/exit/${st.activeLesson}`);
     if (changed && st.lessonPhase === 'exit' && currentStudent() && st.activeLesson) {
       feedback.coach('Tijd voor je exit-ticket. Het kost je maar een minuut.', { type: 'info', ms: 8000 });
     }

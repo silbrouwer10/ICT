@@ -1,31 +1,57 @@
 {
   "id": "les-01",
   "titel": "Jij bent de programmeur",
+  "periode": "Mijn digitale werkplek · algoritmen",
+  "kleur": "--c-volt",
+  "minuten": 45,
   "leerdoelen": ["22B-1", "22B-2", "22B-3"],
-  "fases": {
-    "start": {
+  "doelen": [
+    "uitleggen wat een algoritme is",
+    "een stappenplan in de goede volgorde zetten",
+    "uitleggen waarom een computer precies doet wat je zegt"
+  ],
+  "stappen": [
+    {
+      "type": "sorteer",
+      "titel": "Opwarmen: herken de fout",
       "minuten": 4,
-      "type": "herken-de-fout",
-      "opdracht": "Dit stappenplan laat een robot een penalty nemen. Eén stap staat verkeerd. Sleep hem naar de goede plek.",
+      "opdracht": "Dit stappenplan laat een robot een penalty nemen. Eén stap staat verkeerd. Zet de stappen in de goede volgorde.",
       "stappen": ["Loop naar de bal", "Kies een hoek", "Schiet", "Kijk waar de keeper staat"],
       "juisteVolgorde": [0, 3, 1, 2],
       "feedbackGoed": "Klopt. Een algoritme werkt alleen als de stappen in een logische volgorde staan. Eerst kijken, dan kiezen.",
       "feedbackHint": "Kun je een hoek kiezen als je nog niet weet waar de keeper staat?"
     },
-    "kern": {
-      "modules": [
-        { "id": "strafschop-script", "niveau": "starter" }
-      ],
-      "vrijOntdekken": true
+    {
+      "type": "uitleg",
+      "titel": "Wat is een algoritme?",
+      "minuten": 3,
+      "kaarten": [
+        { "kop": "Een stappenplan", "tekst": "Een algoritme beschrijft stap voor stap wat je moet doen. Net als een recept." },
+        { "kop": "Een computer doet wat je zegt", "tekst": "Niet wat je bedoelt. Vergeet je een stap, dan gaat het mis. Daarom moet een algoritme precies, compleet en in de goede volgorde zijn." }
+      ]
     },
-    "exit": {
-      "leerkeuzes": [
-        "Ik snap wat een algoritme is",
-        "Ik kan een stappenplan in de goede volgorde zetten",
-        "Ik heb een herhaling (lus) gebruikt",
-        "Ik heb een als-dan-regel gebruikt"
-      ],
-      "vraagVolgendeLes": "Waar wil je volgende les meer uitleg over?"
+    {
+      "type": "module",
+      "titel": "Programmeer je spits",
+      "minuten": 20,
+      "module": "strafschop-script",
+      "niveau": "starter",
+      "opdracht": "Sleep codeblokken onder elkaar zodat je spits scoort."
+    },
+    {
+      "type": "zelfcheck",
+      "titel": "Even terugkijken",
+      "minuten": 2,
+      "opdracht": "Hoe goed kun je dit nu? Wees eerlijk, dit telt niet mee voor een cijfer."
     }
+  ],
+  "exit": {
+    "leerkeuzes": [
+      "Ik snap wat een algoritme is",
+      "Ik kan een stappenplan in de goede volgorde zetten",
+      "Ik heb een herhaling (lus) gebruikt",
+      "Ik heb een als-dan-regel gebruikt"
+    ],
+    "vraagVolgendeLes": "Waar wil je volgende les meer uitleg over?"
   }
 }

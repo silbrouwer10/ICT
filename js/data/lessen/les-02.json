@@ -1,0 +1,97 @@
+{
+  "id": "les-02",
+  "titel": "De reis van een pakketje",
+  "periode": "Internet en veiligheid · H2",
+  "kleur": "--c-cyan",
+  "minuten": 45,
+  "leerdoelen": ["21A-1", "21A-2", "23A-3"],
+  "doelen": [
+    "uitleggen wat een IP-adres en DNS zijn",
+    "uitleggen waarom berichten in pakketjes worden verstuurd",
+    "de route van een pakketje beschrijven, van jouw laptop naar een server",
+    "uitleggen wat een router, switch, firewall, proxyserver en modem doen"
+  ],
+  "stappen": [
+    {
+      "type": "bakjes",
+      "titel": "Opwarmen: internet of website?",
+      "minuten": 4,
+      "opdracht": "Alles hieronder gebruikt internet. Maar is het ook een website in je browser (het World Wide Web)? Sleep of tik elk ding naar het goede vak.",
+      "bakken": ["Website (www)", "Wel internet, geen website"],
+      "items": [
+        { "tekst": "Een website over dieren bekijken in Chrome", "bak": 0, "uitleg": "Een website in je browser. Dat is het World Wide Web." },
+        { "tekst": "Een WhatsApp-bericht sturen", "bak": 1, "uitleg": "WhatsApp is een app. Die gebruikt internet, maar is geen website." },
+        { "tekst": "Fortnite online spelen", "bak": 1, "uitleg": "Een game praat via internet met servers, maar het is geen website." },
+        { "tekst": "Het nieuws lezen op nos.nl", "bak": 0, "uitleg": "nos.nl open je in je browser. Dus www." },
+        { "tekst": "Muziek luisteren in de Spotify-app", "bak": 1, "uitleg": "De app haalt muziek via internet, maar je zit niet op een website." },
+        { "tekst": "Iets opzoeken op Wikipedia", "bak": 0, "uitleg": "Wikipedia is een website. Dat is www." }
+      ],
+      "afsluiter": "Het internet is het wegennet. Het www is één soort verkeer op die wegen: de websites."
+    },
+    {
+      "type": "uitleg",
+      "titel": "Van naam naar adres",
+      "minuten": 4,
+      "kaarten": [
+        { "kop": "Computers houden van nummers", "tekst": "Jij typt google.nl. Maar computers werken met nummers. Elk apparaat op internet heeft een eigen nummer: een IP-adres. Dat is het huisadres van een apparaat." },
+        { "kop": "De DNS zoekt het nummer op", "tekst": "De DNS werkt als de contacten in je telefoon. Jij kiest een naam, de DNS zoekt het nummer erbij. Probeer het hieronder.", "visual": "dns" }
+      ]
+    },
+    {
+      "type": "uitleg",
+      "titel": "Alles gaat in pakketjes",
+      "minuten": 4,
+      "kaarten": [
+        { "kop": "Knippen in stukjes", "tekst": "Een foto of filmpje wordt niet in één keer verstuurd. Je laptop knipt alles in kleine pakketjes. Op elk pakketje staat het IP-adres van de afzender en van de ontvanger, en een volgnummer.", "visual": "pakketjes" },
+        { "kop": "Elk pakketje zijn eigen weg", "tekst": "Pakketjes kunnen allemaal een andere route nemen. De ontvanger zet ze weer in de goede volgorde. Mist er één? Dan vraagt hij dat pakketje opnieuw aan." }
+      ]
+    },
+    {
+      "type": "koppel",
+      "titel": "Wie doet wat?",
+      "minuten": 6,
+      "opdracht": "Tik op een begrip en daarna op de uitleg die erbij hoort.",
+      "paren": [
+        { "begrip": "IP-adres", "uitleg": "Het huisadres van een apparaat op internet." },
+        { "begrip": "DNS", "uitleg": "Zoekt op welk IP-adres bij een websitenaam hoort." },
+        { "begrip": "Switch", "uitleg": "Verbindt de apparaten binnen één netwerk, bijvoorbeeld alle laptops in dit lokaal." },
+        { "begrip": "Router", "uitleg": "Verbindt verschillende netwerken en kiest de beste route." },
+        { "begrip": "Proxyserver", "uitleg": "Controleert op school welke websites wel en niet mogen." },
+        { "begrip": "Firewall", "uitleg": "De poortwachter: houdt gevaarlijk verkeer tegen." },
+        { "begrip": "Modem", "uitleg": "Zet het signaal om, zodat het over de kabel van de provider kan." },
+        { "begrip": "Server", "uitleg": "Computer die websites en apps bewaart en terugstuurt." }
+      ]
+    },
+    {
+      "type": "module",
+      "titel": "Bouw de route",
+      "minuten": 8,
+      "module": "pakketpost",
+      "niveau": "starter",
+      "opdracht": "Mila vraagt op school: hoe oud kan een schildpad worden? Bouw de route van haar pakketje naar de server van Google."
+    },
+    {
+      "type": "module",
+      "titel": "Pakketjes-detective",
+      "minuten": 10,
+      "module": "pakketpost",
+      "niveau": "pro",
+      "opdracht": "Niet elk pakketje komt aan. Lees de zaak, kijk naar de route en wijs aan waar het misgaat."
+    },
+    {
+      "type": "zelfcheck",
+      "titel": "Even terugkijken",
+      "minuten": 2,
+      "opdracht": "Hoe goed kun je dit nu? Wees eerlijk, dit telt niet mee voor een cijfer."
+    }
+  ],
+  "exit": {
+    "leerkeuzes": [
+      "Ik snap wat een IP-adres en DNS zijn",
+      "Ik weet waarom alles in pakketjes gaat",
+      "Ik kan de route van een pakketje uitleggen",
+      "Ik weet wat een firewall en proxy doen"
+    ],
+    "vraagVolgendeLes": "Waar wil je volgende les meer uitleg over?"
+  }
+}

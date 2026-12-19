@@ -58,7 +58,8 @@ export async function createAdapter() {
   let db = store.get(DB);
   db = db ? migrate(db) : seed();
   store.set(DB, db);
-  const load = () => (db = store.get(DB) || db);
+  const load = () => { db = store.get(DB) || db; db.lessonProgress ||= []; return db; };
+  db.lessonProgress ||= [];
   const save = () => store.set(DB, db);
 
   const currentStudent = () => {
@@ -75,6 +76,7 @@ export async function createAdapter() {
       avatar: s.avatar, xp: s.xp, coins: s.coins, inventory: s.inventory, badges: s.badges, streakDays: s.streakDays,
       exitCount: db.exitTickets.filter((t) => t.studentId === s.id).length,
       progress: db.progress.filter((p) => p.studentId === s.id),
+      lessons: db.lessonProgress.filter((l) => l.studentId === s.id).map(({ lessonId, step, done, helpAt }) => ({ lessonId, step, done, help: Boolean(helpAt) })),
     };
   };
   const requireTeacher = () => { if (!store.get(TEACHER)) throw new Error('geen_docent'); };
@@ -163,6 +165,23 @@ export async function createAdapter() {
       db.exitTickets.push({ id: uid(), studentId: s.id, classId: s.classId, lessonId, mood, learned: learned.slice(0, 200), needs: needs.slice(0, 200), createdAt: new Date().toISOString() });
       save();
     },
+    async saveLessonStep({ lessonId, step, done = [], help }) {
+      const s = currentStudent();
+      if (!s) throw new Error('sessie_ongeldig');
+      if (!/^les-\d{2}$/.test(lessonId)) throw new Error('onbekende_les');
+      let row = db.lessonProgress.find((l) => l.studentId === s.id && l.lessonId === lessonId);
+      if (!row) { row = { studentId: s.id, classId: s.classId, lessonId, step: 0, done: [], helpAt: null }; db.lessonProgress.push(row); }
+      const before = row.done.length;
+      row.done = [...new Set([...row.done, ...done.filter((d) => Number.isInteger(d) && d >= 0 && d <= 29)])].sort((a, b) => a - b);
+      row.step = Math.min(Math.max(Number(step) || 0, 0), 29);
+      if (help === true) row.helpAt ||= new Date().toISOString();
+      if (help === false) row.helpAt = null;
+      row.updatedAt = new Date().toISOString();
+      const gain = 10 * (row.done.length - before);
+      s.xp += gain; s.coins += gain;
+      save();
+      return { xp: s.xp, coins: s.coins, done: row.done };
+    },
 
     // ---------------------------------------------------------------- live klasstatus
     async getClassroomState(classId) {
@@ -234,6 +253,19 @@ export async function createAdapter() {
       requireTeacher(); load();
       return db.exitTickets.filter((t) => (!classId || t.classId === classId) && (!lessonId || t.lessonId === lessonId));
     },
+    async listLessonProgress({ classId, lessonId }) {
+      requireTeacher(); load();
+      return db.lessonProgress.filter((l) => l.classId === classId && l.lessonId === lessonId)
+        .map(({ studentId, step, done, helpAt, updatedAt }) => ({ studentId, step, done, helpAt, updatedAt }));
+    },
+    async clearHelp(studentId, lessonId) {
+      requireTeacher(); load();
+      const row = db.lessonProgress.find((l) => l.studentId === studentId && l.lessonId === lessonId);
+      if (row) { row.helpAt = null; save(); }
+    },
+    subscribeLessonProgress(classId, cb) {
+      return store.onExternalChange(DB, () => cb());
+    },
     async exportAll() {
       requireTeacher(); load();
       return {
@@ -241,6 +273,7 @@ export async function createAdapter() {
         students: db.students.map(({ loginCode, ...rest }) => rest),
         progress: db.progress,
         exitTickets: db.exitTickets,
+        lessonProgress: db.lessonProgress,
       };
     },
   };
