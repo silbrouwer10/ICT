@@ -9,6 +9,7 @@ import { coverSVG } from '../core/covers.js';
 import { levelInfo, BADGES } from '../core/xp.js';
 import { classroomState } from '../core/classroom-live.js';
 import { arcadeAccess } from '../arcade/gate.js';
+import { hasChosenStyle, STIJL } from '../core/style.js';
 import { icon } from '../core/icons.js';
 import { esc } from '../core/ui.js';
 
@@ -128,6 +129,12 @@ export function renderHome(root, student) {
     </section>
 
     ${nowCard(student)}
+    ${hasChosenStyle(student.id) ? '' : `
+    <a class="style-nudge" href="#/stijl">
+      <span class="style-nudge__dots" aria-hidden="true">${STIJL.kleur.slice(0, 5).map((k) => `<i style="background:${k.kleuren[0]}"></i>`).join('')}</span>
+      <span><b>Maak het van jou</b><small>Kies je eigen kleuren, patroon en letters.</small></span>
+      <span class="btn">${icon('palette', { size: 18 })} Mijn stijl</span>
+    </a>`}
 
     <section class="tiles">
       <a class="tile tile--games" href="#/spellen">

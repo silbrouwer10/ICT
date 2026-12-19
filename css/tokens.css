@@ -4,6 +4,12 @@
  */
 
 @font-face {
+  font-family: 'Nunito';
+  src: url('../assets/fonts/nunito-latin-wght-normal.woff2') format('woff2');
+  font-weight: 200 1000;
+  font-display: swap;
+}
+@font-face {
   font-family: 'Space Grotesk';
   src: url('../assets/fonts/space-grotesk-latin-wght-normal.woff2') format('woff2-variations');
   font-weight: 300 700;
@@ -56,7 +62,8 @@
 
   /* Ruimte en vorm */
   --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 24px; --s-6: 32px; --s-7: 48px; --s-8: 72px;
-  --r-sm: 8px; --r-md: 14px; --r-lg: 22px; --r-pill: 999px;
+  --shape: 1; /* Mijn stijl: 0.45 strak, 1 rond, 1.45 zacht */
+  --r-sm: calc(8px * var(--shape)); --r-md: calc(14px * var(--shape)); --r-lg: calc(22px * var(--shape)); --r-pill: 999px;
   --tap: 48px; /* minimale klikhoogte (Chromebook-touch, tablets) */
 
   /* Beweging */
@@ -83,6 +90,33 @@
   --glow: 0 0 0 1px rgba(124, 92, 255, 0.25), 0 8px 30px -10px rgba(124, 92, 255, 0.35);
   color-scheme: light;
 }
+
+/* ---------------------------------------------------------------- Mijn stijl
+   Kleurthema's: primaire kleur, drie aurora-kleuren en een getinte achtergrond.
+   Leerlingen kiezen zelf (js/core/style.js). Nacht is de standaard. */
+:root { --au-1: var(--c-violet); --au-2: var(--c-cyan); --au-3: #ff5fa8; --bg-h1: 255; --bg-h2: 190; --pat: var(--c-violet); }
+:root[data-kleur='bloesem']  { --c-violet: #f0568f; --au-1: #ff6fa8; --au-2: #ffb38a; --au-3: #c58cff; --bg-h1: 335; --bg-h2: 25;  --bg: #140a12; --surface-1: #1e1020; --surface-2: #28162a; --surface-3: #351e37; }
+:root[data-kleur='lagune']   { --c-violet: #0fb5a3; --au-1: #19d3bf; --au-2: #3d8bff; --au-3: #8ef0c6; --bg-h1: 172; --bg-h2: 210; --bg: #061214; --surface-1: #0c1c20; --surface-2: #11262b; --surface-3: #183238; }
+:root[data-kleur='zonsondergang'] { --c-violet: #f26b3a; --au-1: #ff8a4c; --au-2: #ff5f8f; --au-3: #8b5cf6; --bg-h1: 20; --bg-h2: 330; --bg: #140b0d; --surface-1: #20131a; --surface-2: #2a1922; --surface-3: #37202c; }
+:root[data-kleur='lavendel'] { --c-violet: #9b7bff; --au-1: #b79cff; --au-2: #ff9ad5; --au-3: #7cc8ff; --bg-h1: 265; --bg-h2: 320; --bg: #0f0d1a; --surface-1: #181528; --surface-2: #211c36; --surface-3: #2b2545; }
+:root[data-kleur='bos']      { --c-violet: #2fae6b; --au-1: #3ccf7f; --au-2: #b5e04a; --au-3: #2bb7a5; --bg-h1: 145; --bg-h2: 80;  --bg: #07120c; --surface-1: #0e1d15; --surface-2: #13271c; --surface-3: #1a3324; }
+:root[data-kleur='oceaan']   { --c-violet: #3b82f6; --au-1: #4f8dff; --au-2: #36d6ff; --au-3: #6f5cff; --bg-h1: 220; --bg-h2: 195; --bg: #060c18; --surface-1: #0d1628; --surface-2: #121e36; --surface-3: #1a2846; }
+:root[data-kleur='kers']     { --c-violet: #e23d5b; --au-1: #ff4d6d; --au-2: #ffb547; --au-3: #ff7ab8; --bg-h1: 350; --bg-h2: 35;  --bg: #13090c; --surface-1: #1f1015; --surface-2: #29151c; --surface-3: #361c25; }
+:root[data-kleur] { --pat: var(--c-violet); --glow: 0 0 0 1px color-mix(in srgb, var(--c-violet) 35%, transparent), 0 8px 40px -8px color-mix(in srgb, var(--c-violet) 45%, transparent); }
+/* Licht thema: dezelfde kleur, maar lichte oppervlakken met een zweem van het thema. */
+:root[data-theme='light'][data-kleur] { --bg: color-mix(in srgb, var(--au-1) 6%, #f6f6fa); --surface-1: #ffffff; --surface-2: color-mix(in srgb, var(--au-1) 7%, #f1f2f7); --surface-3: color-mix(in srgb, var(--au-1) 12%, #e6e8f1);
+  --glow: 0 0 0 1px color-mix(in srgb, var(--c-violet) 25%, transparent), 0 8px 30px -10px color-mix(in srgb, var(--c-violet) 35%, transparent); }
+:root[data-theme='light'][data-kleur='lagune'] { --c-violet: #0a8f82; }
+:root[data-theme='light'][data-kleur='bos'] { --c-violet: #22874f; }
+:root[data-theme='light'][data-kleur='zonsondergang'] { --c-violet: #d9541f; }
+
+/* Letters */
+:root[data-letters='rond'] { --font-display: 'Nunito', ui-rounded, system-ui, sans-serif; --font-body: 'Nunito', ui-rounded, system-ui, sans-serif; }
+:root[data-letters='strak'] { --font-display: 'Inter', ui-sans-serif, system-ui, sans-serif; }
+
+/* Vorm */
+:root[data-vorm='strak'] { --shape: 0.45; }
+:root[data-vorm='zacht'] { --shape: 1.45; }
 
 @media (prefers-reduced-motion: reduce) {
   :root { --t-fast: 0ms; --t-med: 0ms; --t-slow: 0ms; }

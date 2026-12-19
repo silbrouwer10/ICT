@@ -6,6 +6,7 @@ export function startBackground(canvas) {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const mouse = { x: -9999, y: -9999 };
   let w, h, dpr, points, raf;
+  let tick = 0; let h1 = 255; let h2 = 190;
 
   const resize = () => {
     dpr = Math.min(devicePixelRatio || 1, 2);
@@ -16,12 +17,13 @@ export function startBackground(canvas) {
     points = Array.from({ length: n }, () => ({
       x: Math.random() * w, y: Math.random() * h,
       vx: (Math.random() - 0.5) * 0.15, vy: (Math.random() - 0.5) * 0.15,
-      r: Math.random() * 1.4 + 0.4, hue: Math.random() < 0.7 ? 255 : 190,
+      r: Math.random() * 1.4 + 0.4, alt: Math.random() >= 0.7,
     }));
   };
 
   const frame = () => {
     const light = document.documentElement.dataset.theme === 'light';
+    if (!(tick++ % 30)) { const cs = getComputedStyle(document.documentElement); h1 = Number(cs.getPropertyValue('--bg-h1')) || 255; h2 = Number(cs.getPropertyValue('--bg-h2')) || 190; }
     ctx.clearRect(0, 0, w, h);
     for (const p of points) {
       if (!reduce) { p.x = (p.x + p.vx + w) % w; p.y = (p.y + p.vy + h) % h; }
@@ -29,11 +31,11 @@ export function startBackground(canvas) {
       const glow = Math.max(0, 1 - d / 180);
       ctx.beginPath();
       ctx.arc(p.x, p.y, p.r + glow * 2, 0, Math.PI * 2);
-      ctx.fillStyle = `hsla(${p.hue}, 90%, ${light ? 55 : 70}%, ${(light ? 0.18 : 0.25) + glow * 0.6})`;
+      ctx.fillStyle = `hsla(${p.alt ? h2 : h1}, 90%, ${light ? 55 : 70}%, ${(light ? 0.18 : 0.25) + glow * 0.6})`;
       ctx.fill();
       if (glow > 0.15) {
         ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(mouse.x, mouse.y);
-        ctx.strokeStyle = `hsla(${p.hue}, 90%, 70%, ${glow * 0.18})`; ctx.lineWidth = 1; ctx.stroke();
+        ctx.strokeStyle = `hsla(${p.alt ? h2 : h1}, 90%, 70%, ${glow * 0.18})`; ctx.lineWidth = 1; ctx.stroke();
       }
     }
     raf = requestAnimationFrame(frame);

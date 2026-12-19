@@ -28,6 +28,7 @@ export function renderKluis(root) {
         <div class="studio__actions">
           <button type="button" class="btn btn--primary" data-act="save">${icon('check', { size: 18 })} Opslaan</button>
           <a class="btn" href="#/lootbox">${icon('gift', { size: 18 })} Lootbox · ${LOOTBOX_PRIJS}</a>
+          <a class="btn" href="#/stijl">${icon('palette', { size: 18 })} Mijn stijl</a>
         </div>
       </div>
       <div class="studio__editor">

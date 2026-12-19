@@ -20,6 +20,8 @@ import { renderExitTicket } from './views/exit-ticket.js';
 import { renderLesson } from './views/lesson.js';
 import { renderPrivacy } from './views/privacy.js';
 import { renderArcade } from './views/arcade.js';
+import { renderStijl } from './views/stijl.js';
+import { applyStyle, getStyle } from './core/style.js';
 
 initTheme();
 startBackground(document.getElementById('bg-canvas'));
@@ -67,7 +69,8 @@ function paintTopbar() {
       <div class="me-menu">
         <button type="button" class="avatar-chip" data-act="menu" aria-expanded="false" aria-haspopup="true">${avatarSVG(s.avatar, { size: 36 })}<span>${esc(s.pseudonym)}</span></button>
         <div class="me-menu__pop" role="menu" hidden>
-          <a role="menuitem" href="#/kluis">${icon('palette', { size: 18 })} Mijn figuur</a>
+          <a role="menuitem" href="#/kluis">${icon('user-round', { size: 18 })} Mijn figuur</a>
+          <a role="menuitem" href="#/stijl">${icon('palette', { size: 18 })} Mijn stijl</a>
           <button type="button" role="menuitem" data-act="theme">${icon(light ? 'moon' : 'sun', { size: 18 })} ${light ? 'Donkere modus' : 'Lichte modus'}</button>
           <a role="menuitem" href="#/privacy">${icon('shield-check', { size: 18 })} Privacy</a>
           <button type="button" role="menuitem" data-act="logout" class="me-menu__out">${icon('log-out', { size: 18 })} Uitloggen</button>
@@ -125,6 +128,7 @@ route('/lootbox', page(renderLootbox));
 route('/les/:id', page(renderLesson));
 route('/exit/:id', page(renderExitTicket));
 route('/arcade', page((root) => renderArcade(root)));
+route('/stijl', page(renderStijl));
 fallback(() => go('/'));
 
 // ---------------------------------------------------------------- live klasstatus
@@ -161,6 +165,7 @@ onClassroomState((st) => {
 });
 
 onStudent((s) => {
+  applyStyle(s ? getStyle(s.id) : undefined);
   paintTopbar();
   paintDock();
   connectLive(s?.classId ?? null);
