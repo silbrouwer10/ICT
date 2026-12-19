@@ -1,116 +1,103 @@
-// Pseudoniem-login in drie stappen: klas -> schuilnaam -> 3-cijferige code.
-// Grote knoppen, geen typen behalve de code, en duidelijke coachende foutmeldingen.
+// Inloggen in één stap: tik je eigen code van 3 cijfers. Daarna check je even of het klopt
+// ("Ben jij NeonVos?"), zodat je niet per ongeluk als een ander verder speelt.
 
 import { getSync } from '../core/sync-adapter.js';
-import { login } from '../core/session.js';
-import { store } from '../core/store.js';
+import { login, logout } from '../core/session.js';
 import { icon } from '../core/icons.js';
+import { avatarSVG } from '../core/avatar.js';
+import { levelInfo } from '../core/xp.js';
 import { esc } from '../core/ui.js';
 import { go } from '../core/router.js';
 
 const ERRORS = {
-  onjuiste_code: 'Die code klopt niet. Kijk goed of je de goede schuilnaam hebt gekozen.',
-  even_wachten: 'Vijf keer een verkeerde code. Wacht twee minuten en probeer het dan opnieuw, of vraag je docent.',
-  geblokkeerd: 'Deze schuilnaam staat op pauze. Vraag je docent om hulp.',
-  klas_niet_actief: 'Deze klas is nu niet actief. Vraag je docent om hulp.',
-  onbekend: 'Deze schuilnaam bestaat niet in deze klas.',
+  onjuiste_code: 'Deze code kennen we niet. Kijk nog eens goed op je kaartje.',
+  even_wachten: 'Er zijn net heel veel foute codes geprobeerd. Wacht een paar minuten, of vraag je docent.',
+  geblokkeerd: 'Je account staat even op pauze. Vraag je docent om hulp.',
+  klas_niet_actief: 'Je klas is nu niet actief. Vraag je docent om hulp.',
   netwerk: 'Geen verbinding. Check je wifi en probeer het opnieuw.',
 };
 
 export async function renderLogin(root) {
   const sync = await getSync();
-  const state = { classCode: store.get('last-class'), pseudonym: null, pin: '' };
+  let code = '';
+  let busy = false;
 
   root.innerHTML = `
     <section class="login">
       <div class="login__intro">
         <span class="eyebrow">Inloggen</span>
-        <h1>Hoi. Wie ben jij <em>vandaag?</em></h1>
-        <p>Je logt in met je schuilnaam. Niemand op deze site weet wie je echt bent. <a href="#/privacy">Hoe zit dat?</a></p>
-        ${sync.mode === 'local' ? '<p class="demo-note">Demo-modus: kies klas H1A en gebruik code 123.</p>' : ''}
+        <h1>Tik je <em>code</em> en go.</h1>
+        <p>Je code heeft 3 cijfers en staat op je kaartje. Niemand op deze site weet wie je echt bent. <a href="#/privacy">Hoe zit dat?</a></p>
+        ${sync.mode === 'local' ? '<p class="demo-note">Demo-modus: probeer code 101 tot en met 106.</p>' : ''}
       </div>
       <div class="login__panel" aria-live="polite"></div>
     </section>`;
   const panel = root.querySelector('.login__panel');
 
-  const steps = { klas: stepClass, naam: stepName, code: stepPin };
-  let current = state.classCode ? 'naam' : 'klas';
-
-  function show(step) { current = step; steps[step](); panel.querySelector('button, input')?.focus(); }
-
-  async function stepClass() {
-    panel.innerHTML = `<h2 class="step-title"><span>1</span> Kies je klas</h2><div class="pick-grid pick-grid--wide"><div class="skeleton"></div></div>`;
-    let classes = [];
-    try { classes = await sync.publicClasses(); } catch { panel.querySelector('.pick-grid').innerHTML = `<p class="form-error">${ERRORS.netwerk}</p>`; return; }
-    if (current !== 'klas') return;
-    panel.querySelector('.pick-grid').innerHTML = classes.map((c) =>
-      `<button type="button" class="pick" data-v="${esc(c)}">${esc(c)}</button>`).join('') || '<p>Er zijn nog geen klassen.</p>';
-    panel.querySelectorAll('.pick').forEach((b) => b.addEventListener('click', () => {
-      state.classCode = b.dataset.v; show('naam');
-    }));
-  }
-
-  async function stepName() {
+  function showPad() {
+    code = '';
     panel.innerHTML = `
-      <h2 class="step-title"><span>2</span> Kies je schuilnaam <small>klas ${esc(state.classCode)}</small></h2>
-      <div class="pick-grid"><div class="skeleton"></div></div>
-      <button type="button" class="btn btn--ghost back">${icon('arrow-right', { size: 16 })} Andere klas</button>`;
-    panel.querySelector('.back').addEventListener('click', () => { state.classCode = null; store.remove('last-class'); show('klas'); });
-    let names = [];
-    try { names = await sync.roster(state.classCode); } catch { /* lege lijst */ }
-    if (current !== 'naam') return;
-    const grid = panel.querySelector('.pick-grid');
-    if (!names.length) { grid.innerHTML = `<p class="form-error">${ERRORS.klas_niet_actief}</p>`; return; }
-    grid.innerHTML = names.map((n) => `<button type="button" class="pick" data-v="${esc(n)}">${esc(n)}</button>`).join('');
-    grid.querySelectorAll('.pick').forEach((b) => b.addEventListener('click', () => { state.pseudonym = b.dataset.v; state.pin = ''; show('code'); }));
-  }
-
-  function stepPin() {
-    panel.innerHTML = `
-      <h2 class="step-title"><span>3</span> Jouw code <small>${esc(state.pseudonym)}</small></h2>
-      <div class="pin-dots" aria-hidden="true"><i></i><i></i><i></i></div>
-      <label class="visually-hidden" for="pin-input">Code van 3 cijfers</label>
-      <input id="pin-input" class="visually-hidden" inputmode="numeric" autocomplete="off" maxlength="3">
+      <h2 class="step-title">Jouw code</h2>
+      <div class="code-boxes" aria-hidden="true"><i></i><i></i><i></i></div>
+      <label class="visually-hidden" for="code-input">Code van 3 cijfers</label>
+      <input id="code-input" class="visually-hidden" inputmode="numeric" autocomplete="off" maxlength="3">
       <div class="pinpad">
         ${[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `<button type="button" class="pin-key" data-n="${n}">${n}</button>`).join('')}
         <button type="button" class="pin-key pin-key--alt" data-act="back" aria-label="Wis laatste cijfer">${icon('x', { size: 20 })}</button>
         <button type="button" class="pin-key" data-n="0">0</button>
         <span></span>
       </div>
-      <p class="form-error" role="alert"></p>
-      <button type="button" class="btn btn--ghost back">Andere schuilnaam</button>`;
-    const dots = [...panel.querySelectorAll('.pin-dots i')];
+      <p class="form-error" role="alert"></p>`;
+    const boxes = [...panel.querySelectorAll('.code-boxes i')];
     const err = panel.querySelector('.form-error');
-    const input = panel.querySelector('#pin-input');
-    let busy = false;
+    const input = panel.querySelector('#code-input');
 
-    const paint = () => dots.forEach((d, i) => d.classList.toggle('on', i < state.pin.length));
+    const paint = () => boxes.forEach((b, i) => { b.textContent = code[i] || ''; b.classList.toggle('on', i < code.length); });
     const press = async (n) => {
-      if (busy || state.pin.length >= 3) return;
-      state.pin += n; paint(); err.textContent = '';
-      if (state.pin.length === 3) {
-        busy = true;
-        panel.classList.add('is-busy');
-        const res = await login({ classCode: state.classCode, pseudonym: state.pseudonym, pin: state.pin });
-        panel.classList.remove('is-busy');
-        busy = false;
-        if (res.ok) { go('/hub'); return; }
-        err.textContent = ERRORS[res.error] || ERRORS.netwerk;
-        panel.querySelector('.pin-dots').classList.add('shake');
-        setTimeout(() => panel.querySelector('.pin-dots')?.classList.remove('shake'), 500);
-        state.pin = ''; paint();
-      }
+      if (busy || code.length >= 3) return;
+      code += n; paint(); err.textContent = '';
+      if (code.length < 3) return;
+      busy = true;
+      panel.classList.add('is-busy');
+      const res = await login({ code });
+      panel.classList.remove('is-busy');
+      busy = false;
+      if (res.ok) { showConfirm(res.student); return; }
+      err.textContent = ERRORS[res.error] || ERRORS.netwerk;
+      const row = panel.querySelector('.code-boxes');
+      row.classList.add('shake');
+      setTimeout(() => { row?.classList.remove('shake'); code = ''; paint(); }, 450);
     };
+    const back = () => { if (!busy) { code = code.slice(0, -1); paint(); } };
     panel.querySelectorAll('.pin-key[data-n]').forEach((b) => b.addEventListener('click', () => press(b.dataset.n)));
-    panel.querySelector('[data-act="back"]').addEventListener('click', () => { state.pin = state.pin.slice(0, -1); paint(); });
-    panel.querySelector('.back').addEventListener('click', () => show('naam'));
-    // Toetsenbord werkt ook (laptops).
-    panel.addEventListener('keydown', (e) => {
+    panel.querySelector('[data-act="back"]').addEventListener('click', back);
+    // Toetsenbord werkt ook (laptops en Chromebooks).
+    panel.onkeydown = (e) => {
       if (/^\d$/.test(e.key)) { e.preventDefault(); press(e.key); }
-      if (e.key === 'Backspace') { state.pin = state.pin.slice(0, -1); paint(); }
-    });
+      if (e.key === 'Backspace') { e.preventDefault(); back(); }
+    };
     input.addEventListener('input', () => { const v = input.value.replace(/\D/g, ''); input.value = ''; [...v].forEach(press); });
+    panel.querySelector('.pin-key').focus();
   }
 
-  show(current);
+  function showConfirm(student) {
+    const lv = levelInfo(student.xp || 0).level;
+    panel.onkeydown = null;
+    panel.innerHTML = `
+      <div class="confirm">
+        <div class="confirm__avatar">${avatarSVG(student.avatar, { size: 168, label: `Avatar van ${esc(student.pseudonym)}` })}</div>
+        <p class="eyebrow">Ben jij dit?</p>
+        <h2 class="confirm__name">${esc(student.pseudonym)}</h2>
+        <p class="confirm__meta">Klas ${esc(student.classCode || '')} · level ${lv}</p>
+        <div class="confirm__actions">
+          <button type="button" class="btn btn--primary btn--lg" data-act="ja">${icon('check', { size: 20 })} Ja, dat ben ik</button>
+          <button type="button" class="btn btn--ghost" data-act="nee">Nee, andere code</button>
+        </div>
+      </div>`;
+    panel.querySelector('[data-act="ja"]').addEventListener('click', () => go('/'), { once: true });
+    panel.querySelector('[data-act="nee"]').addEventListener('click', async () => { await logout(); showPad(); }, { once: true });
+    panel.querySelector('[data-act="ja"]').focus();
+  }
+
+  showPad();
 }

@@ -185,7 +185,7 @@ Geen build-stap. Alles is HTML, CSS met variabelen en ES-modules, rechtstreeks t
 | Tabel | Inhoud | Wie mag erbij |
 | --- | --- | --- |
 | `classes` | code (H1A), naam, schooljaar, status actief/geblokkeerd/gearchiveerd | docent |
-| `students` | klas, schuilnaam, gehashte 3-cijferige code, status, avatar, XP, badges, streak | docent; leerling alleen eigen rij via functies |
+| `students` | klas, schuilnaam, unieke inlogcode van 3 cijfers, status, avatar, XP, munten, items, badges, streak | docent; leerling alleen eigen rij via functies |
 | `student_sessions` | tijdelijk sessietoken (12 uur) | niemand direct |
 | `classroom_state` | pauze, pauzebericht, geluidsslot, Thuis-modus, actieve les en fase (globaal + per klas) | iedereen lezen, docent schrijven |
 | `progress` | per leerling, module en niveau: beste score, sterren, pogingen | docent; leerling via functie |

@@ -5,39 +5,59 @@
 
 import { store } from '../store.js';
 import { mergeClassroomState } from '../sync-adapter.js';
+import { LOOTBOX_PRIJS, rollLootbox, itemById, isUnlocked } from '../catalog.js';
+import { levelInfo } from '../xp.js';
 
 const DB = 'demo-db';
 const SESSION = 'demo-session';
 const TEACHER = 'demo-teacher';
 const DEMO_TEACHER_PASSWORD = 'demo'; // alleen voor modus A; in modus B logt de docent in via Supabase Auth
 
-async function hashPin(pin) {
-  const data = new TextEncoder().encode(`ictassen-demo:${pin}`);
-  const buf = await crypto.subtle.digest('SHA-256', data);
-  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
-}
-
 const uid = () => crypto.randomUUID();
+const DEMO_NAMES = ['NeonVos', 'PixelUil', 'TurboLynx', 'GlitchPanda', 'SonarHaai', 'KomeetKat'];
 
-async function seed() {
+const newStudent = (classId, pseudonym, loginCode) => ({
+  id: uid(), classId, pseudonym, loginCode, status: 'active', avatar: {}, xp: 0, coins: 0, inventory: [],
+  badges: [], streakDays: 0, lastActive: null,
+});
+
+function seed() {
   const classes = ['A1A', 'A1B+G1A', 'H1A', 'H1B'].map((code) => ({ id: uid(), code, name: code, status: 'active', schoolYear: '2026-2027' }));
-  const demoNames = ['NeonVos', 'PixelUil', 'TurboLynx', 'GlitchPanda', 'SonarHaai', 'KomeetKat'];
-  const students = [];
-  for (const [i, pseudonym] of demoNames.entries()) {
-    students.push({
-      id: uid(), classId: classes[2].id, pseudonym, pinHash: await hashPin('123'),
-      status: 'active', avatar: {}, xp: 0, badges: [], streakDays: 0, lastActive: null, failedLogins: 0, lockedUntil: 0, i,
-    });
-  }
+  // Demo-codes 101 t/m 106, zodat je ze makkelijk onthoudt bij het uitproberen.
+  const students = DEMO_NAMES.map((n, i) => newStudent(classes[2].id, n, String(101 + i)));
   return {
-    classes, students, progress: [], exitTickets: [],
+    classes, students, progress: [], exitTickets: [], loginFailures: [],
     state: { global: { paused: false, pauseMessage: '', soundLocked: true, homeModeAllowed: false } },
   };
 }
 
+/** Demo-database van de eerste versie (met pins) omzetten naar codes, munten en inventaris. */
+function migrate(db) {
+  db.loginFailures ||= [];
+  for (const s of db.students) {
+    delete s.pinHash; delete s.failedLogins; delete s.lockedUntil; delete s.i;
+    s.coins ??= 0;
+    s.inventory ??= [];
+    if (!s.loginCode) {
+      const demo = DEMO_NAMES.indexOf(s.pseudonym);
+      s.loginCode = demo >= 0 && !db.students.some((o) => o.loginCode === String(101 + demo)) ? String(101 + demo) : freeCode(db);
+    }
+  }
+  return db;
+}
+
+function freeCode(db) {
+  const used = new Set(db.students.filter((s) => s.status !== 'archived').map((s) => s.loginCode));
+  if (used.size >= 900) throw new Error('geen_codes_meer');
+  let c;
+  do { c = String(100 + Math.floor(Math.random() * 900)); } while (used.has(c));
+  return c;
+}
+
 export async function createAdapter() {
   let db = store.get(DB);
-  if (!db) { db = await seed(); store.set(DB, db); }
+  db = db ? migrate(db) : seed();
+  store.set(DB, db);
   const load = () => (db = store.get(DB) || db);
   const save = () => store.set(DB, db);
 
@@ -52,7 +72,7 @@ export async function createAdapter() {
     const c = db.classes.find((x) => x.id === s.classId);
     return {
       id: s.id, pseudonym: s.pseudonym, classId: s.classId, classCode: c?.code,
-      avatar: s.avatar, xp: s.xp, badges: s.badges, streakDays: s.streakDays,
+      avatar: s.avatar, xp: s.xp, coins: s.coins, inventory: s.inventory, badges: s.badges, streakDays: s.streakDays,
       exitCount: db.exitTickets.filter((t) => t.studentId === s.id).length,
       progress: db.progress.filter((p) => p.studentId === s.id),
     };
@@ -74,29 +94,19 @@ export async function createAdapter() {
       save();
       return s.badges;
     },
-    async roster(classCode) {
+    async login({ code }) {
       load();
-      const c = db.classes.find((x) => x.code === classCode.toUpperCase() && x.status === 'active');
-      return c ? db.students.filter((s) => s.classId === c.id && s.status === 'active').map((s) => s.pseudonym).sort() : [];
-    },
-    async login({ classCode, pseudonym, pin }) {
-      load();
-      const c = db.classes.find((x) => x.code === classCode.toUpperCase());
-      if (!c || c.status !== 'active') return { ok: false, error: 'klas_niet_actief' };
-      const s = db.students.find((x) => x.classId === c.id && x.pseudonym === pseudonym);
-      if (!s) return { ok: false, error: 'onbekend' };
+      const now = Date.now();
+      db.loginFailures = db.loginFailures.filter((t) => t > now - 10 * 60 * 1000);
+      if (db.loginFailures.length >= 40) return { ok: false, error: 'even_wachten' };
+      const s = /^\d{3}$/.test(String(code).trim()) && db.students.find((x) => x.loginCode === String(code).trim() && x.status !== 'archived');
+      if (!s) { db.loginFailures.push(now); save(); return { ok: false, error: 'onjuiste_code' }; }
       if (s.status !== 'active') return { ok: false, error: 'geblokkeerd' };
-      if (s.lockedUntil > Date.now()) return { ok: false, error: 'even_wachten' };
-      if (s.pinHash !== (await hashPin(pin))) {
-        s.failedLogins += 1;
-        if (s.failedLogins >= 5) s.lockedUntil = Date.now() + 2 * 60 * 1000;
-        save();
-        return { ok: false, error: 'onjuiste_code' };
-      }
+      if (db.classes.find((x) => x.id === s.classId)?.status !== 'active') return { ok: false, error: 'klas_niet_actief' };
       const today = new Date().toISOString().slice(0, 10);
       const yesterday = new Date(Date.now() - 864e5).toISOString().slice(0, 10);
       s.streakDays = s.lastActive === yesterday ? s.streakDays + 1 : s.lastActive === today ? s.streakDays : 1;
-      Object.assign(s, { failedLogins: 0, lockedUntil: 0, lastActive: today });
+      s.lastActive = today;
       save();
       store.set(SESSION, s.id);
       return { ok: true, student: publicStudent(s) };
@@ -115,19 +125,40 @@ export async function createAdapter() {
       p.stars = Math.max(p.stars, Math.min(3, stars));
       p.attempts += 1;
       if (stars > 0 && !p.completedAt) p.completedAt = new Date().toISOString();
-      s.xp += Math.min(Math.max(0, xp), 250);
+      const gain = Math.min(Math.max(0, xp), 250);
+      s.xp += gain;
+      s.coins += gain;
       s.badges = [...new Set([...s.badges, ...badges])];
       save();
-      return { xp: s.xp, badges: s.badges };
+      return { xp: s.xp, coins: s.coins, badges: s.badges };
     },
     async saveAvatar(avatar) {
       const s = currentStudent();
       if (!s) throw new Error('sessie_ongeldig');
+      const owner = { level: levelInfo(s.xp).level, inventory: s.inventory };
+      for (const [slot, id] of Object.entries(avatar || {})) {
+        const item = itemById.get(id);
+        if (!item || item.slot !== slot) throw new Error('avatar_ongeldig');
+        if (!isUnlocked(item, owner)) throw new Error('item_niet_vrij');
+      }
       s.avatar = avatar; save();
+    },
+    async openLootbox() {
+      const s = currentStudent();
+      if (!s) throw new Error('sessie_ongeldig');
+      if (s.coins < LOOTBOX_PRIJS) return { error: 'te_weinig_munten', coins: s.coins };
+      const res = rollLootbox(s.inventory);
+      if (res.duplicate) { s.coins -= LOOTBOX_PRIJS / 2; save(); return { duplicate: true, refund: LOOTBOX_PRIJS / 2, coins: s.coins, inventory: s.inventory }; }
+      s.coins -= LOOTBOX_PRIJS;
+      s.inventory = [...s.inventory, res.item];
+      save();
+      return { ...res, coins: s.coins, inventory: s.inventory };
     },
     async submitExitTicket({ lessonId, mood, learned = '', needs = '' }) {
       const s = currentStudent();
       if (!s) throw new Error('sessie_ongeldig');
+      const first = !db.exitTickets.some((t) => t.studentId === s.id && t.lessonId === lessonId);
+      if (first) s.coins += 25; // bedankje voor de eerste keer per les
       db.exitTickets = db.exitTickets.filter((t) => !(t.studentId === s.id && t.lessonId === lessonId));
       db.exitTickets.push({ id: uid(), studentId: s.id, classId: s.classId, lessonId, mood, learned: learned.slice(0, 200), needs: needs.slice(0, 200), createdAt: new Date().toISOString() });
       save();
@@ -162,27 +193,36 @@ export async function createAdapter() {
     },
     async listStudents(classId) {
       requireTeacher(); load();
-      return db.students.filter((s) => s.classId === classId).map(({ pinHash, ...rest }) => rest);
+      return db.students.filter((s) => s.classId === classId);
     },
     async addStudents(classId, rows) {
       requireTeacher(); load();
-      let n = 0;
-      for (const { pseudonym, pin } of rows) {
+      const added = [];
+      for (const { pseudonym } of rows) {
         const name = String(pseudonym || '').trim();
-        if (!/^\d{3}$/.test(String(pin)) || name.length < 2 || db.students.some((s) => s.classId === classId && s.pseudonym === name)) continue;
-        db.students.push({ id: uid(), classId, pseudonym: name, pinHash: await hashPin(pin), status: 'active', avatar: {}, xp: 0, badges: [], streakDays: 0, lastActive: null, failedLogins: 0, lockedUntil: 0 });
-        n += 1;
+        if (name.length < 2 || name.length > 24 || db.students.some((s) => s.classId === classId && s.pseudonym === name)) continue;
+        const st = newStudent(classId, name, freeCode(db));
+        db.students.push(st);
+        added.push({ pseudonym: name, loginCode: st.loginCode });
       }
-      save(); return n;
+      save(); return added;
     },
     async setStudentStatus(studentId, status) {
       requireTeacher(); load();
-      const s = db.students.find((x) => x.id === studentId); if (s) { s.status = status; save(); }
+      const s = db.students.find((x) => x.id === studentId);
+      if (!s) return;
+      // Terug uit het archief terwijl de code al door een ander gebruikt wordt: nieuwe code.
+      if (status !== 'archived' && db.students.some((o) => o.id !== s.id && o.status !== 'archived' && o.loginCode === s.loginCode)) {
+        s.loginCode = freeCode(db);
+      }
+      s.status = status; save();
     },
-    async resetPin(studentId, pin) {
+    async resetCode(studentId) {
       requireTeacher(); load();
       const s = db.students.find((x) => x.id === studentId);
-      if (s && /^\d{3}$/.test(pin)) { s.pinHash = await hashPin(pin); s.failedLogins = 0; s.lockedUntil = 0; save(); }
+      if (!s) return null;
+      s.loginCode = freeCode(db); save();
+      return s.loginCode;
     },
     async setClassroomState(classId, patch) {
       requireTeacher(); load();
@@ -198,7 +238,7 @@ export async function createAdapter() {
       requireTeacher(); load();
       return {
         classes: db.classes,
-        students: db.students.map(({ pinHash, ...rest }) => rest),
+        students: db.students.map(({ loginCode, ...rest }) => rest),
         progress: db.progress,
         exitTickets: db.exitTickets,
       };

@@ -5,11 +5,11 @@
 //
 //   Leerling
 //     publicClasses()                            -> string[]  actieve klascodes
-//     roster(classCode)                          -> string[]  schuilnamen van een actieve klas
-//     login({ classCode, pseudonym, pin })       -> { ok: true, student } | { ok: false, error }
+//     login({ code })                            -> { ok: true, student } | { ok: false, error }   code = 3 cijfers
+//     openLootbox()                              -> { item, rarity, coins, inventory } | { duplicate, refund, coins } | { error }
 //     me()                                       -> student | null   (null = sessie verlopen of geblokkeerd)
 //     logout()
-//     saveProgress({ moduleId, level, score, stars, xp, badges })  -> { xp, badges }
+//     saveProgress({ moduleId, level, score, stars, xp, badges })  -> { xp, coins, badges }   munten = XP-winst
 //     saveAvatar(avatar)
 //     addBadges(badges[])                        -> string[]  alle badges na toekennen
 //     submitExitTicket({ lessonId, mood, learned, needs })
@@ -21,12 +21,14 @@
 //   Docent (Fase 2: beheerderspaneel)
 //     teacherLogin({ email, password }) / teacherLogout() / isTeacher()
 //     listClasses() / createClass({ code, name, schoolYear }) / setClassStatus(classId, status)
-//     listStudents(classId) / addStudents(classId, rows[{ pseudonym, pin }]) / setStudentStatus(studentId, status) / resetPin(studentId, pin)
+//     listStudents(classId)                      -> rijen incl. loginCode/login_code
+//     addStudents(classId, rows[{ pseudonym }])  -> [{ pseudonym, loginCode }]  de code kiest de backend
+//     setStudentStatus(studentId, status) / resetCode(studentId) -> nieuwe code
 //     setClassroomState(classId | null, patch)   null = alle klassen
 //     listExitTickets({ classId?, lessonId? })
-//     exportAll()                                -> { classes, students, progress, exitTickets } zonder pin-hashes
+//     exportAll()                                -> { classes, students, progress, exitTickets } zonder inlogcodes
 //
-// Foutcodes bij login: klas_niet_actief | onbekend | geblokkeerd | even_wachten | onjuiste_code | netwerk
+// Foutcodes bij login: onjuiste_code | geblokkeerd | klas_niet_actief | even_wachten | netwerk
 
 import { CONFIG } from './config.js';
 

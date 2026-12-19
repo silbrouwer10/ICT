@@ -14,16 +14,17 @@ python3 -m http.server 8000
 # open http://localhost:8000
 ```
 
-Standaard draait de site in **demo-modus** (alles in `localStorage`). Demo-klas H1A heeft schuilnamen met code `123`. Het beheerderspaneel staat op `/beheer.html`, demo-wachtwoord `demo`.
+Standaard draait de site in **demo-modus** (alles in `localStorage`). Demo-leerlingen loggen in met code `101` tot en met `106`. Het beheerderspaneel staat op `/beheer.html`, demo-wachtwoord `demo`.
 
-## Wat er nu werkt (Fase 2)
+## Wat er nu werkt
 
 | Leerling (`index.html`) | Docent (`beheer.html`) |
 | --- | --- |
-| Inloggen met klas, schuilnaam en 3-cijferige code | Live: pauzeknop "Kijk op het bord" voor alle klassen of één klas, met bericht |
-| Hub met XP, level, streak, badges en filters op hobby, wens en kerndoel | Geluidsslot en Thuis-modus vrijgeven |
-| Avatar Studio met onderdelen die vrijkomen per level | Les-modus starten en fase kiezen (start, ontdekken, exit-ticket) |
-| Les-modus met start-activiteit (sleep de stappen) | Klassen en schuilnamen beheren, ook in bulk of gegenereerd; blokkeren, heractiveren, archiveren, nieuwe code |
+| Inloggen in één stap: eigen code van 3 cijfers, daarna "Ben jij dit?" | Live: pauzeknop "Kijk op het bord" voor alle klassen of één klas, met bericht |
+| Startscherm met "dit kun je nu doen", menu onderin (Start, Spellen, Kluis, Prestaties), XP, level, streak, badges en filters op hobby en leerwens | Geluidsslot en Thuis-modus vrijgeven |
+| Kluis met figuren, skins, extra's en achtergronden (geen mensen), vrij per level of uit een lootbox | Les-modus starten en fase kiezen (start, ontdekken, exit-ticket) |
+| Munten (1 per XP, 25 per exit-ticket) en lootboxes met open kansen | Klassen en schuilnamen beheren, ook in bulk of gegenereerd; codes zien, nieuwe code, inlogkaartjes printen; blokkeren, heractiveren, archiveren |
+| Les-modus met start-activiteit (sleep de stappen) | |
 | Exit-ticket in 60 seconden | Exit-ticket inbox: wie leverde in, gevoel, wat ze nodig hebben, wie vastloopt |
 | Privacy-uitleg voor leerlingen | Export als CSV of JSON (zonder codes) |
 
@@ -40,7 +41,7 @@ In **demo-modus** staat alles in de browser van één apparaat. Dat is handig om
 ## Supabase koppelen (gratis, voor live klasbeheer)
 
 1. Maak een project op [supabase.com](https://supabase.com) in een **EU-regio**.
-2. Open **SQL Editor**, plak de inhoud van `supabase/schema.sql` en voer uit.
+2. Open **SQL Editor**, plak de inhoud van `supabase/schema.sql` en voer uit. Na een update van de site draai je het opnieuw; bestaande gegevens blijven staan.
 3. Maak onder **Authentication → Users** een account voor jezelf aan (e-mail + wachtwoord) en voer daarna in de SQL Editor uit:
    ```sql
    insert into public.teachers (user_id, display_name)
@@ -52,6 +53,10 @@ In **demo-modus** staat alles in de browser van één apparaat. Dat is handig om
 ## Een game toevoegen
 
 Zie [js/modules/README.md](js/modules/README.md). Kort: één bestand in `js/modules/`, één regel in `js/data/module-register.js`, en `node tools/check-register.mjs` moet groen zijn.
+
+## Een figuur, skin of ander item toevoegen
+
+Voeg het item toe in `js/core/catalog.js` (en de tekening in `js/core/avatar.js` voor een nieuw figuur of extra). Draai daarna `node tools/genereer-items-sql.mjs`, zodat `supabase/schema.sql` dezelfde items kent, en draai het schema opnieuw in Supabase. De CI controleert dat die twee gelijk zijn.
 
 ## Mappen
 

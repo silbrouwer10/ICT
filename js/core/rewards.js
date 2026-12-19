@@ -4,13 +4,20 @@ import { currentStudent, refresh } from './session.js';
 import { levelInfo, earnedBadges, BADGES } from './xp.js';
 import { feedback } from './feedback.js';
 import { audio } from './audio.js';
+import { flyCoins, levelUpCard } from './celebrate.js';
 
 export async function recordResult(moduleId, level, result) {
   const before = currentStudent();
   if (!before) return null;
   const sync = await getSync();
   await sync.saveProgress({ moduleId, level, score: result.score || 0, stars: result.stars || 0, xp: result.xp || 0, badges: result.badges || [] });
-  return settleBadges(before);
+  const res = await settleBadges(before);
+  const coins = (res?.after?.coins ?? 0) - (before.coins ?? 0);
+  if (coins > 0) {
+    flyCoins(coins, res.after.coins);
+    feedback.coach(`+${coins} munten. Bij 100 munten kun je een lootbox openen.`, { type: 'goed', ms: 5000 });
+  }
+  return res;
 }
 
 /** Vergelijk de stand voor en na, ken nieuwe badges toe en vier level-ups. */
@@ -30,7 +37,7 @@ export async function settleBadges(before = currentStudent(), extra = {}) {
   if (lvAfter > lvBefore) {
     audio.play('levelup');
     feedback.burst(innerWidth / 2, innerHeight / 3, { count: 48 });
-    feedback.coach(`Level ${lvAfter}! Er zijn nieuwe onderdelen vrij in je Avatar Studio.`, { type: 'goed', ms: 7000 });
+    setTimeout(() => levelUpCard(lvAfter, after.avatar), 500);
   }
   return { after, newBadges, levelUp: lvAfter > lvBefore };
 }

@@ -3,6 +3,7 @@ import { icon } from '../core/icons.js';
 import { esc, guard, download } from '../core/ui.js';
 import { genereerSchuilnamen, parseSchuilnamen } from './schuilnamen.js';
 import { f, toCSV } from './util.js';
+import { avatarSVG } from '../core/avatar.js';
 
 const STATUS = { active: 'Actief', blocked: 'Geblokkeerd', archived: 'Gearchiveerd' };
 
@@ -35,39 +36,43 @@ export async function renderKlassen(root, sync, toast) {
             <div class="adm-row">
               <h2>${esc(cls.code)} <small>${students.length} schuilnamen</small></h2>
               <div class="adm-actions">
+                ${students.some((s) => s.status === 'active') ? `<button class="btn" data-act="print">${icon('printer', { size: 16 })} Inlogkaartjes</button>
+                <button class="btn btn--ghost" data-act="csv">Codes als CSV</button>` : ''}
                 ${cls.status !== 'active' ? `<button class="btn" data-class-status="active">${icon('check', { size: 16 })} Activeren</button>` : ''}
                 ${cls.status === 'active' ? `<button class="btn" data-class-status="blocked">${icon('lock', { size: 16 })} Hele klas blokkeren</button>` : ''}
                 ${cls.status !== 'archived' ? `<button class="btn btn--ghost" data-class-status="archived">Archiveren</button>` : ''}
               </div>
             </div>
             <table class="adm-table">
-              <thead><tr><th>Schuilnaam</th><th>XP</th><th>Laatst actief</th><th>Status</th><th></th></tr></thead>
+              <thead><tr><th>Code</th><th>Schuilnaam</th><th>XP</th><th>Munten</th><th>Laatst actief</th><th>Status</th><th></th></tr></thead>
               <tbody>${students.map((s) => `
                 <tr class="${s.status !== 'active' ? 'is-dim' : ''}">
-                  <td><b>${esc(s.pseudonym)}</b></td>
+                  <td><code class="adm-code">${esc(f(s, 'loginCode') || '—')}</code></td>
+                  <td><span class="adm-who">${avatarSVG(s.avatar, { size: 28 })}<b>${esc(s.pseudonym)}</b></span></td>
                   <td>${f(s, 'xp') || 0}</td>
+                  <td>${f(s, 'coins') || 0}</td>
                   <td>${esc(f(s, 'lastActive') || '—')}</td>
                   <td><span class="adm-status adm-status--${esc(s.status)}">${STATUS[s.status]}</span></td>
                   <td class="adm-td-actions">
                     ${s.status === 'active'
                       ? `<button class="btn btn--small" data-student="${esc(s.id)}" data-status="blocked">Blokkeren</button>`
                       : `<button class="btn btn--small" data-student="${esc(s.id)}" data-status="active">Heractiveren</button>`}
-                    <button class="btn btn--small btn--ghost" data-pin="${esc(s.id)}" data-name="${esc(s.pseudonym)}">Nieuwe code</button>
+                    <button class="btn btn--small btn--ghost" data-newcode="${esc(s.id)}" data-name="${esc(s.pseudonym)}">${icon('rotate-ccw', { size: 14 })} Nieuwe code</button>
                   </td>
-                </tr>`).join('') || '<tr><td colspan="5" class="adm-muted">Nog geen schuilnamen in deze klas.</td></tr>'}
+                </tr>`).join('') || '<tr><td colspan="7" class="adm-muted">Nog geen schuilnamen in deze klas.</td></tr>'}
               </tbody>
             </table>
             <details class="adm-bulk" ${students.length ? '' : 'open'}>
               <summary>${icon('user-round', { size: 16 })} Schuilnamen toevoegen</summary>
-              <p class="adm-muted">Plak per regel <code>schuilnaam, code</code> (code = 3 cijfers), of laat de code weg en er wordt er een gemaakt. Je kunt ook schuilnamen laten genereren.</p>
+              <p class="adm-muted">Plak één schuilnaam per regel, of laat ze genereren. Elke leerling krijgt automatisch een eigen code van 3 cijfers. Daarmee logt de leerling in één stap in.</p>
               <div class="adm-row">
                 <input class="field field--sm" type="number" min="1" max="40" value="26" data-field="count" aria-label="Aantal">
                 <button class="btn" data-act="generate">${icon('sparkles', { size: 16 })} Genereer schuilnamen</button>
               </div>
-              <textarea class="field adm-textarea" data-field="bulk" rows="8" placeholder="NeonVos, 482&#10;PixelUil, 193&#10;TurboLynx"></textarea>
+              <textarea class="field adm-textarea" data-field="bulk" rows="8" placeholder="NeonVos&#10;PixelUil&#10;TurboLynx"></textarea>
               <p class="form-error" data-field="err"></p>
               <button class="btn btn--primary" data-act="add">${icon('check', { size: 16 })} Toevoegen aan ${esc(cls.code)}</button>
-              <p class="adm-note">${icon('lock', { size: 14 })} Na toevoegen download je meteen een lijst met schuilnamen en codes. Koppel die <b>alleen lokaal</b> aan echte namen. Codes zijn daarna niet meer in te zien, alleen te vervangen.</p>
+              <p class="adm-note">${icon('lock', { size: 14 })} Na toevoegen download je meteen een lijst met schuilnamen en codes. Koppel die <b>alleen lokaal</b> aan echte namen, nooit hier.</p>
             </details>` : '<p class="adm-muted">Maak eerst een klas aan.</p>'}
         </section>
       </div>`;
@@ -94,15 +99,19 @@ export async function renderKlassen(root, sync, toast) {
     root.querySelectorAll('[data-student]').forEach((b) => guard(b, async () => {
       await sync.setStudentStatus(b.dataset.student, b.dataset.status); draw();
     }));
-    root.querySelectorAll('[data-pin]').forEach((b) => guard(b, async () => {
-      const pin = String(crypto.getRandomValues(new Uint32Array(1))[0] % 1000).padStart(3, '0');
-      await sync.resetPin(b.dataset.pin, pin);
-      toast(`Nieuwe code voor ${b.dataset.name}: ${pin}`, 15000);
+    root.querySelectorAll('[data-newcode]').forEach((b) => guard(b, async () => {
+      if (!confirmInline(b, 'Klik nog een keer: de oude code werkt dan niet meer.')) return;
+      const code = await sync.resetCode(b.dataset.newcode);
+      toast(`Nieuwe code voor ${b.dataset.name}: ${code}`, 15000);
+      draw();
     }));
+    const active = students.filter((s) => s.status === 'active');
+    root.querySelector('[data-act="print"]')?.addEventListener('click', () => printCards(cls, active));
+    root.querySelector('[data-act="csv"]')?.addEventListener('click', () => download(`codes-${cls.code}.csv`, codesCSV(cls, active), 'text/csv'));
     const bulk = root.querySelector('[data-field="bulk"]');
     root.querySelector('[data-act="generate"]')?.addEventListener('click', () => {
       const n = Math.max(1, Math.min(40, Number(root.querySelector('[data-field="count"]').value) || 1));
-      bulk.value = genereerSchuilnamen(n, students.map((s) => s.pseudonym)).map((r) => `${r.pseudonym}, ${r.pin}`).join('\n');
+      bulk.value = genereerSchuilnamen(n, students.map((s) => s.pseudonym)).map((r) => r.pseudonym).join('\n');
     });
     const addBtn = root.querySelector('[data-act="add"]');
     if (addBtn) guard(addBtn, async () => {
@@ -110,17 +119,53 @@ export async function renderKlassen(root, sync, toast) {
       const { rows, fouten } = parseSchuilnamen(bulk.value);
       if (fouten.length) { err.textContent = fouten.slice(0, 3).join(' '); return; }
       if (!rows.length) { err.textContent = 'Er staat nog niets in het tekstvak.'; return; }
-      const n = await sync.addStudents(cls.id, rows);
-      download(`schuilnamen-${cls.code}.csv`, toCSV(rows, [
-        { label: 'klas', get: () => cls.code }, { label: 'schuilnaam', get: (r) => r.pseudonym },
-        { label: 'code', get: (r) => r.pin }, { label: 'echte naam (alleen lokaal invullen)', get: () => '' },
-      ]), 'text/csv');
-      toast(`${n} schuilnamen toegevoegd${n < rows.length ? ` (${rows.length - n} bestonden al)` : ''}. De lijst is gedownload.`);
+      let added;
+      try { added = await sync.addStudents(cls.id, rows); } catch (e) { err.textContent = `Toevoegen lukte niet: ${e.message}`; return; }
+      const n = added.length;
+      if (n) download(`codes-${cls.code}-nieuw.csv`, codesCSV(cls, added), 'text/csv');
+      toast(`${n} schuilnamen toegevoegd${n < rows.length ? ` (${rows.length - n} bestonden al)` : ''}.${n ? ' De lijst met codes is gedownload.' : ''}`);
       draw();
     });
   };
 
   await draw();
+}
+
+function codesCSV(cls, rows) {
+  return toCSV(rows, [
+    { label: 'klas', get: () => cls.code }, { label: 'schuilnaam', get: (r) => r.pseudonym },
+    { label: 'code', get: (r) => f(r, 'loginCode') }, { label: 'echte naam (alleen lokaal invullen)', get: () => '' },
+  ]);
+}
+
+/** Kaartjes om uit te knippen: code groot, schuilnaam en figuur erbij. Geen echte namen. */
+function printCards(cls, students) {
+  document.querySelector('.print-cards')?.remove();
+  const url = location.href.replace(/beheer\.html.*$/, '');
+  const wrap = document.createElement('div');
+  wrap.className = 'print-cards';
+  wrap.innerHTML = `
+    <div class="print-cards__bar">
+      <p>${students.length} kaartjes voor ${esc(cls.code)}. Knip ze uit en geef elke leerling het eigen kaartje.</p>
+      <button type="button" class="btn btn--primary" data-act="doprint">${icon('printer', { size: 16 })} Printen</button>
+      <button type="button" class="btn btn--ghost" data-act="close">Sluiten</button>
+    </div>
+    <div class="print-cards__grid">${students.map((s) => `
+      <article class="login-card">
+        <div class="login-card__fig">${avatarSVG(s.avatar, { size: 56 })}</div>
+        <div class="login-card__main">
+          <span class="login-card__label">Jouw code</span>
+          <b class="login-card__code">${esc(f(s, 'loginCode'))}</b>
+          <span class="login-card__name">${esc(s.pseudonym)} · ${esc(cls.code)}</span>
+        </div>
+        <p class="login-card__url">Ga naar ${esc(url)} en tik je code in. Deel je code niet.</p>
+      </article>`).join('')}
+    </div>`;
+  document.body.append(wrap);
+  document.body.classList.add('is-printing');
+  const close = () => { wrap.remove(); document.body.classList.remove('is-printing'); };
+  wrap.querySelector('[data-act="close"]').addEventListener('click', close);
+  wrap.querySelector('[data-act="doprint"]').addEventListener('click', () => window.print());
 }
 
 function schoolYear(d = new Date()) {

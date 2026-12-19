@@ -3,8 +3,8 @@ import { icon } from '../core/icons.js';
 
 export function renderPrivacy(root) {
   const items = [
-    ['user-round', 'Je echte naam staat nergens', 'Je logt in met een schuilnaam. Alleen je docent weet welke schuilnaam bij jou hoort. Die lijst staat niet op internet.'],
-    ['shield-check', 'We bewaren zo weinig mogelijk', 'Alleen je XP, badges, avatar, welke missies je deed en je exit-tickets. Geen e-mail, geen foto, geen telefoonnummer.'],
+    ['user-round', 'Je echte naam staat nergens', 'Je logt in met een code van 3 cijfers. Daar hoort een schuilnaam bij. Alleen je docent weet welke schuilnaam bij jou hoort. Die lijst staat niet op internet.'],
+    ['shield-check', 'We bewaren zo weinig mogelijk', 'Alleen je XP, munten, badges, je figuur en items, welke missies je deed en je exit-tickets. Geen e-mail, geen foto, geen telefoonnummer.'],
     ['x', 'Geen reclame en geen volgers', 'Er zitten geen advertenties of trackers op deze site. Niemand verdient geld aan jouw klikken.'],
     ['lock', 'Je code is van jou', 'De code van 3 cijfers zorgt dat niemand per ongeluk op jouw naam klikt. Deel hem niet.'],
     ['volume-x', 'Geluid en video', 'In de les zet je docent geluid en video uit. Thuis kun je ze aanzetten met de Thuis-modus, als je docent dat toestaat.'],

@@ -28,7 +28,6 @@ export async function renderLesson(root, lessonId) {
 
   const steps = ['start', 'kern', 'exit'];
   root.innerHTML = `
-    <a class="back-link" href="#/hub">${icon('house', { size: 16 })} Hub</a>
     <section class="lesson">
       <span class="eyebrow">Les-modus</span>
       <h1>${esc(lesson.titel)}</h1>
@@ -43,7 +42,7 @@ export async function renderLesson(root, lessonId) {
 function renderKern(body, lesson) {
   const items = lesson.fases.kern.modules.map(({ id, niveau }) => ({ m: moduleById.get(id), niveau })).filter((x) => x.m);
   body.innerHTML = `
-    <p class="lead">Dit zijn de missies van vandaag. Klaar? Ga daarna vrij ontdekken in de hub.</p>
+    <p class="lead">Dit zijn de missies van vandaag. Klaar? Ga daarna vrij spelen bij Spellen.</p>
     <div class="grid">${items.map(({ m, niveau }) => `
       <a class="card" href="#/module/${m.id}">
         <div class="card__icon">${icon(m.icoon, { size: 24 })}</div>
