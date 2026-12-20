@@ -5,6 +5,7 @@
 import firewallFrenzy from './games/firewall-frenzy.js';
 import bitBlitz from './games/bit-blitz.js';
 import phishOrNot from './games/phish-or-not.js';
+import kleurcodeDarts from './games/kleurcode-darts.js';
 
-export const ARCADE = [firewallFrenzy, phishOrNot, bitBlitz];
+export const ARCADE = [firewallFrenzy, phishOrNot, bitBlitz, kleurcodeDarts];
 export const arcadeById = new Map(ARCADE.map((g) => [g.id, g]));
