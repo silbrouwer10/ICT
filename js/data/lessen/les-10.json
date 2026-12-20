@@ -1,0 +1,155 @@
+{
+  "id": "les-10",
+  "titel": "Malware: software die schade wil doen",
+  "periode": "Periode 2 · Internet en veiligheid",
+  "kleur": "--c-coral",
+  "minuten": 45,
+  "leerdoelen": [
+    "23A-6",
+    "23A-3",
+    "23A-2"
+  ],
+  "doelen": [
+    "uitleggen wat malware is",
+    "vier soorten malware noemen",
+    "vertellen hoe ik mijn computer bescherm"
+  ],
+  "stappen": [
+    {
+      "type": "bakjes",
+      "fase": "start",
+      "titel": "Opwarmen: veilig of riskant?",
+      "minuten": 5,
+      "opdracht": "Wat doe je wel en wat beter niet?",
+      "bakken": [
+        "Veilig",
+        "Riskant"
+      ],
+      "items": [
+        {
+          "tekst": "Een bijlage openen die je niet verwacht, van iemand die je kent",
+          "bak": 1,
+          "uitleg": "Ook een bekende kan gehackt zijn. Klopt het niet? Vraag het eerst na."
+        },
+        {
+          "tekst": "Windows-updates meteen installeren",
+          "bak": 0,
+          "uitleg": "Updates repareren zwakke plekken die malware gebruikt."
+        },
+        {
+          "tekst": "Een gratis spelletje downloaden van een onbekende site",
+          "bak": 1,
+          "uitleg": "Een klassieke truc: iets leuks met malware erin."
+        },
+        {
+          "tekst": "De virusscanner van Windows aan laten staan",
+          "bak": 0,
+          "uitleg": "Windows heeft er al één. Laat hem zijn werk doen."
+        },
+        {
+          "tekst": "Een bestand openen dat eindigt op .exe of .vbs uit een mail",
+          "bak": 1,
+          "uitleg": "Dat zijn programma's, geen foto of tekst. Pas op."
+        },
+        {
+          "tekst": "Alleen apps uit de officiële store halen",
+          "bak": 0,
+          "uitleg": "Die worden gecontroleerd. Veel veiliger."
+        }
+      ]
+    },
+    {
+      "type": "uitleg",
+      "fase": "ontdekken",
+      "titel": "Soorten malware",
+      "minuten": 5,
+      "kaarten": [
+        {
+          "kop": "Wat is malware?",
+          "tekst": "Malware is software die schade wil doen. Het komt binnen via een download, een bijlage of een link. Vaak doet het zich voor als iets leuks."
+        },
+        {
+          "kop": "Virus en worm",
+          "tekst": "Een virus verstopt zich in een ander bestand. Open je dat, dan gaat het aan het werk. Een worm verspreidt zichzelf, bijvoorbeeld door zichzelf naar al je contacten te mailen."
+        },
+        {
+          "kop": "Trojaans paard en ransomware",
+          "tekst": "Een Trojaans paard lijkt onschuldig, maar zet stiekem de deur open voor een hacker. Ransomware zet al je bestanden op slot en vraagt geld."
+        },
+        {
+          "kop": "Spyware en bots",
+          "tekst": "Spyware kijkt mee met wat je typt, zoals wachtwoorden. Een bot wacht op opdrachten van criminelen. Duizenden bots samen kunnen een website platleggen: een DDoS-aanval."
+        }
+      ]
+    },
+    {
+      "type": "koppel",
+      "fase": "doen",
+      "titel": "Herken de malware",
+      "minuten": 5,
+      "opdracht": "Tik op een begrip en daarna op de uitleg die erbij hoort.",
+      "paren": [
+        {
+          "begrip": "Virus",
+          "uitleg": "Verstopt zich in een bestand en gaat aan het werk als je dat opent."
+        },
+        {
+          "begrip": "Worm",
+          "uitleg": "Verspreidt zichzelf, zonder dat jij iets doet."
+        },
+        {
+          "begrip": "Trojaans paard",
+          "uitleg": "Lijkt een gratis spel, maar opent stiekem de deur voor een hacker."
+        },
+        {
+          "begrip": "Ransomware",
+          "uitleg": "Zet je bestanden op slot en vraagt losgeld."
+        },
+        {
+          "begrip": "Spyware",
+          "uitleg": "Kijkt mee met wat je typt."
+        },
+        {
+          "begrip": "Bot",
+          "uitleg": "Wacht op opdrachten van buitenaf, samen met duizenden anderen."
+        }
+      ]
+    },
+    {
+      "type": "uitleg",
+      "fase": "doen",
+      "titel": "De ILOVEYOU-zaak",
+      "minuten": 8,
+      "kaarten": [
+        {
+          "kop": "4 mei 2000, Manilla",
+          "tekst": "Er komt een mail binnen met als onderwerp ILOVEYOU, van iemand die je kent. In de bijlage: LOVE-LETTER-FOR-YOU.TXT.vbs. Wie hem opent, merkt niets. Maar de computer stuurt dezelfde mail naar iedereen in het adresboek en maakt foto's en muziek kapot."
+        },
+        {
+          "kop": "Waarom werkte het zo goed?",
+          "tekst": "De mail kwam van een bekende, en wie wil er nu geen liefdesbrief? Het bestand leek een tekstbestand (.TXT), maar eindigde op .vbs: een programma. Binnen een paar dagen waren miljoenen computers besmet."
+        },
+        {
+          "kop": "Jouw beurt",
+          "tekst": "Maak opdracht 3.1 in je werkboek. Welke twee soorten malware zaten erin? Tip: het verspreidde zichzelf én deed zich voor als iets onschuldigs."
+        }
+      ]
+    },
+    {
+      "type": "zelfcheck",
+      "fase": "afsluiten",
+      "titel": "Even terugkijken",
+      "minuten": 2,
+      "opdracht": "Hoe goed kun je dit nu? Wees eerlijk, dit telt niet mee voor een cijfer."
+    }
+  ],
+  "exit": {
+    "leerkeuzes": [
+      "Ik weet wat malware is",
+      "Ik kan vier soorten malware noemen",
+      "Ik weet hoe ik mijn laptop bescherm",
+      "Ik haal de soorten malware nog door elkaar"
+    ],
+    "vraagVolgendeLes": "Waar wil je volgende les meer uitleg over?"
+  }
+}

@@ -24,6 +24,8 @@ export const ZELDZAAMHEID = {
 };
 
 export const LOOTBOX_PRIJS = 100;
+/** Eén rondje in de arcade (gratis tijdens speeltijd van de docent). */
+export const ARCADE_PRIJS = 15;
 
 export const ITEMS = [
   // ---------- figuren

@@ -1,0 +1,124 @@
+{
+  "id": "les-05",
+  "titel": "Mappen en OneDrive",
+  "periode": "Periode 1 · Mijn digitale werkplek",
+  "kleur": "--c-volt",
+  "minuten": 45,
+  "leerdoelen": [
+    "21A-1",
+    "21A-3",
+    "23A-3"
+  ],
+  "doelen": [
+    "het verschil tussen een map en een bestand uitleggen",
+    "mappen maken voor mijn vakken",
+    "een map maken in OneDrive en daar werk opslaan"
+  ],
+  "stappen": [
+    {
+      "type": "bakjes",
+      "fase": "start",
+      "titel": "Opwarmen: map of bestand?",
+      "minuten": 5,
+      "opdracht": "Is het een map (waar dingen in zitten) of een bestand (een ding zelf)?",
+      "bakken": [
+        "Map",
+        "Bestand"
+      ],
+      "items": [
+        {
+          "tekst": "Geschiedenis",
+          "bak": 0,
+          "uitleg": "Een vaknaam is een handige map. Daar zet je al je geschiedeniswerk in."
+        },
+        {
+          "tekst": "Verslag_Romeinen.docx",
+          "bak": 1,
+          "uitleg": "De .docx aan het eind zegt het al: een Word-bestand."
+        },
+        {
+          "tekst": "vakantiefoto.jpg",
+          "bak": 1,
+          "uitleg": ".jpg is een foto. Een bestand dus."
+        },
+        {
+          "tekst": "Afbeeldingen",
+          "bak": 0,
+          "uitleg": "Een standaardmap van Windows."
+        },
+        {
+          "tekst": "presentatie_biologie.pptx",
+          "bak": 1,
+          "uitleg": ".pptx is een PowerPoint-bestand."
+        },
+        {
+          "tekst": "ICT",
+          "bak": 0,
+          "uitleg": "Een map voor al je ICT-werk."
+        }
+      ],
+      "afsluiter": "Een map is een la. Een bestand is een vel papier in die la."
+    },
+    {
+      "type": "uitleg",
+      "fase": "ontdekken",
+      "titel": "Overal bij je werk",
+      "minuten": 4,
+      "kaarten": [
+        {
+          "kop": "Waarom mappen?",
+          "tekst": "Met mappen houd je je bestanden geordend. Eén map per vak. Dan zoek je nooit meer lang."
+        },
+        {
+          "kop": "OneDrive",
+          "tekst": "OneDrive is een online opslagplek. Je logt in met je schoolaccount. Wat je daar opslaat, kun je thuis en op school openen. En gaat je laptop kapot, dan ben je je werk niet kwijt."
+        }
+      ]
+    },
+    {
+      "type": "doe",
+      "fase": "doen",
+      "titel": "Een map voor elk vak",
+      "minuten": 8,
+      "opdracht": "Maak in Verkenner een map voor elk schoolvak.",
+      "checklist": [
+        "Open Verkenner en ga naar Documenten.",
+        "Klik op Nieuw en kies Map.",
+        "Maak voor elk vak een map, bijvoorbeeld Nederlands, Engels, Wiskunde en ICT.",
+        "Zet het bestand van vorige les (ICT_Opdracht_Opslaan) in de map ICT."
+      ]
+    },
+    {
+      "type": "doe",
+      "fase": "doen",
+      "titel": "Je ICT-map in OneDrive",
+      "minuten": 10,
+      "opdracht": "Maak in OneDrive een map voor ICT. Dan kun je overal bij je werk.",
+      "checklist": [
+        "Log in op je schoolmail en klik linksboven op de app-knop (negen puntjes).",
+        "Kies OneDrive.",
+        "Klik op Maken of uploaden en kies Map. Noem de map ICT.",
+        "Kies een kleur voor je map.",
+        "Upload een bestand naar je nieuwe map.",
+        "Maak een schermafbeelding van je map met Windows-toets + Shift + S."
+      ],
+      "tip": "Thuis kun je OneDrive ook installeren. Dan werkt het als een gewone map op je computer."
+    },
+    {
+      "type": "zelfcheck",
+      "fase": "afsluiten",
+      "titel": "Even terugkijken",
+      "minuten": 2,
+      "opdracht": "Hoe goed kun je dit nu? Wees eerlijk, dit telt niet mee voor een cijfer."
+    }
+  ],
+  "exit": {
+    "leerkeuzes": [
+      "Ik weet het verschil tussen een map en een bestand",
+      "Ik heb mappen voor mijn vakken",
+      "Ik heb een ICT-map in OneDrive",
+      "Ik vind OneDrive nog lastig"
+    ],
+    "vraagVolgendeLes": "Waar wil je volgende les meer uitleg over?"
+  }
+}

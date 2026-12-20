@@ -1,0 +1,123 @@
+{
+  "id": "les-03",
+  "titel": "Precies is beter",
+  "periode": "Periode 1 · Mijn digitale werkplek",
+  "kleur": "--c-volt",
+  "minuten": 45,
+  "leerdoelen": [
+    "22B-2",
+    "22B-4",
+    "21A-3"
+  ],
+  "doelen": [
+    "een duidelijk en precies stappenplan schrijven",
+    "een herhaling en een als-dan-regel gebruiken",
+    "een vaste handtekening instellen in mijn mail"
+  ],
+  "stappen": [
+    {
+      "type": "bakjes",
+      "fase": "start",
+      "titel": "Opwarmen: snapt een robot dit?",
+      "minuten": 5,
+      "opdracht": "Een robot doet alleen wat er precies staat. Welke opdracht is precies genoeg?",
+      "bakken": [
+        "Precies genoeg",
+        "Te vaag"
+      ],
+      "items": [
+        {
+          "tekst": "Zet 3 stappen naar voren",
+          "bak": 0,
+          "uitleg": "Duidelijk: hoeveel, welke kant en wat."
+        },
+        {
+          "tekst": "Loop een stukje",
+          "bak": 1,
+          "uitleg": "Hoe ver is een stukje? Dat weet een robot niet."
+        },
+        {
+          "tekst": "Draai een kwartslag naar links",
+          "bak": 0,
+          "uitleg": "Precies: hoeveel en welke kant."
+        },
+        {
+          "tekst": "Maak het netjes",
+          "bak": 1,
+          "uitleg": "Wat is netjes? Een robot kan daar niets mee."
+        },
+        {
+          "tekst": "Herhaal 4 keer: zet 1 stap",
+          "bak": 0,
+          "uitleg": "Een herhaling met een vast aantal. Helder."
+        },
+        {
+          "tekst": "Doe wat handig is",
+          "bak": 1,
+          "uitleg": "Een computer kan niet raden wat jij handig vindt."
+        }
+      ],
+      "afsluiter": "Een goed algoritme is precies. Geen woorden als ongeveer, een stukje of netjes."
+    },
+    {
+      "type": "uitleg",
+      "fase": "ontdekken",
+      "titel": "Slimme bouwstenen",
+      "minuten": 4,
+      "kaarten": [
+        {
+          "kop": "Herhalen",
+          "tekst": "Moet je iets vaak doen? Dan schrijf je het niet tien keer op. Je zegt: herhaal 10 keer. Dat heet een lus. Programmeurs gebruiken dat de hele dag."
+        },
+        {
+          "kop": "Als dit, dan dat",
+          "tekst": "Soms hangt een stap ergens van af. Als de keeper links staat, schiet dan rechts. Dat heet een als-dan-regel. Zo kan een programma kiezen."
+        },
+        {
+          "kop": "Een sjabloon",
+          "tekst": "Een sjabloon is een vaste tekst die je steeds opnieuw gebruikt. Een handtekening onder je mail is een voorbeeld. Dan hoef je je naam en klas niet elke keer te typen."
+        }
+      ]
+    },
+    {
+      "type": "module",
+      "fase": "doen",
+      "titel": "Slimmer scoren",
+      "minuten": 15,
+      "module": "strafschop-script",
+      "niveau": "pro",
+      "opdracht": "De keeper beweegt nu mee. Gebruik herhalen en als-dan om toch te scoren."
+    },
+    {
+      "type": "doe",
+      "fase": "doen",
+      "titel": "Zet een vaste handtekening in je mail",
+      "minuten": 8,
+      "opdracht": "Stel in je schoolmail (Outlook) een handtekening in. Dan staat je naam er altijd netjes onder.",
+      "checklist": [
+        "Open je schoolmail en klik op het tandwiel (Instellingen).",
+        "Zoek Opstellen en beantwoorden of Handtekeningen.",
+        "Maak een nieuwe handtekening: Met vriendelijke groet, je voornaam en je klas.",
+        "Zet hem aan voor nieuwe berichten en klik op Opslaan.",
+        "Open een nieuwe mail om te testen. Staat je handtekening eronder?"
+      ],
+      "tip": "Zet hier geen telefoonnummer of adres in. Je naam en klas zijn genoeg."
+    },
+    {
+      "type": "zelfcheck",
+      "fase": "afsluiten",
+      "titel": "Even terugkijken",
+      "minuten": 2,
+      "opdracht": "Hoe goed kun je dit nu? Wees eerlijk, dit telt niet mee voor een cijfer."
+    }
+  ],
+  "exit": {
+    "leerkeuzes": [
+      "Ik kan een precies stappenplan schrijven",
+      "Ik heb een herhaling (lus) gebruikt",
+      "Ik heb een als-dan-regel gebruikt",
+      "Ik heb een handtekening ingesteld"
+    ],
+    "vraagVolgendeLes": "Waar wil je volgende les meer uitleg over?"
+  }
+}

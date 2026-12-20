@@ -8,6 +8,8 @@ import { avatarSVG } from '../core/avatar.js';
 import { coverSVG } from '../core/covers.js';
 import { levelInfo, BADGES } from '../core/xp.js';
 import { classroomState } from '../core/classroom-live.js';
+import { arcadeAccess } from '../arcade/gate.js';
+import { hasChosenStyle, STIJL } from '../core/style.js';
 import { icon } from '../core/icons.js';
 import { esc } from '../core/ui.js';
 
@@ -42,15 +44,23 @@ function nowCard(student) {
   if (st.activeLesson) {
     const les = LESSEN.find((l) => l.id === st.activeLesson);
     const exit = st.lessonPhase === 'exit';
+    const mine = student.lessons?.find((l) => l.lessonId === st.activeLesson);
+    const stappen = les?.stappen;
+    const klaar = mine && stappen && mine.done.length >= stappen;
+    const tekst = exit ? 'Tijd voor je exit-ticket. Het kost je maar een minuut.'
+      : klaar ? 'Je hebt alle stappen gedaan. Vul je exit-ticket in en speel daarna vrij.'
+        : mine?.done?.length ? `Je hebt ${mine.done.length} van de ${stappen || '?'} stappen gedaan. Ga verder waar je was.`
+          : 'Je docent heeft de les gestart. Begin bij stap 1.';
+    const naarExit = exit || klaar;
     return `
-      <a class="now now--lesson" href="${exit ? `#/exit/${st.activeLesson}` : `#/les/${st.activeLesson}`}">
+      <a class="now now--lesson" href="${naarExit ? `#/exit/${st.activeLesson}` : `#/les/${st.activeLesson}`}">
         <span class="now__pulse" aria-hidden="true"></span>
         <div class="now__text">
           <span class="eyebrow">Nu in de les</span>
           <h2>${esc(les?.titel || 'Les van vandaag')}</h2>
-          <p>${exit ? 'Tijd voor je exit-ticket. Het kost je maar een minuut.' : 'Je docent heeft de les gestart. Doe mee!'}</p>
+          <p>${tekst}</p>
         </div>
-        <span class="btn btn--primary btn--lg now__go">${exit ? 'Exit-ticket' : 'Naar de les'} ${icon('arrow-right', { size: 20 })}</span>
+        <span class="btn btn--primary btn--lg now__go">${naarExit ? 'Exit-ticket' : mine?.done?.length ? 'Verder met de les' : 'Start de les'} ${icon('arrow-right', { size: 20 })}</span>
       </a>`;
   }
   const next = nextGame(student);
@@ -66,6 +76,18 @@ function nowCard(student) {
       </div>
       <span class="btn btn--primary btn--lg now__go">${icon('gamepad-2', { size: 20 })} Speel ${esc(level.label)}</span>
     </a>`;
+}
+
+function arcadeTile(student) {
+  const a = arcadeAccess(classroomState(), student);
+  const sub = !a.open ? 'Gaat open als je de les en je exit-ticket af hebt.'
+    : a.free ? 'Speeltijd! Nu gratis spelen.' : `Korte minigames. Een rondje kost ${a.price} munten.`;
+  return `
+      <a class="tile tile--arcade ${a.free ? 'is-ready' : ''} ${a.open ? '' : 'is-locked'}" href="#/arcade">
+        <span class="tile__icon">${icon(a.open ? 'joystick' : 'lock', { size: 28 })}</span>
+        <b>Arcade</b><small>${sub}</small>
+        ${a.free ? '<span class="tile__ping" aria-hidden="true"></span>' : ''}
+      </a>`;
 }
 
 export function renderHome(root, student) {
@@ -107,12 +129,19 @@ export function renderHome(root, student) {
     </section>
 
     ${nowCard(student)}
+    ${hasChosenStyle(student.id) ? '' : `
+    <a class="style-nudge" href="#/stijl">
+      <span class="style-nudge__dots" aria-hidden="true">${STIJL.kleur.slice(0, 5).map((k) => `<i style="background:${k.kleuren[0]}"></i>`).join('')}</span>
+      <span><b>Maak het van jou</b><small>Kies je eigen kleuren, patroon en letters.</small></span>
+      <span class="btn">${icon('palette', { size: 18 })} Mijn stijl</span>
+    </a>`}
 
     <section class="tiles">
       <a class="tile tile--games" href="#/spellen">
         <span class="tile__icon">${icon('gamepad-2', { size: 28 })}</span>
         <b>Spellen</b><small>${playable().length === 1 ? '1 spel staat klaar' : `${playable().length} spellen staan klaar`}. Er komen er meer.</small>
       </a>
+      ${arcadeTile(student)}
       <a class="tile tile--kluis ${boxReady ? 'is-ready' : ''}" href="${boxReady ? '#/lootbox' : '#/kluis'}">
         <span class="tile__icon">${icon(boxReady ? 'gift' : 'palette', { size: 28 })}</span>
         <b>${boxReady ? 'Lootbox klaar!' : 'Kluis'}</b>

@@ -1,31 +1,130 @@
 {
   "id": "les-01",
-  "titel": "Jij bent de programmeur",
-  "leerdoelen": ["22B-1", "22B-2", "22B-3"],
-  "fases": {
-    "start": {
+  "titel": "Wat is ICT?",
+  "periode": "Periode 1 · Mijn digitale werkplek",
+  "kleur": "--c-volt",
+  "minuten": 45,
+  "leerdoelen": [
+    "21A-1",
+    "21A-3"
+  ],
+  "doelen": [
+    "uitleggen waar ICT voor staat",
+    "herkennen of iets ICT is",
+    "mijn eigen achtergrond instellen",
+    "vaste websites automatisch laten openen"
+  ],
+  "stappen": [
+    {
+      "type": "bakjes",
+      "fase": "start",
+      "titel": "Opwarmen: ICT of niet?",
+      "minuten": 5,
+      "opdracht": "ICT is alles met computers, software, netwerken en digitale diensten. Sleep of tik elk ding naar het goede vak.",
+      "bakken": [
+        "ICT",
+        "Geen ICT"
+      ],
+      "items": [
+        {
+          "tekst": "Je rooster bekijken in een app",
+          "bak": 0,
+          "uitleg": "Een app op een telefoon of laptop. Dat is ICT."
+        },
+        {
+          "tekst": "Een fiets met een gewone bel",
+          "bak": 1,
+          "uitleg": "Een bel werkt zonder computer of netwerk. Geen ICT."
+        },
+        {
+          "tekst": "Pinnen bij de supermarkt",
+          "bak": 0,
+          "uitleg": "De pinautomaat praat via een netwerk met de bank. ICT dus."
+        },
+        {
+          "tekst": "Een potlood slijpen",
+          "bak": 1,
+          "uitleg": "Geen chip, geen software, geen netwerk."
+        },
+        {
+          "tekst": "Een smartwatch die je stappen telt",
+          "bak": 0,
+          "uitleg": "Een kleine computer om je pols die gegevens opslaat. ICT."
+        },
+        {
+          "tekst": "Een papieren kaart lezen",
+          "bak": 1,
+          "uitleg": "Papier heeft geen software. Google Maps wel."
+        },
+        {
+          "tekst": "Een verkeerslicht dat slim op de drukte reageert",
+          "bak": 0,
+          "uitleg": "Sensoren en software sturen het licht. Ook dat is ICT."
+        }
+      ],
+      "afsluiter": "ICT staat voor informatie- en communicatietechnologie. Bijna alles om je heen heeft er iets mee te maken."
+    },
+    {
+      "type": "uitleg",
+      "fase": "ontdekken",
+      "titel": "Jouw digitale werkplek",
       "minuten": 4,
-      "type": "herken-de-fout",
-      "opdracht": "Dit stappenplan laat een robot een penalty nemen. Eén stap staat verkeerd. Sleep hem naar de goede plek.",
-      "stappen": ["Loop naar de bal", "Kies een hoek", "Schiet", "Kijk waar de keeper staat"],
-      "juisteVolgorde": [0, 3, 1, 2],
-      "feedbackGoed": "Klopt. Een algoritme werkt alleen als de stappen in een logische volgorde staan. Eerst kijken, dan kiezen.",
-      "feedbackHint": "Kun je een hoek kiezen als je nog niet weet waar de keeper staat?"
+      "kaarten": [
+        {
+          "kop": "ICT is overal",
+          "tekst": "ICT gebruik je om informatie te maken, op te slaan, te delen en te beveiligen. Op school maak je er verslagen en presentaties mee. Later heb je het in bijna elk beroep nodig."
+        },
+        {
+          "kop": "Een vaste werkwijze",
+          "tekst": "Een goede kok legt eerst alles klaar. Jij richt vandaag je laptop zo in dat je minder hoeft te zoeken en minder hoeft te klikken. Dat scheelt je elke les tijd."
+        }
+      ]
     },
-    "kern": {
-      "modules": [
-        { "id": "strafschop-script", "niveau": "starter" }
+    {
+      "type": "doe",
+      "fase": "doen",
+      "titel": "Maak je laptop van jou",
+      "minuten": 6,
+      "opdracht": "Zet een eigen achtergrond op je laptop. Vink elke stap af als je hem gedaan hebt.",
+      "checklist": [
+        "Zoek een mooie afbeelding (bijvoorbeeld van je hobby) en sla hem op in je map Afbeeldingen.",
+        "Klik met rechts op het bureaublad en kies Aan persoonlijke voorkeur aanpassen.",
+        "Kies Achtergrond en daarna Bladeren. Selecteer jouw afbeelding.",
+        "Bekijk het resultaat. Past het goed? Probeer anders Opvullen of Passend maken."
       ],
-      "vrijOntdekken": true
+      "tip": "Kies geen foto van jezelf of van iemand anders. Een landschap, dier of tekening is net zo mooi.",
+      "klaar": "Je laptop is nu echt van jou."
     },
-    "exit": {
-      "leerkeuzes": [
-        "Ik snap wat een algoritme is",
-        "Ik kan een stappenplan in de goede volgorde zetten",
-        "Ik heb een herhaling (lus) gebruikt",
-        "Ik heb een als-dan-regel gebruikt"
+    {
+      "type": "doe",
+      "fase": "doen",
+      "titel": "Je browser slim laten starten",
+      "minuten": 10,
+      "opdracht": "Laat je browser bij het opstarten meteen je vier schoolwebsites openen.",
+      "checklist": [
+        "Open Chrome of Edge en ga naar Instellingen.",
+        "Zoek het kopje Bij opstarten en kies Een specifieke pagina of set pagina's openen.",
+        "Voeg vier pagina's toe: Somtoday, je schoolmail, de website van school en OneDrive.",
+        "Sluit de browser en open hem opnieuw. Gaan alle vier de tabbladen vanzelf open?"
       ],
-      "vraagVolgendeLes": "Waar wil je volgende les meer uitleg over?"
+      "tip": "Werkt het niet? Kijk of je bij Bij opstarten echt de goede optie hebt aangeklikt.",
+      "klaar": "Top. Vanaf nu staat alles klaar als je je browser opent."
+    },
+    {
+      "type": "zelfcheck",
+      "fase": "afsluiten",
+      "titel": "Even terugkijken",
+      "minuten": 2,
+      "opdracht": "Hoe goed kun je dit nu? Wees eerlijk, dit telt niet mee voor een cijfer."
     }
+  ],
+  "exit": {
+    "leerkeuzes": [
+      "Ik weet waar ICT voor staat",
+      "Ik heb een eigen achtergrond ingesteld",
+      "Mijn browser opent nu vaste websites",
+      "Ik weet nog niet goed wat ICT is"
+    ],
+    "vraagVolgendeLes": "Waar wil je volgende les meer uitleg over?"
   }
 }

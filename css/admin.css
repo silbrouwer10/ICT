@@ -129,3 +129,6 @@
   .print-cards__bar { display: none; }
   .print-cards__grid { grid-template-columns: repeat(2, 1fr); }
 }
+
+.adm-live .adm-arcade { grid-column: 1 / -1; }
+.adm-arcade__btns { display: flex; flex-wrap: wrap; gap: var(--s-3); margin-top: var(--s-3); }

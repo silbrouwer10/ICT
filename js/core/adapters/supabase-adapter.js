@@ -18,6 +18,7 @@ const toStudent = (s) => s && ({
   progress: (s.progress || []).map((p) => ({
     moduleId: p.module_id, level: p.level, bestScore: p.best_score, stars: p.stars, attempts: p.attempts, completedAt: p.completed_at,
   })),
+  lessons: (s.lessons || []).map((l) => ({ lessonId: l.lesson_id, step: l.step, done: l.done || [] })),
 });
 
 export async function createAdapter(config) {
@@ -88,6 +89,12 @@ export async function createAdapter(config) {
     async submitExitTicket({ lessonId, mood, learned = '', needs = '' }) {
       await rpc('student_submit_exit_ticket', { p_token: token(), p_lesson: lessonId, p_mood: mood, p_learned: learned, p_needs: needs });
     },
+    async arcadeRound() {
+      return rpc('student_arcade_round', { p_token: token() });
+    },
+    async saveLessonStep({ lessonId, step, done = [] }) {
+      return rpc('student_lesson_step', { p_token: token(), p_lesson: lessonId, p_step: step, p_done: done });
+    },
 
     // ---------------------------------------------------------------- live klasstatus
     getClassroomState: stateRows,
@@ -139,6 +146,7 @@ export async function createAdapter(config) {
         ...(patch.homeModeAllowed !== undefined && { home_mode_allowed: patch.homeModeAllowed }),
         ...(patch.activeLesson !== undefined && { active_lesson: patch.activeLesson }),
         ...(patch.lessonPhase !== undefined && { lesson_phase: patch.lessonPhase }),
+        ...(patch.arcadeUntil !== undefined && { arcade_until: patch.arcadeUntil }),
         updated_at: new Date().toISOString(),
       };
       const q = sb.from('classroom_state');
@@ -153,13 +161,14 @@ export async function createAdapter(config) {
       return must(await q);
     },
     async exportAll() {
-      const [classes, students, progress, exitTickets] = await Promise.all([
+      const [classes, students, progress, exitTickets, lessonProgress] = await Promise.all([
         sb.from('classes').select('*'),
         sb.from('students').select('id, class_id, pseudonym, status, avatar, xp, coins, inventory, badges, streak_days, last_active, created_at'),
         sb.from('progress').select('*'),
         sb.from('exit_tickets').select('*'),
+        sb.from('lesson_progress').select('*'),
       ]);
-      return { classes: must(classes), students: must(students), progress: must(progress), exitTickets: must(exitTickets) };
+      return { classes: must(classes), students: must(students), progress: must(progress), exitTickets: must(exitTickets), lessonProgress: must(lessonProgress) };
     },
   };
 }

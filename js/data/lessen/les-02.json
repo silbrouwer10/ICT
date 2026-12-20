@@ -1,0 +1,125 @@
+{
+  "id": "les-02",
+  "titel": "Mailen en algoritmen",
+  "periode": "Periode 1 · Mijn digitale werkplek",
+  "kleur": "--c-volt",
+  "minuten": 45,
+  "leerdoelen": [
+    "22B-1",
+    "22B-2",
+    "23B-1"
+  ],
+  "doelen": [
+    "een nette mail naar een docent schrijven",
+    "uitleggen wat een algoritme is",
+    "een stappenplan in de goede volgorde zetten"
+  ],
+  "stappen": [
+    {
+      "type": "sorteer",
+      "fase": "start",
+      "titel": "Opwarmen: herken de fout",
+      "minuten": 4,
+      "opdracht": "Dit stappenplan laat een robot een penalty nemen. Eén stap staat verkeerd. Zet de stappen in de goede volgorde.",
+      "stappen": [
+        "Loop naar de bal",
+        "Kies een hoek",
+        "Schiet",
+        "Kijk waar de keeper staat"
+      ],
+      "juisteVolgorde": [
+        0,
+        3,
+        1,
+        2
+      ],
+      "feedbackGoed": "Klopt. Een algoritme werkt alleen als de stappen in een logische volgorde staan. Eerst kijken, dan kiezen.",
+      "feedbackHint": "Kun je een hoek kiezen als je nog niet weet waar de keeper staat?"
+    },
+    {
+      "type": "uitleg",
+      "fase": "ontdekken",
+      "titel": "Een nette mail",
+      "minuten": 4,
+      "kaarten": [
+        {
+          "kop": "Zo mail je een docent",
+          "tekst": "Een duidelijk onderwerp. Een nette aanhef, zoals Beste meneer of Beste mevrouw. Kort en duidelijk schrijven. Afsluiten met Met vriendelijke groet en je naam en klas."
+        },
+        {
+          "kop": "Een algoritme",
+          "tekst": "Een algoritme is een stappenplan, net als een recept. Ook mailen is een algoritme: open je mail, klik op Nieuwe mail, vul het adres in, schrijf een onderwerp, typ je bericht, klik op Verzenden."
+        },
+        {
+          "kop": "Een computer doet wat je zegt",
+          "tekst": "Niet wat je bedoelt. Vergeet je een stap, dan gaat het mis. Daarom moet een algoritme precies, compleet en in de goede volgorde zijn."
+        }
+      ]
+    },
+    {
+      "type": "sorteer",
+      "fase": "doen",
+      "titel": "Het mail-algoritme",
+      "minuten": 4,
+      "opdracht": "Zet de stappen om een mail te versturen in de goede volgorde.",
+      "stappen": [
+        "Schrijf een duidelijk onderwerp",
+        "Open je schoolmail",
+        "Klik op Verzenden",
+        "Klik op Nieuwe mail",
+        "Typ je bericht met aanhef en afsluiting",
+        "Typ het mailadres van je docent"
+      ],
+      "juisteVolgorde": [
+        1,
+        3,
+        5,
+        0,
+        4,
+        2
+      ],
+      "feedbackGoed": "Precies. Zo kun je dit stappenplan aan iedereen geven en lukt het altijd.",
+      "feedbackHint": "Wat moet er al open staan voordat je op Nieuwe mail kunt klikken?"
+    },
+    {
+      "type": "doe",
+      "fase": "doen",
+      "titel": "Stuur je eerste nette mail",
+      "minuten": 8,
+      "opdracht": "Stuur je docent een korte mail. Gebruik de stappen die je net in de goede volgorde hebt gezet.",
+      "checklist": [
+        "Onderwerp: ICT, mijn eerste mail.",
+        "Aanhef: Beste meneer of Beste mevrouw, met de achternaam van je docent.",
+        "Eén of twee zinnen: wat vind je tot nu toe van ICT?",
+        "Afsluiting: Met vriendelijke groet, je voornaam en je klas.",
+        "Lees alles nog één keer na en klik dan op Verzenden."
+      ],
+      "tip": "Geheugensteuntje: onderwerp, aanhef, bericht, groet. Begin niet met Hey of Yo."
+    },
+    {
+      "type": "module",
+      "fase": "doen",
+      "titel": "Programmeer je spits",
+      "minuten": 12,
+      "module": "strafschop-script",
+      "niveau": "starter",
+      "opdracht": "Sleep codeblokken onder elkaar zodat je spits scoort. Een computer doet precies wat jij zegt."
+    },
+    {
+      "type": "zelfcheck",
+      "fase": "afsluiten",
+      "titel": "Even terugkijken",
+      "minuten": 2,
+      "opdracht": "Hoe goed kun je dit nu? Wees eerlijk, dit telt niet mee voor een cijfer."
+    }
+  ],
+  "exit": {
+    "leerkeuzes": [
+      "Ik kan een nette mail sturen",
+      "Ik snap wat een algoritme is",
+      "Ik kan een stappenplan in de goede volgorde zetten",
+      "Ik heb mijn spits laten scoren"
+    ],
+    "vraagVolgendeLes": "Waar wil je volgende les meer uitleg over?"
+  }
+}

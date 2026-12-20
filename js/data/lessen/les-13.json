@@ -1,0 +1,160 @@
+{
+  "id": "les-13",
+  "titel": "Online gedrag en cyberpesten",
+  "periode": "Periode 2 · Internet en veiligheid",
+  "kleur": "--c-violet",
+  "minuten": 45,
+  "leerdoelen": [
+    "23B-1",
+    "23A-5",
+    "23B-3",
+    "22A-5"
+  ],
+  "doelen": [
+    "uitleggen wat cyberpesten is en waarom het zo hard aankomt",
+    "vertellen wat ik kan doen als omstander",
+    "vertellen wat ik doe als ik zelf online gepest word"
+  ],
+  "stappen": [
+    {
+      "type": "bakjes",
+      "fase": "start",
+      "titel": "Opwarmen: oké of niet oké?",
+      "minuten": 5,
+      "opdracht": "Achter elk scherm zit een mens. Wat vind jij oké online?",
+      "bakken": [
+        "Oké",
+        "Niet oké"
+      ],
+      "items": [
+        {
+          "tekst": "Een grappige foto van een klasgenoot delen zonder te vragen",
+          "bak": 1,
+          "uitleg": "Zonder toestemming mag dat niet. Iedereen heeft rechten op zijn eigen foto (portretrecht)."
+        },
+        {
+          "tekst": "Tot 10 tellen voordat je reageert op iets dat je boos maakt",
+          "bak": 0,
+          "uitleg": "Slim. Zo stuur je niets waar je later spijt van hebt."
+        },
+        {
+          "tekst": "Een bericht checken voordat je het doorstuurt",
+          "bak": 0,
+          "uitleg": "Goed. Zo help je niet mee nepnieuws te verspreiden."
+        },
+        {
+          "tekst": "Iemand uit de groepsapp gooien om hem te pesten",
+          "bak": 1,
+          "uitleg": "Buitensluiten is ook pesten."
+        },
+        {
+          "tekst": "Een kwetsend filmpje doorsturen omdat iedereen het doet",
+          "bak": 1,
+          "uitleg": "Wie doorstuurt, doet mee. Je bent dan een meeloper."
+        },
+        {
+          "tekst": "Een vriend een berichtje sturen als je ziet dat hij gepest wordt",
+          "bak": 0,
+          "uitleg": "Zo laat je zien dat hij er niet alleen voor staat."
+        }
+      ]
+    },
+    {
+      "type": "uitleg",
+      "fase": "ontdekken",
+      "titel": "Cyberpesten",
+      "minuten": 4,
+      "kaarten": [
+        {
+          "kop": "Wat is het?",
+          "tekst": "Pesten via internet of je telefoon: gemene berichten, iemand buitensluiten uit een groepsapp, bewerkte foto's delen of iemand belachelijk maken in een game."
+        },
+        {
+          "kop": "Waarom zo hard?",
+          "tekst": "Het gaat 24 uur per dag door, ook thuis. Er kijken veel meer mensen mee. Berichten blijven bestaan en worden steeds weer gedeeld. En de dader voelt zich soms anoniem."
+        },
+        {
+          "kop": "Iedereen heeft een rol",
+          "tekst": "De pester begint. Het slachtoffer is nooit de schuldige. Een meeloper doet mee of lacht. Een omstander ziet het gebeuren en kan juist het verschil maken."
+        }
+      ]
+    },
+    {
+      "type": "bakjes",
+      "fase": "doen",
+      "titel": "De klassenapp",
+      "minuten": 6,
+      "opdracht": "Mats stuurt een bewerkte foto van Sam met een gemene tekst. Noor reageert met drie lachende emoji's. Daan stuurt de foto door naar zijn voetbalteam. Jij en twintig anderen lezen het en zeggen niets. Welke rol heeft iedereen?",
+      "bakken": [
+        "Pester",
+        "Slachtoffer",
+        "Meeloper",
+        "Omstander"
+      ],
+      "items": [
+        {
+          "tekst": "Mats",
+          "bak": 0,
+          "uitleg": "Mats begint met pesten. Hij is de pester."
+        },
+        {
+          "tekst": "Sam",
+          "bak": 1,
+          "uitleg": "Sam wordt gepest en is nooit de schuldige."
+        },
+        {
+          "tekst": "Noor",
+          "bak": 2,
+          "uitleg": "Meelachen moedigt de pester aan. Noor is een meeloper."
+        },
+        {
+          "tekst": "Daan",
+          "bak": 2,
+          "uitleg": "Doorsturen is meedoen. Daan is een meeloper, en het mag niet eens van de wet."
+        },
+        {
+          "tekst": "Jij en de twintig anderen",
+          "bak": 3,
+          "uitleg": "Omstanders. Juist jullie kunnen het verschil maken."
+        }
+      ]
+    },
+    {
+      "type": "sorteer",
+      "fase": "doen",
+      "titel": "Als het jou overkomt",
+      "minuten": 4,
+      "opdracht": "Word je zelf online gepest? Je bent nooit de schuldige. Zet de stappen in een logische volgorde.",
+      "stappen": [
+        "Blokkeer de pester en meld het account bij de app",
+        "Vertel het aan iemand die je vertrouwt",
+        "Maak screenshots van de berichten als bewijs",
+        "Reageer niet terug: dat is wat de pester wil"
+      ],
+      "juisteVolgorde": [
+        3,
+        2,
+        0,
+        1
+      ],
+      "feedbackGoed": "Goed. En onthoud: je kunt altijd terecht bij je mentor, de vertrouwenspersoon op school of de Kindertelefoon (0800-0432, gratis).",
+      "feedbackHint": "Als je eerst blokkeert, kun je dan nog screenshots maken?"
+    },
+    {
+      "type": "zelfcheck",
+      "fase": "afsluiten",
+      "titel": "Even terugkijken",
+      "minuten": 2,
+      "opdracht": "Hoe goed kun je dit nu? Wees eerlijk, dit telt niet mee voor een cijfer."
+    }
+  ],
+  "exit": {
+    "leerkeuzes": [
+      "Ik weet wat cyberpesten is",
+      "Ik weet wat ik kan doen als omstander",
+      "Ik weet wat ik doe als ik gepest word",
+      "Ik wil hier graag nog over praten"
+    ],
+    "vraagVolgendeLes": "Waar wil je volgende les meer uitleg over?"
+  }
+}

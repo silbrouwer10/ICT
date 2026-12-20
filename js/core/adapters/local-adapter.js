@@ -4,8 +4,8 @@
 // Niet bedoeld voor echt klasgebruik: elke browser heeft zijn eigen data.
 
 import { store } from '../store.js';
-import { mergeClassroomState } from '../sync-adapter.js';
-import { LOOTBOX_PRIJS, rollLootbox, itemById, isUnlocked } from '../catalog.js';
+import { mergeClassroomState, arcadeFreeNow } from '../sync-adapter.js';
+import { LOOTBOX_PRIJS, ARCADE_PRIJS, rollLootbox, itemById, isUnlocked } from '../catalog.js';
 import { levelInfo } from '../xp.js';
 
 const DB = 'demo-db';
@@ -58,7 +58,8 @@ export async function createAdapter() {
   let db = store.get(DB);
   db = db ? migrate(db) : seed();
   store.set(DB, db);
-  const load = () => (db = store.get(DB) || db);
+  const load = () => { db = store.get(DB) || db; db.lessonProgress ||= []; return db; };
+  db.lessonProgress ||= [];
   const save = () => store.set(DB, db);
 
   const currentStudent = () => {
@@ -75,6 +76,7 @@ export async function createAdapter() {
       avatar: s.avatar, xp: s.xp, coins: s.coins, inventory: s.inventory, badges: s.badges, streakDays: s.streakDays,
       exitCount: db.exitTickets.filter((t) => t.studentId === s.id).length,
       progress: db.progress.filter((p) => p.studentId === s.id),
+      lessons: db.lessonProgress.filter((l) => l.studentId === s.id).map(({ lessonId, step, done }) => ({ lessonId, step, done })),
     };
   };
   const requireTeacher = () => { if (!store.get(TEACHER)) throw new Error('geen_docent'); };
@@ -163,6 +165,29 @@ export async function createAdapter() {
       db.exitTickets.push({ id: uid(), studentId: s.id, classId: s.classId, lessonId, mood, learned: learned.slice(0, 200), needs: needs.slice(0, 200), createdAt: new Date().toISOString() });
       save();
     },
+    async arcadeRound() {
+      const s = currentStudent();
+      if (!s) throw new Error('sessie_ongeldig');
+      if (arcadeFreeNow(mergeClassroomState(db.state.global, db.state[s.classId]))) return { free: true, coins: s.coins };
+      if (s.coins < ARCADE_PRIJS) return { error: 'te_weinig_munten', coins: s.coins };
+      s.coins -= ARCADE_PRIJS; save();
+      return { free: false, coins: s.coins };
+    },
+    async saveLessonStep({ lessonId, step, done = [] }) {
+      const s = currentStudent();
+      if (!s) throw new Error('sessie_ongeldig');
+      if (!/^les-\d{2}$/.test(lessonId)) throw new Error('onbekende_les');
+      let row = db.lessonProgress.find((l) => l.studentId === s.id && l.lessonId === lessonId);
+      if (!row) { row = { studentId: s.id, classId: s.classId, lessonId, step: 0, done: [] }; db.lessonProgress.push(row); }
+      const before = row.done.length;
+      row.done = [...new Set([...row.done, ...done.filter((d) => Number.isInteger(d) && d >= 0 && d <= 29)])].sort((a, b) => a - b);
+      row.step = Math.min(Math.max(Number(step) || 0, 0), 29);
+      row.updatedAt = new Date().toISOString();
+      const gain = 10 * (row.done.length - before);
+      s.xp += gain; s.coins += gain;
+      save();
+      return { xp: s.xp, coins: s.coins, done: row.done };
+    },
 
     // ---------------------------------------------------------------- live klasstatus
     async getClassroomState(classId) {
@@ -241,6 +266,7 @@ export async function createAdapter() {
         students: db.students.map(({ loginCode, ...rest }) => rest),
         progress: db.progress,
         exitTickets: db.exitTickets,
+        lessonProgress: db.lessonProgress,
       };
     },
   };

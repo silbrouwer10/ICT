@@ -1,0 +1,157 @@
+{
+  "id": "les-07",
+  "titel": "Slim zoeken en AI",
+  "periode": "Periode 1 · Mijn digitale werkplek",
+  "kleur": "--c-volt",
+  "minuten": 45,
+  "leerdoelen": [
+    "21B-1",
+    "21B-2",
+    "21D-4",
+    "22A-5"
+  ],
+  "doelen": [
+    "zoektrucs gebruiken zoals aanhalingstekens, min en OR",
+    "uitleggen waarom ik informatie controleer",
+    "uitleggen wat plagiaat is",
+    "AI verstandig gebruiken"
+  ],
+  "stappen": [
+    {
+      "type": "bakjes",
+      "fase": "start",
+      "titel": "Opwarmen: browser of zoekmachine?",
+      "minuten": 5,
+      "opdracht": "Een browser is een programma waarmee je websites opent. Een zoekmachine is een website die webpagina's voor je zoekt. Wat is wat?",
+      "bakken": [
+        "Browser",
+        "Zoekmachine"
+      ],
+      "items": [
+        {
+          "tekst": "Chrome",
+          "bak": 0,
+          "uitleg": "Een programma om websites te openen."
+        },
+        {
+          "tekst": "Google",
+          "bak": 1,
+          "uitleg": "Je typt een vraag en Google zoekt pagina's. Een zoekmachine."
+        },
+        {
+          "tekst": "Edge",
+          "bak": 0,
+          "uitleg": "De browser van Microsoft."
+        },
+        {
+          "tekst": "Bing",
+          "bak": 1,
+          "uitleg": "De zoekmachine van Microsoft."
+        },
+        {
+          "tekst": "Safari",
+          "bak": 0,
+          "uitleg": "De browser op een iPhone of Mac."
+        },
+        {
+          "tekst": "DuckDuckGo",
+          "bak": 1,
+          "uitleg": "Een zoekmachine die minder over je bijhoudt."
+        }
+      ],
+      "afsluiter": "Je opent een browser, en daarin gebruik je een zoekmachine."
+    },
+    {
+      "type": "uitleg",
+      "fase": "ontdekken",
+      "titel": "Zoeken als een pro",
+      "minuten": 5,
+      "kaarten": [
+        {
+          "kop": "Aanhalingstekens",
+          "tekst": "Zet je woorden tussen aanhalingstekens, zoals \"I find rainbows pretty\". Dan zoekt Google precies die woorden in die volgorde."
+        },
+        {
+          "kop": "Min en OR",
+          "tekst": "Met een min sluit je een woord uit: suiker -recept. Met OR (in hoofdletters) zoek je het een of het ander: draw OR sketch."
+        },
+        {
+          "kop": "Klopt het wel?",
+          "tekst": "Wikipedia wordt door vrijwilligers geschreven. In 2009 zetten drie scholieren een nep-recept voor Urker vispastei op Wikipedia. Twee sterrenkoks maakten het na op tv. Vergelijk dus altijd meerdere bronnen."
+        },
+        {
+          "kop": "AI en plagiaat",
+          "tekst": "AI kan handig zijn, maar verzint soms dingen. Controleer wat AI zegt. En neem je tekst over van een website of AI zonder te zeggen waar het vandaan komt? Dan is dat plagiaat. Schrijf het in je eigen woorden en noem je bron."
+        }
+      ]
+    },
+    {
+      "type": "koppel",
+      "fase": "doen",
+      "titel": "Welke truc past?",
+      "minuten": 5,
+      "opdracht": "Tik op een begrip en daarna op de uitleg die erbij hoort.",
+      "paren": [
+        {
+          "begrip": "\"Vincent van Gogh\"",
+          "uitleg": "Zoekt precies deze naam, in deze volgorde."
+        },
+        {
+          "begrip": "Vincent van Gogh -school",
+          "uitleg": "Laat resultaten met het woord school weg."
+        },
+        {
+          "begrip": "draw OR sketch",
+          "uitleg": "Zoekt pagina's met het ene óf het andere woord."
+        },
+        {
+          "begrip": "Squidward Tentacles",
+          "uitleg": "De Engelse naam geeft veel meer resultaten."
+        },
+        {
+          "begrip": "Bron noemen",
+          "uitleg": "Zo laat je zien waar je informatie vandaan komt."
+        },
+        {
+          "begrip": "Plagiaat",
+          "uitleg": "Werk van een ander of AI inleveren als je eigen werk."
+        }
+      ]
+    },
+    {
+      "type": "doe",
+      "fase": "doen",
+      "titel": "Zoekmissie: een tweedehands vondst",
+      "minuten": 12,
+      "opdracht": "Je docent zoekt een goedkope mountainbike óf een piano, tweedehands, niet verder dan 25 km van school. Gebruik je zoektrucs.",
+      "checklist": [
+        "Kies: mountainbike of piano.",
+        "Bedenk goede zoekwoorden. Gebruik minstens één truc: aanhalingstekens, min of OR.",
+        "Vergelijk minstens drie aanbiedingen.",
+        "Kies de beste en zet de link in een Word-document in je map ICT.",
+        "Schrijf erbij welke zoekwoorden je hebt gebruikt en waarom deze de beste is."
+      ],
+      "link": {
+        "url": "https://www.google.com",
+        "label": "Open Google"
+      },
+      "tip": "Koop niets en neem geen contact op met verkopers. Het is alleen een zoekoefening."
+    },
+    {
+      "type": "zelfcheck",
+      "fase": "afsluiten",
+      "titel": "Even terugkijken",
+      "minuten": 2,
+      "opdracht": "Hoe goed kun je dit nu? Wees eerlijk, dit telt niet mee voor een cijfer."
+    }
+  ],
+  "exit": {
+    "leerkeuzes": [
+      "Ik kan zoektrucs gebruiken",
+      "Ik weet waarom ik bronnen vergelijk",
+      "Ik weet wat plagiaat is",
+      "Ik wil meer weten over AI"
+    ],
+    "vraagVolgendeLes": "Waar wil je volgende les meer uitleg over?"
+  }
+}
