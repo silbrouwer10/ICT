@@ -234,3 +234,7 @@
 .les-extra__item:hover { border-color: var(--c-violet); }
 .les-extra__item span { color: var(--text-dim); font-size: var(--fs-sm); }
 .les-extra__item svg { position: absolute; right: 14px; top: 50%; translate: 0 -50%; color: var(--c-volt); }
+/* Lange bestandsnamen zonder spaties mogen afbreken, zodat het scherm nooit opzij schuift. */
+.bk-card, .bk-chip, .sort-item, .kp-item, .doe-item { max-width: min(100%, 320px); overflow-wrap: anywhere; }
+.sort-item, .kp-item, .doe-item { max-width: 100%; }
+.sort-item > span, .doe-item > span, .bk-bin { min-width: 0; }
