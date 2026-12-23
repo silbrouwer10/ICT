@@ -8,7 +8,8 @@ import { mountModule, unmountActive } from '../core/module-loader.js';
 import { recordResult } from '../core/rewards.js';
 import { feedback } from '../core/feedback.js';
 import { audio } from '../core/audio.js';
-import { store } from '../core/store.js';
+import { moduleStore } from '../core/module-store.js';
+import { BEROEPEN } from '../data/beroepen.js';
 import { icon } from '../core/icons.js';
 import { esc } from '../core/ui.js';
 import { currentStudent } from '../core/session.js';
@@ -87,14 +88,17 @@ export function renderModule(root, id) {
         level,
         ctx: {
           audio, feedback,
-          store: { get: (k, f) => store.get(`mod:${id}:${k}`, f), set: (k, v) => store.set(`mod:${id}:${k}`, v) },
+          store: moduleStore(id),
         },
       });
       mod.onComplete(async (result) => {
         // Gehaald? Dan kun je meteen door, zonder terug te gaan naar deze pagina.
         const next = levels[levels.findIndex((n) => n.id === level) + 1];
         if (next && result.stars > 0) { nextBtn.hidden = false; nextBtn.dataset.level = next.id; nextBtn.querySelector('span').textContent = `Door naar ${next.label}`; }
+        const hadKaart = (currentStudent()?.progress || []).some((p) => p.moduleId === id && p.stars > 0);
         await recordResult(id, level, result);
+        const beroep = BEROEPEN[id];
+        if (beroep && result.stars > 0 && !hadKaart) setTimeout(() => feedback.coach(`Nieuwe beroepenkaart: ${beroep.naam}. ${beroep.wat}`, { type: 'goed', ms: 8000 }), 1800);
       });
       await mod.start();
     } catch (e) {

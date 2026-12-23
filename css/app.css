@@ -324,3 +324,11 @@ body.is-playing.has-dock .shell { padding-bottom: var(--s-6); }
 :root[data-theme='light'] .grad { background-image: linear-gradient(100deg, var(--c-violet), color-mix(in srgb, var(--au-3) 70%, #000) 60%, color-mix(in srgb, var(--au-2) 70%, #000)); }
 .pat-demo.sw-pat[data-p='confetti'] { background-size: 46px 50px, 34px 42px, 58px 54px; background-position: 0 0, 14px 22px, 30px 8px; }
 .pat-demo.sw-pat[data-p='terrazzo'] { background-size: 56px 56px; }
+
+/* Beroepenkaarten */
+.job-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: var(--s-3); margin-bottom: var(--s-6); }
+.job-card { display: grid; gap: 6px; align-content: start; justify-items: start; padding: var(--s-4); border-radius: calc(20px * var(--shape)); border: 1px dashed var(--line-strong); background: var(--surface-1); color: var(--text-dim); text-decoration: none; }
+.job-card__icon { width: 48px; height: 48px; display: grid; place-items: center; border-radius: calc(14px * var(--shape)); background: var(--surface-2); }
+.job-card b { font-family: var(--font-display); font-size: var(--fs-md); } .job-card p { margin: 0; color: var(--text); font-size: var(--fs-sm); } .job-card small { font-size: var(--fs-xs); line-height: 1.4; }
+.job-card.is-on { border-style: solid; } .job-card.is-on b { color: var(--text); } .job-card.is-on .job-card__icon { color: #fff; background: var(--c-violet); }
+.job-card em { font: 600 var(--fs-xs) var(--font-body); padding: 3px 10px; border-radius: 99px; color: var(--on-accent); background: var(--c-volt); }

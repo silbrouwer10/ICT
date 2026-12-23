@@ -7,6 +7,7 @@ import { leerdoelById } from '../js/data/leerdoelen.js';
 import { hobbyById } from '../js/data/hobbys.js';
 import { wensById } from '../js/data/leerwensen.js';
 import { readFileSync } from 'node:fs';
+import { BEROEPEN } from '../js/data/beroepen.js';
 import { LESSEN } from '../js/data/lessen/index.js';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
@@ -28,6 +29,7 @@ for (const m of MODULES) {
   m.wensen?.forEach((id) => wensById.has(id) || e(`onbekende wens "${id}"`));
   m.niveaus?.forEach((id) => niveaus.has(id) || e(`onbekend niveau "${id}"`));
   if (m.status !== 'gepland' && !existsSync(`${root}js/modules/${m.bestand || `${m.id}.js`}`)) e('bestand ontbreekt in js/modules/');
+  if (m.status !== 'gepland' && !BEROEPEN[m.id]) e('beroepenkaart ontbreekt in js/data/beroepen.js');
 }
 
 // Lessen: bestaat het bestand, klopt het aantal stappen en bestaan de games die erin zitten?
@@ -58,5 +60,5 @@ if (errors.length) {
   console.error(`Module-register: ${errors.length} fout(en)\n - ${errors.join('\n - ')}`);
   process.exit(1);
 }
-const doelen = new Set(MODULES.flatMap((m) => m.leerdoelen));
+const doelen = new Set([...MODULES.flatMap((m) => m.leerdoelen), '23B-5']); // 23B-5: beroepenkaarten bij elk spel
 console.log(`Module-register OK: ${MODULES.length} modules, ${doelen.size} van ${leerdoelById.size} leerdoelen gedekt. ${LESSEN.length} lessen in orde.`);

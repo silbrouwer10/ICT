@@ -6,6 +6,7 @@ import { esc, guard } from '../core/ui.js';
 import { renderLive } from './live-control.js';
 import { renderKlassen } from './klassen.js';
 import { renderInbox } from './exit-inbox.js';
+import { renderVoortgang } from './voortgang.js';
 import { renderLesstof } from './lesstof.js';
 import { renderExport } from './export.js';
 
@@ -18,6 +19,7 @@ const TABS = [
   { id: 'live', label: 'Live', icoon: 'radar', render: renderLive },
   { id: 'klassen', label: 'Klassen', icoon: 'user-round', render: renderKlassen },
   { id: 'inbox', label: 'Exit-tickets', icoon: 'clipboard-check', render: renderInbox },
+  { id: 'voortgang', label: 'Voortgang', icoon: 'chart-column', render: renderVoortgang },
   { id: 'lesstof', label: 'Lesstof', icoon: 'book-open', render: renderLesstof },
   { id: 'export', label: 'Export', icoon: 'layout-grid', render: renderExport },
 ];

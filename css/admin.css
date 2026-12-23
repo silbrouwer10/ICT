@@ -144,3 +144,19 @@
 
 /* Klas staat op pauze: stip op de klasknop */
 .adm-scope .chip.is-paused::after { content: ''; width: 9px; height: 9px; margin-left: 8px; border-radius: 50%; background: var(--c-amber); display: inline-block; }
+
+/* Voortgang: leerlingen onder elkaar, lessen of spellen naast elkaar */
+.vg-scroll { overflow-x: auto; margin: 0 calc(var(--s-5) * -1); padding: 0 var(--s-5) var(--s-2); }
+.vg { border-collapse: separate; border-spacing: 0; font-size: var(--fs-sm); }
+.vg th, .vg td { padding: 4px 5px; text-align: center; font-weight: 500; }
+.vg thead th { color: var(--text-dim); font: 600 var(--fs-xs) var(--font-mono); vertical-align: bottom; }
+.vg tbody th, .vg thead th:first-child, .vg tfoot th { position: sticky; left: 0; z-index: 1; background: var(--surface-1); text-align: left; white-space: nowrap; }
+.vg tbody tr:nth-child(odd) > td { background: color-mix(in srgb, var(--surface-2) 45%, transparent); }
+.vg-schuin { height: 124px; min-width: 42px; } .vg-schuin span { display: block; writing-mode: vertical-rl; transform: rotate(180deg); margin: 0 auto; white-space: nowrap; font-family: var(--font-body); }
+.vg-naam { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 10px 0 0; border: 0; background: none; color: var(--text); font: inherit; cursor: pointer; } .vg-naam svg { border-radius: 7px; flex: none; } .vg-naam:hover b { text-decoration: underline; }
+.vg-cel { display: grid; place-items: center; width: 32px; height: 32px; margin: auto; border-radius: 8px; font: 700 13px var(--font-mono); color: var(--text); background: linear-gradient(to top, color-mix(in srgb, var(--c-violet) 60%, transparent) calc(var(--v) * 100%), var(--surface-3) 0); }
+.vg-cel.is-vol { background: var(--c-volt); color: var(--on-accent); }
+:root[data-theme='light'] .vg-cel.is-vol { color: #fff; }
+.vg tfoot td, .vg tfoot th { padding-top: 10px; color: var(--text-dim); font-size: var(--fs-xs); }
+.vg .vg-detail > td { text-align: left; background: var(--surface-2); border-radius: var(--r-md); padding: var(--s-4); }
+.vg-blok { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--s-4); max-width: 900px; } .vg-blok span { color: var(--text-faint); font-size: var(--fs-xs); } .vg-blok p { margin: 4px 0; }
