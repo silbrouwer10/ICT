@@ -1,0 +1,48 @@
+/* Clubsite Studio */
+.cs-clubs { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--s-3); }
+@media (max-width: 860px) { .cs-clubs { grid-template-columns: 1fr 1fr; } }
+.cs-clubs button { display: grid; gap: 4px; justify-items: start; padding: 0 0 var(--s-4); overflow: hidden; border-radius: var(--r-lg); border: 1px solid var(--line); background: var(--surface-2); color: var(--text); cursor: pointer; text-align: left; transition: transform var(--t-med) var(--ease-spring), border-color var(--t-fast); }
+.cs-clubs button:hover { transform: translateY(-4px); border-color: var(--k); }
+.cs-clubs span { display: grid; place-items: center; width: 100%; height: 110px; color: #fff; background: linear-gradient(135deg, var(--k), #14172e); margin-bottom: 8px; }
+.cs-clubs b, .cs-clubs small { padding: 0 var(--s-4); } .cs-clubs b { font: 700 var(--fs-md) var(--font-display); } .cs-clubs small { color: var(--text-dim); }
+.cs-werk { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-4); align-items: start; }
+.cs-werk > * { min-width: 0; }
+@media (max-width: 860px) { .cs-werk { grid-template-columns: 1fr; } }
+.cs-links { display: grid; gap: var(--s-3); }
+/* De code-editor blijft donker, zoals bij de meeste programmeurs. */
+.cs-code { background: #0d1022; color: #dfe3ff; border-radius: var(--r-md); border: 1px solid rgba(255, 255, 255, .1); padding: 14px; max-height: 300px; overflow: auto; font: 500 14px/1.6 var(--font-mono); }
+.cs-code pre { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; }
+.cs-code pre { padding-left: 16px; } .cs-code pre.nieuw { animation: gk-pop .4s var(--ease-spring) both; background: rgba(198, 244, 50, .1); border-radius: 6px; }
+.cs-vast { opacity: .65; }
+.cs-gat { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; min-height: 60px; margin: 6px 0 6px 16px; padding: 8px 10px; border: 2px dashed rgba(255, 255, 255, .25); border-radius: 8px; color: #a3a8c7; }
+.cs-t { color: #ff8fb8; font-weight: 700; } .cs-a { color: #c6f432; } .cs-s { color: #7fdcff; }
+.cs-stukjes { display: flex; flex-wrap: wrap; gap: 8px; }
+.cs-stukjes button, .cs-gat button { min-height: 48px; max-width: 100%; padding: 6px 14px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, .18); background: #171b36; color: #dfe3ff; cursor: pointer; font: 600 14px/1.4 var(--font-mono); overflow-wrap: anywhere; text-align: left; transition: transform var(--t-fast) var(--ease-spring), border-color var(--t-fast), opacity var(--t-fast); }
+.cs-gat button { min-height: 40px; animation: gk-pop .25s var(--ease-spring) both; }
+.cs-stukjes button:hover:not(:disabled) { transform: translateY(-3px); border-color: var(--c-violet); }
+.cs-stukjes button:disabled { opacity: .25; cursor: default; }
+.cs-browser { border-radius: var(--r-md); overflow: hidden; border: 1px solid var(--line-strong); background: #fff; }
+.cs-browser__bar { display: flex; align-items: center; gap: 6px; padding: 8px 12px; background: #e6e8f2; }
+.cs-browser__bar i { width: 10px; height: 10px; border-radius: 50%; background: #ff6b6b; } .cs-browser__bar i:nth-child(2) { background: #ffb547; } .cs-browser__bar i:nth-child(3) { background: #5cc06a; }
+.cs-browser__bar span { display: inline-flex; align-items: center; gap: 6px; flex: 1; min-width: 0; margin-left: 8px; padding: 4px 12px; border-radius: 99px; background: #fff; color: #3a3f5e; font-size: 13px; overflow: hidden; white-space: nowrap; }
+.cs-frame { display: block; width: 100%; height: 480px; border: 0; background: #fff; }
+.cs-css { max-height: none; }
+.cs-sel + .cs-sel { margin-top: 10px; }
+.cs-sel label { display: flex; align-items: center; gap: 8px; min-height: 48px; padding-left: 16px; flex-wrap: wrap; }
+.cs-sel input[type='range'] { flex: 1; min-width: 70px; accent-color: #7c5cff; }
+.cs-sel input[type='color'] { width: 60px; height: 40px; padding: 2px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, .3); background: none; cursor: pointer; }
+.cs-sel label button { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, .16); background: #171b36; color: #fff; cursor: pointer; }
+.cs-sel output { color: #7fdcff; min-width: 5ch; }
+.cs-eisen { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px; }
+.cs-eisen li { display: flex; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--line); font-size: var(--fs-sm); font-weight: 600; }
+.cs-eisen small { display: block; color: var(--text-dim); font-weight: 400; } .cs-eisen svg { color: var(--c-coral); flex: none; }
+.cs-eisen li.ok { border-color: color-mix(in srgb, var(--c-volt) 45%, transparent); } .cs-eisen li.ok svg { color: var(--c-volt); }
+.cs-brief { display: flex; gap: 12px; align-items: center; padding: var(--s-3) var(--s-4); border-radius: var(--r-md); background: color-mix(in srgb, var(--c-amber) 12%, var(--surface-1)); border: 1px solid color-mix(in srgb, var(--c-amber) 35%, transparent); }
+.cs-brief svg { color: var(--c-amber); flex: none; }
+.cs-edit { max-height: none; display: grid; gap: 6px; }
+.cs-line { display: grid; grid-template-columns: 22px 1fr 44px; gap: 6px; align-items: center; }
+.cs-nr { color: #6b7097; text-align: right; }
+.cs-line textarea { width: 100%; min-height: 44px; resize: vertical; padding: 10px; border-radius: 8px; border: 1px solid rgba(255, 107, 107, .5); background: #171b36; color: #fff; font: 500 14px/1.5 var(--font-mono); field-sizing: content; }
+.cs-line textarea:focus { outline: 2px solid var(--c-violet); outline-offset: 1px; }
+.cs-line.ok textarea { border-color: #c6f432; background: rgba(198, 244, 50, .08); }
+.cs-line button { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 10px; border: 0; background: none; color: #ffb547; cursor: pointer; } .cs-line.ok button { visibility: hidden; }

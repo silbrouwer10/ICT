@@ -68,13 +68,15 @@ export function renderModule(root, id) {
       <div class="stage__bar">
         <button type="button" class="btn btn--ghost" data-act="leave">${icon('x', { size: 16 })} Stoppen</button>
         <b>${esc(m.titel)}</b><span class="stage__level"></span>
+        <button type="button" class="btn btn--primary stage__next" data-act="next" hidden><span></span>${icon('arrow-right', { size: 18 })}</button>
       </div>
       <div class="stage__root"></div>
     </section>`;
 
   const stage = root.querySelector('.stage');
-  root.querySelectorAll('.levelbtn').forEach((btn) => btn.addEventListener('click', async () => {
-    const level = btn.dataset.level;
+  const nextBtn = stage.querySelector('[data-act="next"]');
+  const play = async (level) => {
+    nextBtn.hidden = true;
     stage.querySelector('.stage__level').textContent = NIVEAUS.find((n) => n.id === level)?.label || level;
     try {
       stage.hidden = false;
@@ -88,7 +90,12 @@ export function renderModule(root, id) {
           store: { get: (k, f) => store.get(`mod:${id}:${k}`, f), set: (k, v) => store.set(`mod:${id}:${k}`, v) },
         },
       });
-      mod.onComplete(async (result) => { await recordResult(id, level, result); });
+      mod.onComplete(async (result) => {
+        // Gehaald? Dan kun je meteen door, zonder terug te gaan naar deze pagina.
+        const next = levels[levels.findIndex((n) => n.id === level) + 1];
+        if (next && result.stars > 0) { nextBtn.hidden = false; nextBtn.dataset.level = next.id; nextBtn.querySelector('span').textContent = `Door naar ${next.label}`; }
+        await recordResult(id, level, result);
+      });
       await mod.start();
     } catch (e) {
       stage.hidden = true;
@@ -96,7 +103,9 @@ export function renderModule(root, id) {
       document.body.classList.remove('is-playing');
       feedback.coach(e.message, { type: 'fout' });
     }
-  }));
+  };
+  root.querySelectorAll('.levelbtn').forEach((btn) => btn.addEventListener('click', () => play(btn.dataset.level)));
+  nextBtn.addEventListener('click', () => play(nextBtn.dataset.level));
 
   stage.querySelector('[data-act="leave"]').addEventListener('click', async () => {
     await unmountActive();

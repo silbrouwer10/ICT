@@ -1,0 +1,34 @@
+/* Gedeelde bouwstenen voor spellen die js/core/game-kit.js gebruiken. */
+.gk { position: relative; display: grid; gap: var(--s-4); padding: var(--s-4); align-content: start; }
+.gk > * { min-width: 0; }
+.gk h3 { font-size: var(--fs-lg); }
+.gk-head { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--s-4); flex-wrap: wrap; }
+.gk-head p { color: var(--text-dim); max-width: 68ch; }
+.gk-dots { display: flex; gap: 6px; }
+.gk-dots i { width: 24px; height: 6px; border-radius: 3px; background: var(--surface-3); transition: background var(--t-med); }
+.gk-dots i.done { background: var(--c-volt); }
+.gk-dots i.now { background: var(--c-violet); }
+.gk-bar { display: flex; align-items: center; gap: var(--s-3); flex-wrap: wrap; }
+.gk-bar .spacer { flex: 1; }
+.gk-label { font: 600 var(--fs-xs) var(--font-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--text-faint); }
+.gk-panel { border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface-2); padding: var(--s-4); }
+.gk-shake { animation: gk-shake .4s; }
+@keyframes gk-shake { 25%, 75% { transform: translateX(-5px); } 50% { transform: translateX(5px); } }
+.gk-pop { animation: gk-pop .35s var(--ease-spring) both; }
+@keyframes gk-pop { from { transform: scale(.85); opacity: 0; } }
+.gk-meter { display: grid; gap: 6px; font-size: var(--fs-sm); }
+.gk-meter span { display: flex; justify-content: space-between; color: var(--text-dim); }
+.gk-meter span b { color: var(--text); font-family: var(--font-mono); }
+.gk-meter i { position: relative; display: block; height: 10px; border-radius: 5px; background: var(--surface-3); overflow: hidden; }
+.gk-meter i::before { content: ''; position: absolute; inset: 0; border-radius: 5px; transform-origin: left; transform: scaleX(var(--v, 0)); background: var(--m, var(--c-cyan)); transition: transform .5s var(--ease-out), background .3s; }
+
+.gk-done { display: grid; justify-items: center; gap: var(--s-3); padding: var(--s-7) var(--s-4); text-align: center; }
+.gk-done h3 { font-size: var(--fs-xl); }
+.gk-done p { color: var(--text-dim); max-width: 52ch; }
+.gk-done__learn { padding: var(--s-3) var(--s-4); border-radius: var(--r-md); background: color-mix(in srgb, var(--c-cyan) 10%, transparent); color: var(--text) !important; }
+.gk-done__stars { display: flex; gap: 10px; }
+.gk-done__stars i { width: 52px; height: 52px; background: var(--surface-3); clip-path: polygon(50% 0, 62% 36%, 100% 36%, 69% 58%, 81% 95%, 50% 72%, 19% 95%, 31% 58%, 0 36%, 38% 36%); }
+.gk-done__stars i.on { background: var(--c-amber); animation: gk-pop .5s var(--ease-spring) both; animation-delay: calc(var(--i) * 160ms); }
+@media (prefers-reduced-motion: reduce) { .gk *, .gk *::before { animation: none !important; transition: none !important; } }
+.gk input[type='text'] { min-height: 52px; min-width: 0; padding: 0 16px; border-radius: 12px; border: 2px solid var(--line-strong); background: var(--surface-1); color: var(--text); font: 600 var(--fs-md) var(--font-mono); }
+.gk input[type='text']:focus { outline: none; border-color: var(--c-violet); }
