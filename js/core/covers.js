@@ -13,6 +13,9 @@ const PALET = {
   'dia-dokter':        ['#0f9b8e', '#06282c', '#ff8a8a'],
   'ritme-robot':       ['#6a2fd6', '#160a38', '#ff8fc7'],
   'foto-speurder':     ['#e0568f', '#2c0d2b', '#ffd76a'],
+  'groepsapp-storm':   ['#d0405a', '#26102e', '#ffd76a'],
+  'serverpark':        ['#2f9e6b', '#0b2a33', '#c6f432'],
+  'toekomstraad':      ['#6a5acd', '#1b1440', '#ffb547'],
   'pakketpost':        ['#1279b8', '#061826', '#3ddcff'],
 };
 
@@ -83,6 +86,19 @@ const SCENES = {
   'foto-speurder': (a) => `
     <g transform="rotate(-7 130 90)"><rect x="66" y="26" width="128" height="132" rx="8" fill="#fff"/><rect x="76" y="36" width="108" height="88" fill="#5b4bb3"/><circle cx="130" cy="76" r="17" fill="#f0c3a0"/><path d="M111 74c2-28 36-28 38 0-12-8-24-8-38 0z" fill="#6b3a1e"/><path d="M102 124c0-24 12-30 28-30s28 6 28 30z" fill="#1f8a70"/><rect x="82" y="42" width="24" height="26" fill="#8fd3ff"/><rect x="76" y="134" width="70" height="7" rx="3" fill="#c4c9de"/><rect x="76" y="145" width="44" height="7" rx="3" fill="#dfe2ee"/></g>
     <g class="cv-float"><circle cx="214" cy="84" r="42" fill="#fff" fill-opacity=".16" stroke="${a}" stroke-width="8"/><path d="M244 116l34 36" stroke="${a}" stroke-width="13" stroke-linecap="round"/><path d="M214 64c-11 0-18 8-18 17 0 13 18 27 18 27s18-14 18-27c0-9-7-17-18-17z" fill="${a}"/><circle cx="214" cy="81" r="6" fill="#2c0d2b"/></g>`,
+  'groepsapp-storm': (a) => `
+    <g stroke="#fff" stroke-opacity=".45" stroke-width="4"><path d="M160 92 70 48M160 92 62 132M160 92l96-48M160 92l102 40M160 92v-66M70 48 62 132M256 44l6 88"/></g>
+    <g fill="#fff"><circle cx="70" cy="48" r="17"/><circle cx="62" cy="132" r="17"/><circle cx="160" cy="26" r="14"/><circle cx="262" cy="132" r="19"/></g><circle cx="256" cy="44" r="19" fill="#8ff0c8"/>
+    <g class="cv-float"><circle cx="160" cy="92" r="38" fill="${a}"/><circle cx="147" cy="86" r="5" fill="#26102e"/><circle cx="173" cy="86" r="5" fill="#26102e"/><path d="M145 110q15-12 30 0" stroke="#26102e" stroke-width="5" fill="none" stroke-linecap="round"/></g>
+    <g transform="rotate(12 112 64)"><rect x="98" y="54" width="28" height="22" rx="4" fill="#fff" stroke="#e23f56" stroke-width="4"/></g><g transform="rotate(-14 214 116)"><rect x="200" y="106" width="28" height="22" rx="4" fill="#fff" stroke="#e23f56" stroke-width="4"/></g>`,
+  'serverpark': (a) => `
+    <path d="M0 140q80-26 160-8t160-10v58H0z" fill="#1c6b45"/><path d="M40 140 58 92l18 48zm-22 8 14-34 14 34z" fill="#0f4a35"/>
+    <g fill="#fff"><path d="M262 144h6l-2-72h-2z"/><path d="m265 72-6-42 11 5zM265 72l38 18-9 7zM265 72l-34 26 2-11z"/></g>
+    <g class="cv-float"><rect x="104" y="46" width="112" height="98" rx="10" fill="#171b3d" stroke="${a}" stroke-width="6"/><path d="M120 68h56M120 90h56M120 112h56" stroke="#8f9be0" stroke-width="9" stroke-linecap="round"/><circle cx="198" cy="68" r="6" fill="${a}"/><circle cx="198" cy="90" r="6" fill="#3ddcff"/><circle cx="198" cy="112" r="6" fill="${a}"/></g>`,
+  'toekomstraad': (a) => `
+    <path d="M20 180c0-50 50-62 140-62s140 12 140 62z" fill="#fff" fill-opacity=".16"/>
+    <g><circle cx="70" cy="96" r="24" fill="#f0c3a0"/><path d="M46 92c0-40 48-40 48 0-14-12-34-12-48 0z" fill="#e8e8ee"/><circle cx="250" cy="96" r="24" fill="#a8704a"/><path d="M226 92c0-40 48-40 48 0-14-12-34-12-48 0z" fill="#16182e"/><circle cx="160" cy="84" r="28" fill="#e2a878"/><path d="M132 80c0-46 56-46 56 0-16-14-40-14-56 0z" fill="#6b3a1e"/></g>
+    <g class="cv-float" stroke="${a}" stroke-width="13" stroke-linecap="round"><path d="M100 132V62M220 132V62"/></g><circle cx="100" cy="52" r="11" fill="${a}"/><circle cx="220" cy="52" r="11" fill="${a}"/><path d="M30 146h260v16H30z" fill="#d9a56b"/>`,
 };
 
 const DEFAULT = (a) => [...Array(6)].map((_, i) => `<circle cx="${50 + i * 44}" cy="${90 + Math.sin(i) * 30}" r="${10 + (i % 3) * 6}" fill="${a}" opacity="${0.25 + (i % 3) * 0.2}" class="cv-float" style="animation-delay:${i * 0.3}s"/>`).join('');
