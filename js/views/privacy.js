@@ -11,6 +11,8 @@ export function renderPrivacy(root) {
     ['x', 'Geen reclame en geen volgers', 'Er zitten geen advertenties of trackers op deze site. Niemand verdient geld aan jouw klikken.'],
     ['globe', 'Naar een andere site', 'Een web-missie opent een andere site in een nieuw tabblad. Die site heeft eigen regels. Je hebt er geen account nodig. Typ er nooit je naam, adres of wachtwoord. Je bewijs en alles uit het Maaklab blijft op je eigen apparaat.'],
     ['hand', 'Jouw mening telt, zonder naam', 'Doet je docent een live stelling? Dan komt er een stip op het bord zonder naam. Stopt de stelling, dan wissen we de antwoorden.'],
+    ['eye', 'Meekijken in de les', 'Je docent kan in de les zien bij welke stap of welk spel je bent. Dan staat bovenin de knop Hulp vragen. Je docent ziet niet wat je typt en niet wat je op andere sites doet. Na de les wissen we het.'],
+    ['gamepad-2', 'Samen spelen', 'In een duel ziet de ander alleen je schuilnaam en je figuur. Je kunt elkaar geen berichten sturen. Na een dag wissen we de uitslag.'],
     ['lock', 'Je code en plaatjes zijn van jou', 'Daarmee kom je bij jouw spullen. Laat je kaartje aan niemand zien. Kaartje kwijt? Vraag je docent om een nieuw.'],
     ['volume-x', 'Geluid en video', 'In de les zet je docent geluid en video uit. Thuis kun je ze aanzetten met de Thuis-modus, als je docent dat toestaat.'],
   ];

@@ -19,7 +19,7 @@
     {
       "type": "bakjes",
       "fase": "start",
-      "titel": "Opwarmen: bot of kleding?",
+      "titel": "Opwarmen: skelet of kleding?",
       "minuten": 5,
       "opdracht": "HTML is het skelet van een pagina, CSS is de kleding. Wat hoort waar?",
       "bakken": [

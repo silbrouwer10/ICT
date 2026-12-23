@@ -29,6 +29,44 @@ jobs:
             echo "Spreadsheets/CSV horen niet in de repo (mogelijk leerlinggegevens)."; exit 1
           fi
 
+  test:
+    # Elk scherm, elk spel, elke les en de hele keten met een tijdelijke database. Raakt de echte database niet.
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PGHOST: localhost
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      POSTGREST: /tmp/postgrest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Testgereedschap ophalen
+        run: |
+          npm install --no-save --no-audit --no-fund playwright@1.63.0
+          npx playwright install --with-deps chromium
+          curl -fsSL -o /tmp/postgrest.tar.xz https://github.com/PostgREST/postgrest/releases/download/v12.2.3/postgrest-v12.2.3-linux-static-x64.tar.xz
+          echo "9f71269e61ac3a940281e93ff415760f5957e430e475ba4c3889f3ede7d5527c  /tmp/postgrest.tar.xz" | sha256sum -c
+          tar xJf /tmp/postgrest.tar.xz -C /tmp postgrest
+      - name: Database en rechten
+        run: tests/db/run.sh
+      - name: Puzzels zijn op te lossen
+        run: node tests/e2e/puzzels.test.mjs
+      - name: Hele keten met database
+        run: node tests/e2e/database.test.mjs
+      - name: Elk scherm, elk spel, elke les
+        run: tests/e2e/alles.sh
+
   deploy:
     # Publiceert vanaf de standaardbranch van de repo (nu ICT/main).
     if: github.event_name != 'pull_request' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)

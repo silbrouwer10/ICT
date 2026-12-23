@@ -346,7 +346,7 @@ voeg(25, 'Maak je eigen game in Scratch', P4, '--c-amber', ['22B-3', '22B-5', '2
 voeg(26, 'Bouw je eigen webpagina', P4, '--c-cyan', ['22A-2', '22A-4', '22A-5', '22B-1'],
     ['uitleggen wat HTML en CSS doen', 'een eigen webpagina maken met kop, tekst en kleur', 'beeld gebruiken dat ik mag gebruiken'],
     [
-        bakjes('Opwarmen: bot of kleding?', 'HTML is het skelet van een pagina, CSS is de kleding. Wat hoort waar?',
+        bakjes('Opwarmen: skelet of kleding?', 'HTML is het skelet van een pagina, CSS is de kleding. Wat hoort waar?',
             ['HTML: wat er staat', 'CSS: hoe het eruitziet'],
             [
                 ('Een kop met de naam van je club', 0, 'De tekst en dat het een kop is, staat in de HTML.'),
