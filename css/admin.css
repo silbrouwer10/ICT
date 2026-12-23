@@ -141,3 +141,6 @@
 .adm-stof__list li.is-leeg .adm-stof__doel { color: var(--text-dim); }
 .tag--game { color: var(--c-violet); border-color: color-mix(in srgb, var(--c-violet) 45%, transparent); }
 @media (max-width: 760px) { .adm-stof__list li { grid-template-columns: 1fr; gap: 6px; } }
+
+/* Klas staat op pauze: stip op de klasknop */
+.adm-scope .chip.is-paused::after { content: ''; width: 9px; height: 9px; margin-left: 8px; border-radius: 50%; background: var(--c-amber); display: inline-block; }

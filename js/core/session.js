@@ -26,7 +26,7 @@ export async function login(input) {
   const sync = await getSync();
   const res = await sync.login(input);
   if (res.ok) {
-    student = await sync.me();
+    student = await sync.me().catch(() => res.student);
     emit();
     startCheck();
   }
@@ -43,7 +43,7 @@ export async function logout() {
 /** Haal de leerling opnieuw op (na opslaan van voortgang of avatar). */
 export async function refresh() {
   const sync = await getSync();
-  student = await sync.me();
+  student = await sync.me().catch(() => student); // geen verbinding: houd de laatste stand
   emit();
   return student;
 }

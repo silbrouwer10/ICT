@@ -33,7 +33,7 @@ Let op: pseudonieme gegevens blijven onder de AVG persoonsgegevens, omdat de sch
 - Leerlingen kunnen geen tabel direct lezen; alles loopt via functies die alleen de eigen rij aanraken (Row Level Security).
 - Alleen accounts in de tabel `teachers` kunnen gegevens inzien of exporteren.
 - Exports bevatten geen codes of hashes.
-- Supabase: kies bij het aanmaken van het project een EU-regio (bijv. Frankfurt). Supabase biedt een verwerkersovereenkomst (DPA) aan.
+- Supabase: de database staat in de EU (regio Ierland, `eu-west-1`). Supabase biedt een verwerkersovereenkomst (DPA) aan.
 - Bewaartermijn: archiveer klassen aan het eind van het schooljaar en verwijder ze na de afgesproken termijn (bijv. na het volgende schooljaar).
 
 ## Uitleg voor leerlingen (B1)

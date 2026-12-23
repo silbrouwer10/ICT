@@ -174,9 +174,14 @@ onStudent((s) => {
 
 // ---------------------------------------------------------------- start
 paintTopbar();
-restoreSession()
-  .catch(() => null)
-  .finally(async () => {
-    await connectLive(currentStudent()?.classId ?? null);
-    startRouter();
-  });
+(async () => {
+  // Lukt het niet om de sessie op te halen, dan is er geen verbinding. De leerling blijft ingelogd.
+  for (let poging = 0; ; poging++) {
+    try { await restoreSession(); break; } catch {
+      view.innerHTML = `<div class="empty">${icon('cloud-off', { size: 32 })}<p>Geen verbinding. Check je wifi. We proberen het vanzelf opnieuw.</p></div>`;
+      await new Promise((r) => setTimeout(r, Math.min(1500 * (poging + 1), 8000)));
+    }
+  }
+  await connectLive(currentStudent()?.classId ?? null);
+  startRouter();
+})();

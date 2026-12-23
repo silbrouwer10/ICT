@@ -89,15 +89,25 @@ export async function renderLive(root, sync, toast) {
   }
   const arcadeTick = setInterval(() => { if (root.isConnected) paintArcade(); }, 1000);
 
+  // Een stip op de klasknop: deze klas staat nu op pauze.
+  const paintChips = async () => {
+    const pauze = new Set(await sync.pausedClasses().catch(() => []));
+    root.querySelectorAll('.adm-scope [data-scope]').forEach((b) => {
+      const aan = pauze.has(b.dataset.scope);
+      b.classList.toggle('is-paused', aan);
+      b.title = aan ? 'Deze klas staat op pauze' : '';
+    });
+  };
+
   const subscribe = () => {
     stop?.();
-    stop = sync.subscribeClassroomState(scope, (s) => { state = s; paint(); });
+    stop = sync.subscribeClassroomState(scope, (s) => { state = s; paint(); paintChips(); });
   };
 
   const set = async (patch, msg) => {
     await sync.setClassroomState(scope, patch);
     state = await sync.getClassroomState(scope);
-    paint();
+    paint(); paintChips();
     if (msg) toast(msg);
   };
 
@@ -111,9 +121,6 @@ export async function renderLive(root, sync, toast) {
 
   guard($('[data-act="pause"]'), async () => {
     const pausing = !state.paused;
-    if (!pausing && scope && (await sync.getClassroomState(null)).paused) {
-      toast('De pauze staat aan voor alle klassen. Kies "Alle klassen" om te hervatten.'); return;
-    }
     await set({ paused: pausing, pauseMessage: pausing ? $('[data-field="msg"]').value.trim() : '' },
       pausing ? 'Pauze staat aan.' : 'Les hervat.');
   });
@@ -128,6 +135,6 @@ export async function renderLive(root, sync, toast) {
   }));
 
   subscribe();
-  paint();
+  paint(); paintChips();
   return () => { stop?.(); clearInterval(arcadeTick); };
 }

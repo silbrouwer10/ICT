@@ -1,0 +1,26 @@
+name: Database wakker houden
+
+# Een gratis Supabase-project gaat op pauze als het een week niet is gebruikt, bijvoorbeeld in een
+# vakantie. Deze taak vraagt twee keer per dag de klassenlijst op. Daarna staat alles gewoon klaar.
+# Er gaan geen leerlinggegevens mee: alleen de openbare sleutel uit js/core/config.js.
+
+on:
+  schedule:
+    - cron: '17 5,17 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - name: Klassenlijst opvragen
+        run: |
+          url=$(grep -o "https://[a-z0-9]*\.supabase\.co" js/core/config.js | head -1)
+          key=$(grep -o "sb_publishable_[A-Za-z0-9_-]*" js/core/config.js | head -1)
+          curl --fail --silent --show-error --retry 5 --retry-delay 15 --retry-all-errors \
+            -X POST "$url/rest/v1/rpc/public_classes" -H "apikey: $key" -H 'Content-Type: application/json' -d '{}'
