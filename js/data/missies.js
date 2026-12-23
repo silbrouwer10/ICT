@@ -18,7 +18,7 @@ const fout = (tekst) => ({ ok: false, tekst });
 const twijfel = (tekst) => ({ ok: false, zacht: true, tekst });
 
 /** Een zin in eigen woorden. We kijken alleen of er echt iets staat. */
-const zin = (id, label, woorden, bij, hulp) => ({
+export const zin = (id, label, woorden, bij, hulp) => ({
   id, type: 'zin', label, woorden,
   check: (v) => {
     const w = [...new Set(plat(v).split(' ').filter((x) => x.length > 1))];

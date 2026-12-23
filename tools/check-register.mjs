@@ -71,6 +71,8 @@ for (const [soort, lijst] of [['missie', MISSIES], ['maker', MAKERS], ['film', V
     if (soort === 'missie' && !/^https:\/\//.test(x.url)) e('url moet met https beginnen');
     if (soort === 'film' && !/^[\w-]{11}$/.test(x.youtubeId)) e('youtubeId klopt niet');
     if (soort === 'maker' && !existsSync(`${root}js/makers/${x.id}.js`)) e('bestand ontbreekt in js/makers/');
+    const doel = soort === 'film' && x.door?.[1].match(/^#\/(module|missie|maken)\/([\w-]+)$/);
+    if (soort === 'film' && !(doel && { module: () => mods.get(doel[2]), missie: () => MISSIES.some((m) => m.id === doel[2]), maken: () => MAKERS.some((m) => m.id === doel[2]) }[doel[1]]())) e('vervolg-link bestaat niet');
     if (soort !== 'maker' && !x.velden?.length) e('geen velden');
   }
 }

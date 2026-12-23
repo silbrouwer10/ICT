@@ -81,10 +81,10 @@ function bewijs(vak, velden, key, klaar) {
   });
 }
 
-const eind = (student, key, xp) => async (form) => {
+const eind = (student, key, xp, door) => async (form) => {
   const al = (student()?.progress || []).some((p) => p.moduleId === key && p.stars > 0);
   audio.play('goed'); feedback.burst(form.querySelector('[type="submit"]'));
-  form.querySelector('[type="submit"]').outerHTML = `<div class="mis-klaar"><b>${al ? 'Weer gelukt' : 'Missie gehaald'}</b><a class="btn btn--primary btn--lg" href="#/ontdek">${icon('compass', { size: 20 })} Kies een volgende</a></div>`;
+  form.querySelector('[type="submit"]').outerHTML = `<div class="mis-klaar"><b>${al ? 'Weer gelukt' : door ? 'Goed gekeken' : 'Missie gehaald'}</b><a class="btn btn--primary btn--lg" href="${door ? door[1] : '#/ontdek'}">${icon(door ? 'arrow-right' : 'compass', { size: 20 })} ${esc(door ? door[0] : 'Kies een volgende')}</a></div>`;
   form.querySelector('.mis-klaar a').focus({ preventScroll: true });
   if (!al) await recordResult(key, 'starter', { score: 3, stars: 3, xp });
 };
@@ -127,10 +127,10 @@ export function renderFilm(root, id, student) {
   const verf = () => {
     const slot = filmSlot();
     if (!slot && scherm.querySelector('iframe')) return;
-    scherm.innerHTML = slot ? `<p>${icon('lock', { size: 28 })}<span>${esc(slot)}</span></p>` : `<button type="button" class="film-play">${icon('play', { size: 34 })}<b>Speel af</b><small>De film komt van YouTube, zonder volgcookies.</small></button>`;
+    scherm.innerHTML = slot ? `<p>${icon('lock', { size: 28 })}<span>${esc(slot)}</span></p>` : `<button type="button" class="film-play">${icon('play', { size: 34 })}<b>Speel af</b><small>De film komt van YouTube. Er wordt pas iets geladen als je klikt.</small></button>`;
     scherm.querySelector('.film-play')?.addEventListener('click', () => { scherm.innerHTML = `<iframe src="${embedUrl(v.youtubeId)}" title="${esc(v.titel)}" allow="autoplay; encrypted-media; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`; });
   };
   const stop = onClassroomState(verf); addEventListener('ictassen:geluid', verf);
-  bewijs(root.querySelector('.mis-vak'), v.velden, key, eind(student, key, 30));
+  bewijs(root.querySelector('.mis-vak'), v.velden, key, eind(student, key, 30, v.door));
   return () => { stop(); removeEventListener('ictassen:geluid', verf); scherm.innerHTML = ''; };
 }
