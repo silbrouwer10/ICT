@@ -16,6 +16,8 @@ const PALET = {
   'groepsapp-storm':   ['#d0405a', '#26102e', '#ffd76a'],
   'serverpark':        ['#2f9e6b', '#0b2a33', '#c6f432'],
   'toekomstraad':      ['#6a5acd', '#1b1440', '#ffb547'],
+  'data-detective':    ['#1f9c74', '#08262b', '#ffd76a'],
+  'bot-verhoor':       ['#c2571a', '#2a1020', '#ffd76a'],
   'pakketpost':        ['#1279b8', '#061826', '#3ddcff'],
 };
 
@@ -99,6 +101,13 @@ const SCENES = {
     <path d="M20 180c0-50 50-62 140-62s140 12 140 62z" fill="#fff" fill-opacity=".16"/>
     <g><circle cx="70" cy="96" r="24" fill="#f0c3a0"/><path d="M46 92c0-40 48-40 48 0-14-12-34-12-48 0z" fill="#e8e8ee"/><circle cx="250" cy="96" r="24" fill="#a8704a"/><path d="M226 92c0-40 48-40 48 0-14-12-34-12-48 0z" fill="#16182e"/><circle cx="160" cy="84" r="28" fill="#e2a878"/><path d="M132 80c0-46 56-46 56 0-16-14-40-14-56 0z" fill="#6b3a1e"/></g>
     <g class="cv-float" stroke="${a}" stroke-width="13" stroke-linecap="round"><path d="M100 132V62M220 132V62"/></g><circle cx="100" cy="52" r="11" fill="${a}"/><circle cx="220" cy="52" r="11" fill="${a}"/><path d="M30 146h260v16H30z" fill="#d9a56b"/>`,
+  'data-detective': (a) => `
+    <g fill="#fff"><rect x="48" y="104" width="34" height="50" rx="5"/><rect x="94" y="76" width="34" height="78" rx="5"/><rect x="140" y="116" width="34" height="38" rx="5"/><rect x="186" y="48" width="34" height="106" rx="5" fill="${a}"/><rect x="232" y="90" width="34" height="64" rx="5"/></g><path d="M36 158h246" stroke="#fff" stroke-width="6" stroke-linecap="round"/>
+    <g class="cv-float"><circle cx="203" cy="66" r="38" fill="#fff" fill-opacity=".18" stroke="#fff" stroke-width="8"/><path d="m231 93 30 30" stroke="#fff" stroke-width="13" stroke-linecap="round"/></g>`,
+  'bot-verhoor': (a) => `
+    <path d="M160 0 70 150h180z" fill="#fff" fill-opacity=".16"/><path d="M0 146h320v54H0z" fill="#fff" fill-opacity=".1"/>
+    <g class="cv-float"><path d="M160 34v18" stroke="${a}" stroke-width="7"/><circle cx="160" cy="32" r="9" fill="${a}"/><rect x="108" y="50" width="104" height="82" rx="26" fill="${a}"/><rect x="122" y="68" width="76" height="42" rx="16" fill="#2a1020"/><circle cx="144" cy="89" r="8" fill="#fff"/><circle cx="176" cy="89" r="8" fill="#fff"/></g>
+    <path d="M232 36h64a10 10 0 0 1 10 10v26a10 10 0 0 1-10 10h-44l-16 14V46z" fill="#fff"/><path d="M252 54h36M252 66h22" stroke="#c2571a" stroke-width="6" stroke-linecap="round"/><path d="M24 62h52a10 10 0 0 1 10 10v22a10 10 0 0 1-10 10v14l-14-14H24a10 10 0 0 1-10-10V72a10 10 0 0 1 10-10z" fill="#fff"/><path d="m40 74 18 18m0-18L40 92" stroke="#e23f56" stroke-width="7" stroke-linecap="round"/>`,
 };
 
 const DEFAULT = (a) => [...Array(6)].map((_, i) => `<circle cx="${50 + i * 44}" cy="${90 + Math.sin(i) * 30}" r="${10 + (i % 3) * 6}" fill="${a}" opacity="${0.25 + (i % 3) * 0.2}" class="cv-float" style="animation-delay:${i * 0.3}s"/>`).join('');
