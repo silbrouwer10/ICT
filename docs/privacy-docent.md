@@ -6,18 +6,34 @@
 | --- | --- |
 | Klascode (bijv. H1A) en schooljaar | Leerlingen groeperen, live pauze per klas |
 | Schuilnaam (bijv. NeonVos) | Inloggen en voortgang tonen |
-| Inlogcode van 3 cijfers (uniek per leerling) | Inloggen in één stap. De docent kan de code zien om kaartjes te printen |
+| Inlogcode van 3 cijfers en twee plaatjes (per leerling) | Inloggen zonder wachtwoord. De docent kan ze zien om kaartjes te printen |
 | Status (actief / geblokkeerd / gearchiveerd) | Toegang beheren |
 | XP, munten, badges, streak, gekozen figuur en verzamelde items | Motivatie in het platform |
 | Voortgang per module en niveau | Zien waar leerlingen vastlopen |
 | Antwoord op een live stelling (getal 0 tot 100) | Stip op het bord, zonder naam. Wordt gewist als de docent de stelling stopt of een nieuwe start |
+| Plek in het platform tijdens de les: één regel per leerling met les, stap of spel, tijdstip en of er hulp is gevraagd | Lesoverzicht. Alleen zolang de docent *Volg deze les* aan heeft (hooguit twee uur). De regel wordt steeds overschreven, dus er ontstaat geen geschiedenis. Stoppen wist alles meteen |
+| Duels: twee schuilnamen en twee scores | Samen spelen. Na een dag gewist |
+| Dagmissies van vandaag | Elke dag drie nieuwe doelen. Alleen de laatste dag blijft staan |
+| Logboek van beheeracties (tijd, soort actie, klas of schuilnaam) | Nagaan wat er in het beheer is gebeurd |
 | Exit-tickets (score 1–5, twee korte tekstregels) | Lesevaluatie |
 
 Niet opgeslagen: echte namen, e-mailadressen, geboortedata, foto's, trackers of advertenties. Om het raden van codes af te remmen, bewaart de database bij een foute code een tijdstip en een hash van het netwerkadres met een dagzout. Die rijen worden na een uur verwijderd.
 
-## Code van 3 cijfers: gemak, geen geheim
+## Meekijken tijdens de les
 
-Met ongeveer 100 leerlingen op 900 mogelijke codes is een willekeurige gok ongeveer 1 op 9 raak. De code beschermt dus tegen verkeerd klikken, niet tegen een vastberaden klasgenoot. Dat is aanvaardbaar omdat er geen persoonsgegevens achter zitten: alleen een schuilnaam, punten en exit-tickets. Na 40 foute codes in 10 minuten vanaf hetzelfde netwerk moet iedereen op dat netwerk even wachten. Vermoed je misbruik, geef dan met *Nieuwe code* een andere code.
+Het lesoverzicht laat zien waar een leerling is, niet wat die typt, aanklikt of fout doet. Het werkt alleen op dit platform; andere tabbladen of programma's zijn niet zichtbaar. Leerlingen zien bovenin de knop *Hulp vragen* zolang het aanstaat, en de privacy-uitleg vertelt erover. "Loopt misschien vast" is een signaal om even langs te lopen, geen beoordeling. Leg dit voor aan de FG of privacycoördinator als dat op jullie school gebruikelijk is, want het is meer dan de vaste lijst met voortgang.
+
+## Inloggen: code met twee plaatjes
+
+Een code van 3 cijfers alleen is te raden: met 100 leerlingen is ongeveer 1 op 9 gokken raak. Daarom hoort er bij elke code een paar plaatjes. Dat is snel voor leerlingen en maakt gokken ruim honderd keer moeilijker. De plaatjes kun je uitzetten onder *Beveiliging*; dan geldt weer alleen de code. Na te veel foute pogingen moet een netwerk even wachten. Kaartje kwijt of misbruik? Geef met *Nieuwe code* een nieuw kaartje; het oude werkt dan meteen niet meer.
+
+## Je eigen account
+
+Het docentaccount is het belangrijkste slot. Zet onder *Beveiliging* de tweede stap aan: na je wachtwoord vul je een code uit een app op je telefoon in. De database controleert die stap zelf, dus alleen een gelekt wachtwoord is niet genoeg. Het docentscherm logt vanzelf uit en vergeet je sessie als je de browser sluit.
+
+## Einde van het schooljaar
+
+Met *Klassen → Schooljaar afsluiten* kies je per leerling: doorzetten naar een nieuwe klas of verwijderen. Verwijderen wist alles van die leerling. Wie doorgaat, houdt schuilnaam, figuur, XP en badges. Exit-tickets van het oude jaar wis je daarbij standaard. Werk daarna je eigen koppeltabel bij.
 
 ## Lootboxes
 
@@ -39,14 +55,26 @@ Let op: pseudonieme gegevens blijven onder de AVG persoonsgegevens, omdat de sch
 
 - Leerlingen kunnen geen tabel direct lezen; alles loopt via functies die alleen de eigen rij aanraken (Row Level Security).
 - Alleen accounts in de tabel `teachers` kunnen gegevens inzien of exporteren.
+- Sessies van leerlingen staan alleen als hash in de database.
+- De website voert alleen eigen code uit en praat alleen met de eigen database (Content-Security-Policy). Alleen YouTube-video's vormen een uitzondering, en die laden pas na een klik.
+- XP, munten en duelscores hebben een bovengrens in de database. Knoeien in de browser levert dus weinig op.
+- Voorlezen gebruikt alleen een stem die op het apparaat zelf staat. Er gaat geen tekst naar internet.
+- De site bewaart eigen, openbare bestanden op het apparaat om sneller te openen. Leerlinggegevens zitten daar niet bij.
+- Een leerling kan alle eigen gegevens zelf bekijken en downloaden bij *Privacy*.
 - Exports bevatten geen codes of hashes.
 - Supabase: de database staat in de EU (regio Ierland, `eu-west-1`). Supabase biedt een verwerkersovereenkomst (DPA) aan.
-- Bewaartermijn: archiveer klassen aan het eind van het schooljaar en verwijder ze na de afgesproken termijn (bijv. na het volgende schooljaar).
+- Bewaartermijn: sluit elk schooljaar af (zie hierboven) en verwijder wat je niet meer nodig hebt.
+
+## Wat de school zelf nog moet regelen
+
+Dit platform neemt technische maatregelen, maar bepaalt niet of de school aan alle regels voldoet. Bespreek met je school: de verwerkersovereenkomst met Supabase, een regel in het register van verwerkingen, de bewaartermijn, en hoe dit past in het Normenkader informatiebeveiliging en privacy (IBP) voor het onderwijs.
 
 ## Uitleg voor leerlingen (B1)
 
-> Je logt in met een code van 3 cijfers. Daar hoort een schuilnaam bij, niet je echte naam. Op de site staat nergens wie jij echt bent. Alleen je docent weet welke schuilnaam bij jou hoort, en die lijst staat niet op internet.
+> Je logt in met een code van 3 cijfers en twee plaatjes. Daar hoort een schuilnaam bij, niet je echte naam. Op de site staat nergens wie jij echt bent. Alleen je docent weet welke schuilnaam bij jou hoort, en die lijst staat niet op internet.
 >
 > We bewaren alleen wat je nodig hebt om verder te spelen: je XP, munten, badges, je figuur en items, en welke games je hebt gedaan. En wat je invult op je exit-ticket, zodat je docent weet wat je volgende les nodig hebt.
 >
-> Geen reclame. Geen volgers. Geen e-mailadres. Je code van 3 cijfers is er zodat niemand per ongeluk op jouw naam klikt. Deel hem niet.
+> In de les kan je docent zien bij welke stap of welk spel je bent. Dan zie je bovenin een knop om hulp te vragen. Je docent ziet niet wat je typt. Na de les is het weg. Speel je een duel, dan ziet de ander alleen je schuilnaam en je figuur.
+>
+> Geen reclame. Geen volgers. Geen e-mailadres. Je code en plaatjes zijn alleen voor jou. Deel ze niet.

@@ -28,6 +28,7 @@ export function renderSpeelhal(root, student) {
     <header class="page-head">
       <h1>Spellen</h1>
     </header>
+    <a class="duel-banner" href="#/duel">${icon('users', { size: 28 })}<span><b>Duel</b><small>60 seconden puzzelen tegen een klasgenoot. Jullie zien alleen elkaars schuilnaam.</small></span>${icon('arrow-right', { size: 22 })}</a>
     <div class="filter-row" role="group" aria-label="Wat vind jij vet?" data-field="hobby">
       <button type="button" class="chip" data-id="">Alles</button>
       ${HOBBYS.filter((h) => hobbyCount.get(h.id)).map((h) => `<button type="button" class="chip" data-id="${h.id}">${icon(h.icoon, { size: 16 })} ${esc(h.label)}</button>`).join('')}

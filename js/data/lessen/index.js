@@ -1,13 +1,13 @@
 // Lijst van beschikbare lessen (voor het beheerderspaneel en het startscherm).
 // Voeg een regel toe bij elk nieuw les-XX.json; `stappen` = aantal stappen in dat bestand.
-// Hoe je zelf een les maakt: zie docs/lessen-maken.md. Periode 1 en 2 komen uit tools/lessen-bron.py.
+// Hoe je zelf een les maakt: zie docs/lessen-maken.md. De bron is tools/lessen-bron.py.
 export const LESSEN = [
   { id: 'les-01', titel: "Wat is ICT?", periode: 1, stappen: 5 },
   { id: 'les-02', titel: "Mailen en algoritmen", periode: 1, stappen: 6 },
   { id: 'les-03', titel: "Precies is beter", periode: 1, stappen: 5 },
   { id: 'les-04', titel: "Slim opslaan", periode: 1, stappen: 5 },
   { id: 'les-05', titel: "Mappen en OneDrive", periode: 1, stappen: 5 },
-  { id: 'les-06', titel: "Downloaden, verwijderen en sneltoetsen", periode: 1, stappen: 5 },
+  { id: 'les-06', titel: "Downloaden, verwijderen en sneltoetsen", periode: 1, stappen: 6 },
   { id: 'les-07', titel: "Slim zoeken en AI", periode: 1, stappen: 5 },
   { id: 'les-08', titel: "Het internet: een netwerk van netwerken", periode: 2, stappen: 5 },
   { id: 'les-09', titel: "De reis van een pakketje", periode: 2, stappen: 7 },
@@ -16,4 +16,20 @@ export const LESSEN = [
   { id: 'les-12', titel: "Wachtwoorden en je digitale voetafdruk", periode: 2, stappen: 5 },
   { id: 'les-13', titel: "Online gedrag en cyberpesten", periode: 2, stappen: 5 },
   { id: 'les-14', titel: "Gamen, schermtijd en slimme trucs", periode: 2, stappen: 5 },
+  { id: 'les-15', titel: "Wie kiest jouw filmpjes?", periode: 3, stappen: 6 },
+  { id: 'les-16', titel: "Klopt dit wel?", periode: 3, stappen: 5 },
+  { id: 'les-17', titel: "Wat verraadt een foto?", periode: 3, stappen: 5 },
+  { id: 'les-18', titel: "Data: antwoorden in een berg cijfers", periode: 3, stappen: 5 },
+  { id: 'les-19', titel: "Zo leert een computer", periode: 3, stappen: 5 },
+  { id: 'les-20', titel: "Praten met een chatbot", periode: 3, stappen: 5 },
+  { id: 'les-21', titel: "Denk als een hacker", periode: 3, stappen: 5 },
+  { id: 'les-22', titel: "Storm in de groepsapp", periode: 3, stappen: 5 },
+  { id: 'les-23', titel: "Programmeren: herhalen en kiezen", periode: 4, stappen: 5 },
+  { id: 'les-24', titel: "Fouten vinden: denk als een debugger", periode: 4, stappen: 5 },
+  { id: 'les-25', titel: "Maak je eigen game in Scratch", periode: 4, stappen: 5 },
+  { id: 'les-26', titel: "Bouw je eigen webpagina", periode: 4, stappen: 5 },
+  { id: 'les-27', titel: "Ontwerpen dat opvalt", periode: 4, stappen: 5 },
+  { id: 'les-28', titel: "Presenteren zonder slaapdia's", periode: 4, stappen: 5 },
+  { id: 'les-29', titel: "De cloud staat gewoon ergens", periode: 4, stappen: 5 },
+  { id: 'les-30', titel: "Wie beslist over morgen?", periode: 4, stappen: 5 },
 ];

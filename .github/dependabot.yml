@@ -1,0 +1,7 @@
+# Houdt de GitHub Actions bij. De site zelf heeft geen pakketten om bij te werken.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly

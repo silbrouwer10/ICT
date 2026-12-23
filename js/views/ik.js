@@ -7,6 +7,7 @@ import { BEROEPEN } from '../data/beroepen.js';
 import { ITEMS } from '../core/catalog.js';
 import { icon } from '../core/icons.js';
 import { esc } from '../core/ui.js';
+import { vaardigheden, vaardigWeb } from '../core/vaardig.js';
 
 export function renderIk(root, student) {
   const lv = levelInfo(student.xp);
@@ -22,6 +23,9 @@ export function renderIk(root, student) {
   const perSpel = prog.reduce((m, p) => m.set(p.moduleId, (m.get(p.moduleId) || 0) + (p.stars || 0)), new Map());
   const kaarten = MODULES.filter((m) => m.status !== 'gepland' && BEROEPEN[m.id]).map((m) => ({ m, b: BEROEPEN[m.id], n: perSpel.get(m.id) || 0 })).sort((a, b) => b.n - a.n);
   const top = kaarten[0]?.n > 0 ? kaarten[0].m.id : null;
+
+  const vaardig = vaardigheden(prog);
+  const kans = [...vaardig].sort((a, b) => a.deel - b.deel).filter((v) => v.tip && v.deel < 1).slice(0, 3);
 
   root.innerHTML = `
     <header class="ik-head">
@@ -39,6 +43,11 @@ export function renderIk(root, student) {
       <div><b>${student.streakDays || 0}</b><small>${student.streakDays === 1 ? 'dag' : 'dagen'} op rij</small></div>
       <div><b>${student.exitCount || 0}</b><small>exit-tickets</small></div>
     </section>
+
+    <h2 class="section-title">Jouw vaardigheden</h2>
+    <section class="vkaart">${vaardigWeb(vaardig)}
+      <div><p>Hoe verder een punt naar buiten staat, hoe meer je daar hebt geoefend. Het is geen cijfer.</p>
+        ${kans.length ? `<b>Hier kun je nu het snelst groeien</b><ul>${kans.map((v) => `<li><a href="${v.tip.link}">${icon('arrow-right', { size: 18 })}<span><b>${esc(v.kort)}</b><small>Probeer ${esc(v.tip.titel)}</small></span></a></li>`).join('')}</ul>` : '<b>Je hebt overal volop geoefend. Klim eens in De Datatoren op Eindeloos.</b>'}</div></section>
 
     <h2 class="section-title">Badges <small>${[...have].filter((b) => BADGES[b]).length} van ${Object.keys(BADGES).length}</small></h2>
     <div class="badge-grid">

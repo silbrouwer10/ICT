@@ -1,0 +1,134 @@
+{
+  "id": "les-17",
+  "titel": "Wat verraadt een foto?",
+  "periode": "Periode 3 · Media, data en AI",
+  "kleur": "--c-coral",
+  "minuten": 45,
+  "leerdoelen": [
+    "23A-1",
+    "23A-4",
+    "23B-4"
+  ],
+  "doelen": [
+    "opnoemen wat een foto over iemand vertelt",
+    "een foto veilig maken voordat ik hem deel",
+    "vertellen welke rechten ik heb over mijn gegevens"
+  ],
+  "stappen": [
+    {
+      "type": "bakjes",
+      "fase": "start",
+      "titel": "Opwarmen: wie mag dit weten?",
+      "minuten": 5,
+      "opdracht": "Welke gegevens kun je gerust delen en welke zeggen te veel?",
+      "bakken": [
+        "Kan meestal",
+        "Liever niet"
+      ],
+      "items": [
+        {
+          "tekst": "Een foto van je zelfgebakken taart",
+          "bak": 0,
+          "uitleg": "Zolang er geen adres of naam in beeld is, zegt een taart weinig over jou."
+        },
+        {
+          "tekst": "Een foto van je nieuwe fiets voor je huisnummer",
+          "bak": 1,
+          "uitleg": "Nu weet iedereen wat er te halen valt en waar."
+        },
+        {
+          "tekst": "Je hoogste score in een game",
+          "bak": 0,
+          "uitleg": "Leuk om te delen en niemand kan je ermee vinden."
+        },
+        {
+          "tekst": "Je schoolpas met pasfoto en leerlingnummer",
+          "bak": 1,
+          "uitleg": "Naam, foto, school en nummer in één beeld."
+        },
+        {
+          "tekst": "\"Wij zijn twee weken op vakantie!\"",
+          "bak": 1,
+          "uitleg": "Ook een inbreker leest mee. Deel het als je terug bent."
+        },
+        {
+          "tekst": "Een tekening die je zelf hebt gemaakt",
+          "bak": 0,
+          "uitleg": "Van jou, en je geeft niets weg over waar je bent."
+        }
+      ],
+      "afsluiter": "Eén detail zegt weinig. Vijf details samen vertellen waar je woont."
+    },
+    {
+      "type": "uitleg",
+      "fase": "ontdekken",
+      "titel": "Puzzelstukjes",
+      "minuten": 4,
+      "kaarten": [
+        {
+          "kop": "Kleine stukjes, groot plaatje",
+          "tekst": "Een straatnaam in de achtergrond, een sportshirt, een bushalte. Los zeggen ze weinig. Wie ze combineert, weet in welke wijk je woont en op welke club je zit."
+        },
+        {
+          "kop": "Onzichtbare gegevens",
+          "tekst": "In een fotobestand kan ook staan wanneer en waar de foto is gemaakt. Dat heet metadata. In de instellingen van je camera kun je de locatie uitzetten."
+        },
+        {
+          "kop": "Jouw rechten",
+          "tekst": "In Europa geldt de AVG. Je mag een bedrijf vragen welke gegevens het van je heeft en vragen om ze te verwijderen. Een foto van een ander deel je alleen als die persoon dat goed vindt."
+        }
+      ]
+    },
+    {
+      "type": "module",
+      "fase": "doen",
+      "titel": "Speur als een onderzoeker",
+      "minuten": 12,
+      "module": "foto-speurder",
+      "niveau": "starter",
+      "opdracht": "Vind alle aanwijzingen. Maak daarna een post waar niemand iets aan heeft."
+    },
+    {
+      "type": "doe",
+      "fase": "doen",
+      "titel": "Privacycheck van je eigen telefoon",
+      "minuten": 8,
+      "opdracht": "Loop deze punten na op je telefoon of laptop.",
+      "checklist": [
+        "Ik heb gekeken of mijn camera de locatie bij foto's opslaat.",
+        "Ik heb van één app gecontroleerd wie mijn profiel kan zien.",
+        "Ik heb van twee apps bekeken of ze mijn microfoon of camera echt nodig hebben.",
+        "Ik heb minstens één ding uitgezet of bewust aan gelaten."
+      ],
+      "tip": "Op dit platform kun je zelf zien wat er over jou bewaard wordt. Klik op je figuur en dan op Privacy."
+    },
+    {
+      "type": "zelfcheck",
+      "fase": "afsluiten",
+      "titel": "Even terugkijken",
+      "minuten": 2,
+      "opdracht": "Hoe goed kun je dit nu? Wees eerlijk, dit telt niet mee voor een cijfer."
+    }
+  ],
+  "exit": {
+    "leerkeuzes": [
+      "Ik weet wat een foto kan verraden",
+      "Ik kan een foto veilig maken",
+      "Ik ken mijn rechten over mijn gegevens",
+      "Ik wil meer weten over privacy"
+    ],
+    "vraagVolgendeLes": "Waar wil je volgende les meer uitleg over?"
+  },
+  "extra": [
+    {
+      "titel": "Foto Speurder op Master",
+      "tekst": "Bijna onzichtbare aanwijzingen. Voor scherpe ogen.",
+      "naar": "#/module/foto-speurder"
+    },
+    {
+      "titel": "Check een verdachte link",
+      "tekst": "Zoek uit van welke site een link echt is.",
+      "naar": "#/missie/link-lab"
+    }
+  ]
+}

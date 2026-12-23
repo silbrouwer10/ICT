@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Bron van de lessen van periode 1 en 2.
+"""Bron van alle lessen. Periode 1 en 2 staan hier, periode 3 en 4 in tools/lessen-periode-34.py.
 
 Draai:  python3 tools/lessen-bron.py
-Schrijft js/data/lessen/les-01.json t/m les-14.json en js/data/lessen/index.js.
+Schrijft js/data/lessen/les-01.json t/m les-30.json en js/data/lessen/index.js.
 
 Je kunt de JSON-bestanden ook gewoon met de hand aanpassen; dit script is
 alleen een handige plek om alle lessen in één keer te schrijven. Draai je het
@@ -13,6 +13,7 @@ Vaste opbouw van elke les (zo herkennen leerlingen de route meteen):
 """
 import json
 import pathlib
+import runpy
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / 'js' / 'data' / 'lessen'
@@ -274,6 +275,7 @@ LESSEN.append(les(6, 'Downloaden, verwijderen en sneltoetsen', P1, '--c-volt', [
             ('Een programma verwijderen', 'Een snelkoppeling weggooien verwijdert niet het programma. Ook de map weggooien is niet slim: een programma staat op meer plekken. Doe het goed: Start, Instellingen, Apps, Geïnstalleerde apps, drie puntjes, Verwijderen.'),
             ('Sneltoetsen', 'Met sneltoetsen werk je veel sneller. Ctrl + C is kopiëren, Ctrl + V is plakken, Ctrl + X is knippen. Knippen verplaatst iets, kopiëren maakt een extra exemplaar.'),
         ]),
+        module('Volgende, Volgende, Klaar?', 'volgende-klaar', 'starter', 'Installeer drie programma\'s zonder extra rommel. Lees elk scherm voordat je op Volgende klikt.', minuten=10),
         koppel('Sneltoetsen-meester', [
             ('Ctrl + C', 'Kopiëren'),
             ('Ctrl + V', 'Plakken'),
@@ -579,13 +581,15 @@ LESSEN.append(les(14, 'Gamen, schermtijd en slimme trucs', P2, '--c-amber', ['21
 
 
 def main():
+    helpers = {k: globals()[k] for k in ('les', 'bakjes', 'sorteer', 'uitleg', 'koppel', 'doe', 'module')}
+    LESSEN.extend(runpy.run_path(str(ROOT / 'tools' / 'lessen-periode-34.py'), init_globals=helpers)['LESSEN'])
     for l in LESSEN:
         (OUT / f"{l['id']}.json").write_text(json.dumps(l, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
-    rows = '\n'.join(f"  {{ id: '{l['id']}', titel: {json.dumps(l['titel'], ensure_ascii=False)}, periode: {1 if l['periode'] == P1 else 2}, stappen: {len(l['stappen'])} }}," for l in LESSEN)
+    rows = '\n'.join(f"  {{ id: '{l['id']}', titel: {json.dumps(l['titel'], ensure_ascii=False)}, periode: {l['periode'][8]}, stappen: {len(l['stappen'])} }}," for l in LESSEN)
     (OUT / 'index.js').write_text(
         "// Lijst van beschikbare lessen (voor het beheerderspaneel en het startscherm).\n"
         "// Voeg een regel toe bij elk nieuw les-XX.json; `stappen` = aantal stappen in dat bestand.\n"
-        "// Hoe je zelf een les maakt: zie docs/lessen-maken.md. Periode 1 en 2 komen uit tools/lessen-bron.py.\n"
+        "// Hoe je zelf een les maakt: zie docs/lessen-maken.md. De bron is tools/lessen-bron.py.\n"
         f"export const LESSEN = [\n{rows}\n];\n", encoding='utf-8')
     print(f'{len(LESSEN)} lessen geschreven')
 

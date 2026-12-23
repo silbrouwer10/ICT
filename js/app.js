@@ -25,15 +25,21 @@ import { renderMissie, renderFilm } from './views/missie.js';
 import { renderMaken } from './views/maken.js';
 import { renderArcade } from './views/arcade.js';
 import { renderStijl } from './views/stijl.js';
+import { renderDuel } from './views/duel.js';
+import { startMeekijken, onMeekijken, steekHandOp } from './core/meekijken.js';
 import { startStelling } from './core/stelling.js';
 import { applyStyle, getStyle } from './core/style.js';
+import { kanVoorlezen, leestVoor, leesVoor, onVoorlezen } from './core/voorlezen.js';
+import { startApp } from './core/app-op-scherm.js';
 
 initTheme();
+startApp();
 startBackground(document.getElementById('bg-canvas'));
 
 const view = document.getElementById('view');
 const actions = document.getElementById('topbar-actions');
 let liveState = null;
+let meekijken = { volgt: false, hulp: false };
 let cleanup = null;
 let currentPath = '';
 
@@ -41,7 +47,7 @@ let currentPath = '';
 const dock = document.getElementById('dock');
 const DOCK = [
   { path: '/', label: 'Start', ic: 'house', match: /^#\/?(hub)?$/ },
-  { path: '/spellen', label: 'Spellen', ic: 'gamepad-2', match: /^#\/(spellen|module\/)/ },
+  { path: '/spellen', label: 'Spellen', ic: 'gamepad-2', match: /^#\/(spellen|duel|module\/)/ },
   { path: '/ontdek', label: 'Ontdek', ic: 'compass', match: /^#\/(ontdek|missie|film)/ },
   { path: '/maken', label: 'Maken', ic: 'pencil', match: /^#\/maken/ },
   { path: '/arcade', label: 'Arcade', ic: 'joystick', match: /^#\/arcade/ },
@@ -68,6 +74,8 @@ function paintTopbar() {
   const boxReady = (s?.coins || 0) >= LOOTBOX_PRIJS; // de munten-knop licht op als er een kist klaarstaat
   actions.innerHTML = `
     ${s ? `<a class="coin-chip ${boxReady ? 'is-ready' : ''}" href="#/lootbox" aria-label="${s.coins || 0} munten${boxReady ? '. Je kunt een lootbox openen' : ''}">${icon(boxReady ? 'gift' : 'coins', { size: 18 })}<b>${s.coins || 0}</b></a>` : ''}
+    ${s && meekijken.volgt ? `<button type="button" class="btn hand ${meekijken.hulp ? 'is-on' : ''}" data-act="hand" aria-pressed="${meekijken.hulp}" title="Je docent ziet nu bij welke stap of welk spel je bent">${icon('hand', { size: 20 })}<span>${meekijken.hulp ? 'Hulp komt eraan' : 'Hulp vragen'}</span></button>` : ''}
+    ${s && kanVoorlezen() && getStyle(s.id).voorlezen === 'aan' ? `<button type="button" class="btn btn--icon ${leestVoor() ? 'is-on' : ''}" data-act="lees" aria-pressed="${leestVoor()}" title="${leestVoor() ? 'Stop met voorlezen' : 'Lees voor'}">${icon(leestVoor() ? 'pause' : 'book-open', { label: leestVoor() ? 'Stop met voorlezen' : 'Lees voor' })}</button>` : ''}
     ${s && homeAllowed ? `<button type="button" class="btn btn--icon ${homeOn ? 'is-on' : ''}" data-act="home" aria-pressed="${homeOn}" title="Geluid ${homeOn ? 'uit' : 'aan'}">
         ${icon(homeOn ? 'volume-2' : 'volume-x', { label: homeOn ? 'Geluid staat aan' : 'Geluid staat uit' })}</button>` : ''}
     ${s ? `
@@ -95,6 +103,8 @@ actions.addEventListener('click', async (e) => {
     pop.hidden = !pop.hidden; b.setAttribute('aria-expanded', String(!pop.hidden));
     if (!pop.hidden) pop.querySelector('[role="menuitem"]')?.focus();
   }
+  if (b.dataset.act === 'hand') steekHandOp();
+  if (b.dataset.act === 'lees') leesVoor(view);
   if (b.dataset.act === 'logout') { await logout(); go('/login'); }
   if (b.dataset.act === 'home') {
     homeMode.set(!homeMode.get()); paintTopbar(); dispatchEvent(new Event('ictassen:geluid'));
@@ -137,6 +147,7 @@ route('/maken', page((root) => renderMaken(root, null, currentStudent)));
 route('/maken/:id', page((root, id) => renderMaken(root, id, currentStudent)));
 route('/arcade', page((root) => renderArcade(root)));
 route('/stijl', page(renderStijl));
+route('/duel', page((root) => renderDuel(root, currentStudent())));
 fallback(() => go('/'));
 
 // ---------------------------------------------------------------- live klasstatus
@@ -184,6 +195,10 @@ onStudent((s) => {
 });
 
 startStelling();
+onVoorlezen(paintTopbar);
+addEventListener('ictassen:stijl', paintTopbar);
+onMeekijken((m) => { meekijken = m; paintTopbar(); });
+startMeekijken();
 
 // ---------------------------------------------------------------- start
 paintTopbar();

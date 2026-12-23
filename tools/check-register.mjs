@@ -56,6 +56,13 @@ for (const l of LESSEN) {
       else if (st.niveau && !m.niveaus.includes(st.niveau)) e(`stap ${i + 1}: niveau "${st.niveau}" bestaat niet in ${st.module}`);
     }
   });
+  // Links binnen het platform (web-missies, maaklab, extra uitdagingen) moeten ergens uitkomen.
+  for (const naar of [...les.stappen.map((st) => st.link?.url), ...(les.extra || []).map((x) => x.naar)].filter((u) => u?.startsWith('#'))) {
+    const [, soort, id] = naar.match(/^#\/([a-z]+)(?:\/([a-z0-9-]+))?$/) || [];
+    const lijst = { module: MODULES, missie: MISSIES, maken: MAKERS, film: VIDEOS }[soort];
+    if (!soort || (id ? !lijst?.some((x) => x.id === id) : !['duel', 'ik', 'spellen', 'ontdek', 'maken'].includes(soort))) e(`link ${naar} bestaat niet`);
+  }
+  les.stappen.forEach((st, i) => { if (st.type === 'sorteer' && new Set(st.juisteVolgorde).size !== st.stappen.length) e(`stap ${i + 1}: juisteVolgorde klopt niet`); if (st.type === 'bakjes' && st.items.some((x) => !st.bakken[x.bak])) e(`stap ${i + 1}: kaartje in een vak dat niet bestaat`); });
   if (!les.exit?.leerkeuzes?.length) e('exit.leerkeuzes ontbreekt');
 }
 
@@ -76,6 +83,23 @@ for (const [soort, lijst] of [['missie', MISSIES], ['maker', MAKERS], ['film', V
     if (soort !== 'maker' && !x.velden?.length) e('geen velden');
   }
 }
+
+// De Content-Security-Policy in de pagina's moet bij het Supabase-project uit config.js horen, anders werkt de site niet.
+const { CONFIG } = await (async () => { globalThis.location ??= { hostname: 'test', search: '' }; return import('../js/core/config.js'); })();
+for (const p of ['index.html', 'beheer.html']) {
+  const csp = readFileSync(`${root}${p}`, 'utf8').match(/Content-Security-Policy" content="([^"]+)"/)?.[1] || '';
+  const host = new URL(CONFIG.supabase.url).host;
+  for (const nodig of [`https://${host}`, `wss://${host}`, "default-src 'none'", "script-src 'self';", "base-uri 'none'"]) if (!csp.includes(nodig)) errors.push(`${p}: Content-Security-Policy mist ${nodig}`);
+}
+// Dagmissies: zelfde lijsten in de browser en in de database.
+const { DAGPOEL, DAGMISSIES } = await import('../js/data/dagmissies.js');
+const dagSql = [...readFileSync(`${root}supabase/schema.sql`, 'utf8').matchAll(/poel_[abc] text\[\] := array\[([^\]]+)\]/g)].map((m) => m[1].replace(/[' ]/g, ''));
+if (dagSql.join('|') !== DAGPOEL.map((x) => x.join()).join('|')) errors.push('dagmissies.js en student_daily() in schema.sql zijn niet gelijk');
+DAGPOEL.flat().forEach((id) => DAGMISSIES[id] || errors.push(`dagmissie ${id} heeft geen tekst`));
+// De plaatjes in de browser en in de database moeten dezelfde zijn.
+const { PLAATJES } = await import('../js/core/plaatjes.js');
+const inSql = readFileSync(`${root}supabase/schema.sql`, 'utf8').match(/w text\[\] := array\[([^\]]+)\]/)?.[1].replace(/'/g, '').split(',') || [];
+if (inSql.join() !== PLAATJES.map((p) => p.id).join()) errors.push('plaatjes.js en _new_symbols() in schema.sql zijn niet gelijk');
 
 if (errors.length) {
   console.error(`Module-register: ${errors.length} fout(en)\n - ${errors.join('\n - ')}`);

@@ -7,6 +7,7 @@
 //
 // Leerdoelen: 21B-4, 21B-5, 23B-2, 23B-3, 21C-1.
 
+import { rustig } from '../core/rust.js';
 import { defineModule, dots } from '../core/game-kit.js';
 import { icon } from '../core/icons.js';
 import { esc } from '../core/ui.js';
@@ -51,7 +52,7 @@ const METER = { kijktijd: ['Kijktijd', 'var(--c-cyan)'], welzijn: ['Welzijn', 'v
 function zwerm(g, canvas) {
   const c = canvas.getContext('2d'); let raf = 0; let doel = Array(N).fill(0.2);
   const pts = Array.from({ length: N }, (_, i) => ({ x: ruis(i, 1), y: ruis(i, 2) }));
-  const stil = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const stil = rustig();
   const teken = () => {
     const w = canvas.clientWidth; const h = canvas.clientHeight; const dpr = Math.min(2, devicePixelRatio || 1);
     if (canvas.width !== Math.round(w * dpr)) { canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); }

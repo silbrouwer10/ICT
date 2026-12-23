@@ -26,13 +26,17 @@ const toStudent = (s) => s && ({
 
 export async function createAdapter(config) {
   const sb = createClient(config.supabase.url.replace(/\/(rest\/v1\/?)?$/, ''), config.supabase.anonKey, {
-    auth: { persistSession: true, storageKey: 'ictassen:docent-auth' },
+    // De docentsessie leeft alleen in dit tabblad. Tabblad dicht is uitgelogd, ook op een gedeelde computer.
+    auth: { persistSession: true, storageKey: 'ictassen:docent-auth', storage: sessionStorage, detectSessionInUrl: false },
   });
+  store.remove('docent-auth'); // van de vorige versie, die de sessie bleef bewaren
+  let plaatjesAan = null;
   const token = () => store.get(TOKEN);
   const rpc = async (fn, args) => {
     const { data, error, status } = await sb.rpc(fn, args);
     if (error) {
       const err = new Error(error.message || 'netwerk');
+      err.oud = error.code === 'PGRST202'; // functie bestaat nog niet: supabase/schema.sql is nog niet bijgewerkt
       err.offline = !status || status >= 500 || status === 429; // geen antwoord of server druk: later opnieuw
       throw err;
     }
@@ -75,6 +79,12 @@ export async function createAdapter(config) {
   if (wachtrij().length) verstuurWachtrij();
   const must = ({ data, error }) => { if (error) throw new Error(error.message); return data; };
 
+  /** Is er een tweede stap ingesteld, maar in deze sessie nog niet gezet? */
+  async function tweedeStapNodig() {
+    const { data } = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
+    return data?.nextLevel === 'aal2' && data.currentLevel !== 'aal2';
+  }
+
   async function stateRows(classId) {
     const q = sb.from('classroom_state').select('*');
     const rows = must(await (classId ? q.or(`class_id.is.null,class_id.eq.${classId}`) : q.is('class_id', null)));
@@ -92,9 +102,13 @@ export async function createAdapter(config) {
     async addBadges(badges) {
       return rpc('student_add_badges', { p_token: token(), p_badges: badges });
     },
-    async login({ code }) {
+    async loginConfig() {
+      try { plaatjesAan = Boolean((await rpc('login_config', {})).plaatjes); } catch (e) { plaatjesAan = e.oud ? false : null; }
+      return { plaatjes: plaatjesAan ?? true };
+    },
+    async login({ code, plaatjes }) {
       try {
-        const res = await rpc('student_login', { p_code: String(code) });
+        const res = await rpc('student_login', { p_code: String(code), ...(plaatjes && { p_symbols: plaatjes }) });
         if (res.error) return { ok: false, error: res.error };
         store.set(TOKEN, res.token);
         return { ok: true, student: toStudent(res.student) };
@@ -124,6 +138,7 @@ export async function createAdapter(config) {
         p_token: token(), p_module: moduleId, p_level: level, p_score: score, p_stars: stars, p_xp_gain: xp, p_badges: badges,
       });
     },
+    async myData() { return rpc('student_my_data', { p_token: token() }); },
     async saveAvatar(avatar) {
       await rpc('student_update_avatar', { p_token: token(), p_avatar: avatar });
     },
@@ -137,6 +152,11 @@ export async function createAdapter(config) {
       return rpc('student_arcade_round', { p_token: token() });
     },
     async vote({ pollId, value }) { return rpc('student_vote', { p_token: token(), p_poll: pollId, p_waarde: Math.round(value) }); },
+    async duelStart(spel) { try { return await rpc('student_duel_start', { p_token: token(), p_spel: spel }); } catch (e) { return { error: e.oud ? 'niet_beschikbaar' : 'netwerk' }; } },
+    async duelState({ id, score = 0, klaar = false }) { return rpc('student_duel_state', { p_token: token(), p_id: id, p_score: score, p_klaar: klaar }); },
+    async duelStop() { await rpc('student_duel_stop', { p_token: token() }).catch(() => {}); },
+    async daily() { try { return await rpc('student_daily', { p_token: token() }); } catch { return null; } },
+    async here({ plek, niveau = null, hulp = null }) { return rpc('student_here', { p_token: token(), p_plek: plek, p_niveau: niveau, p_hulp: hulp }); },
     async classStars() { return rpc('student_class_stars', { p_token: token() }); },
     async saveLessonStep({ lessonId, step, done = [] }) {
       return opslaan('student_lesson_step', { p_token: token(), p_lesson: lessonId, p_step: step, p_done: done });
@@ -180,15 +200,62 @@ export async function createAdapter(config) {
       }
       const { data } = await sb.from('teachers').select('user_id').maybeSingle();
       if (!data) { await sb.auth.signOut(); return { ok: false, error: 'geen_docent' }; }
+      if (await tweedeStapNodig()) return { ok: false, error: 'tweede_stap' };
+      this.log('login');
       return { ok: true };
     },
-    async teacherLogout() { await sb.auth.signOut(); },
+    async teacherVerify(code) {
+      const { data } = await sb.auth.mfa.listFactors();
+      const factor = data?.totp?.[0];
+      if (!factor) return { ok: false, error: 'onjuist' };
+      const { error } = await sb.auth.mfa.challengeAndVerify({ factorId: factor.id, code });
+      if (error) return { ok: false, error: error.status === 429 ? 'even_wachten' : error.status ? 'code_onjuist' : 'netwerk' };
+      this.log('login');
+      return { ok: true };
+    },
+    async teacherLogout() { await sb.auth.signOut({ scope: 'local' }); },
     async isTeacher() {
       const { data } = await sb.auth.getSession();
-      if (!data.session) return false;
+      if (!data.session || await tweedeStapNodig()) return false;
       const res = await sb.from('teachers').select('user_id').maybeSingle();
       return Boolean(res.data);
     },
+
+    // ---------------------------------------------------------------- docent: beveiliging
+    async mfaStatus() { const { data } = await sb.auth.mfa.listFactors(); return { aan: Boolean(data?.totp?.length), factorId: data?.totp?.[0]?.id || null }; },
+    async mfaStart() {
+      // Een eerdere poging die niet is afgemaakt, zit anders in de weg.
+      const { data: lijst } = await sb.auth.mfa.listFactors();
+      for (const x of (lijst?.all || []).filter((y) => y.status !== 'verified')) await sb.auth.mfa.unenroll({ factorId: x.id });
+      const d = must(await sb.auth.mfa.enroll({ factorType: 'totp', friendlyName: `ICTassen ${Date.now()}`, issuer: 'ICTassen' }));
+      return { factorId: d.id, qr: d.totp.qr_code, geheim: d.totp.secret };
+    },
+    async mfaConfirm(factorId, code) {
+      const { error } = await sb.auth.mfa.challengeAndVerify({ factorId, code });
+      if (!error) this.log('mfa_aan');
+      return { ok: !error };
+    },
+    async mfaStop() {
+      const { factorId } = await this.mfaStatus();
+      await rpc('teacher_log', { p_event: 'mfa_uit' }).catch(() => {});
+      must(await sb.auth.mfa.unenroll({ factorId }));
+      await sb.auth.refreshSession();
+    },
+    async changePassword(password) {
+      const { error } = await sb.auth.updateUser({ password });
+      return error ? { ok: false, error: error.code === 'same_password' ? 'Dit is je huidige wachtwoord. Kies een nieuw.' : error.code === 'weak_password' ? 'Dit wachtwoord is te makkelijk te raden.' : 'Wijzigen lukte niet. Log uit, log opnieuw in en probeer het nog een keer.' } : { ok: true };
+    },
+    async securityStatus() {
+      try {
+        const s = await rpc('teacher_security_status', {});
+        return { plaatjes: s.require_symbols, foutenUur: s.fouten_uur, sessies: s.sessies, gearchiveerd: s.gearchiveerd };
+      } catch (e) { if (e.oud) return null; throw e; }
+    },
+    async setPlaatjes(aan) { must(await sb.from('platform_settings').update({ require_symbols: aan, updated_at: new Date().toISOString() }).eq('id', true)); },
+    async auditLog() { return must(await sb.from('audit_log').select('at, action, detail').order('at', { ascending: false }).limit(60)); },
+    async logoutStudents(classId) { return rpc('teacher_logout_students', { p_class_id: classId || null }); },
+    async clearWaits() { return rpc('teacher_clear_waits', {}); },
+    log(event) { return rpc('teacher_log', { p_event: event }).catch(() => {}); },
     async listClasses() { return must(await sb.from('classes').select('*').order('code')); },
     async createClass({ code, name, schoolYear }) {
       return must(await sb.from('classes').insert({ code: code.toUpperCase(), name, school_year: schoolYear }).select().single());
@@ -196,15 +263,24 @@ export async function createAdapter(config) {
     async setClassStatus(classId, status) { must(await sb.from('classes').update({ status }).eq('id', classId)); },
     async listStudents(classId) {
       return must(await sb.from('students')
-        .select('id, class_id, pseudonym, login_code, status, avatar, xp, coins, inventory, badges, streak_days, last_active')
+        .select('*')
         .eq('class_id', classId).order('pseudonym'));
     },
     async addStudents(classId, rows) {
       const res = await rpc('teacher_add_students', { p_class_id: classId, p_rows: rows.map((r) => ({ pseudonym: r.pseudonym })) });
-      return (res || []).map((r) => ({ pseudonym: r.pseudonym, loginCode: r.login_code }));
+      return (res || []).map((r) => ({ pseudonym: r.pseudonym, loginCode: r.login_code, loginSymbols: r.login_symbols }));
     },
     async setStudentStatus(studentId, status) { must(await sb.from('students').update({ status }).eq('id', studentId)); },
     async deleteStudent(studentId) { must(await sb.from('students').delete().eq('id', studentId)); },
+    async deleteStudents(ids) { for (let i = 0; i < ids.length; i += 50) must(await sb.from('students').delete().in('id', ids.slice(i, i + 50))); },
+    async updateClass(classId, { schoolYear }) { must(await sb.from('classes').update({ school_year: schoolYear }).eq('id', classId)); },
+    async moveStudents({ ids, classId, nieuweCodes = true, wisTickets = true, wisLessen = false }) {
+      const res = await rpc('teacher_move_students', { p_ids: ids, p_class_id: classId, p_nieuwe_codes: nieuweCodes, p_wis_tickets: wisTickets, p_wis_lessen: wisLessen });
+      return res.map((r) => ({ pseudonym: r.pseudonym, loginCode: r.login_code, loginSymbols: r.login_symbols }));
+    },
+    async follow(classId, minuten) { return rpc('teacher_follow', { p_class_id: classId, p_minutes: minuten }); },
+    async live(classId, lessonId) { return rpc('teacher_live', { p_class_id: classId, p_lesson: lessonId || null }); },
+    async handDown(studentId) { await rpc('teacher_hand_down', { p_student_id: studentId }); },
     async deleteClass(classId) { must(await sb.from('classes').delete().eq('id', classId)); },
     async resetCode(studentId) { return rpc('teacher_reset_code', { p_student_id: studentId }); },
     async setClassroomState(classId, patch) {
@@ -217,6 +293,7 @@ export async function createAdapter(config) {
         ...(patch.lessonPhase !== undefined && { lesson_phase: patch.lessonPhase }),
         ...(patch.arcadeUntil !== undefined && { arcade_until: patch.arcadeUntil }),
         ...(patch.poll !== undefined && { poll: patch.poll }),
+        ...(patch.duelsOpen !== undefined && { duels_open: patch.duelsOpen }),
         ...(patch.goal !== undefined && { goal: patch.goal }),
         updated_at: new Date().toISOString(),
       };
@@ -228,7 +305,7 @@ export async function createAdapter(config) {
       const eigen = must(await sb.from('classroom_state').update(row).eq('class_id', classId).select('id'));
       if (eigen.length) return;
       // Eerste keer iets voor deze klas: begin met wat er nu voor alle klassen geldt.
-      const [{ id: _id, goal: _doel, ...globaal } = {}] = must(await sb.from('classroom_state').select('*').is('class_id', null));
+      const [{ id: _id, goal: _doel, follow_until: _volg, ...globaal } = {}] = must(await sb.from('classroom_state').select('*').is('class_id', null));
       must(await sb.from('classroom_state').insert({ ...globaal, ...row, class_id: classId }));
     },
     async pollVotes(classId, pollId) {

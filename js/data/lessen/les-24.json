@@ -1,0 +1,107 @@
+{
+  "id": "les-24",
+  "titel": "Fouten vinden: denk als een debugger",
+  "periode": "Periode 4 · Maken en de wereld van morgen",
+  "kleur": "--c-violet",
+  "minuten": 45,
+  "leerdoelen": [
+    "22B-4",
+    "22B-5",
+    "22A-3",
+    "22A-6"
+  ],
+  "doelen": [
+    "stap voor stap een fout opsporen",
+    "een groot probleem in kleine stukken knippen",
+    "uitleggen waarom fouten maken erbij hoort"
+  ],
+  "stappen": [
+    {
+      "type": "sorteer",
+      "fase": "start",
+      "titel": "Opwarmen: de lamp doet het niet",
+      "minuten": 4,
+      "opdracht": "Iemand roept: het werkt niet! Hoe zoek je slim naar de fout?",
+      "stappen": [
+        "Nog niet goed? Zet het terug en probeer de volgende oorzaak",
+        "Kijk precies wat er gebeurt en wat er had moeten gebeuren",
+        "Verander één ding en test opnieuw",
+        "Bedenk één mogelijke oorzaak"
+      ],
+      "juisteVolgorde": [
+        1,
+        3,
+        2,
+        0
+      ],
+      "feedbackGoed": "Zo werkt een programmeur ook. Verander steeds één ding, anders weet je niet wat hielp.",
+      "feedbackHint": "Je kunt pas iets veranderen als je weet wat er precies misgaat."
+    },
+    {
+      "type": "uitleg",
+      "fase": "ontdekken",
+      "titel": "Debuggen",
+      "minuten": 4,
+      "kaarten": [
+        {
+          "kop": "Een bug is normaal",
+          "tekst": "Elke programmeur maakt elke dag fouten. Het verschil zit in hoe je zoekt. Rustig, stap voor stap en zonder te gokken."
+        },
+        {
+          "kop": "De badeendtruc",
+          "tekst": "Leg je code regel voor regel uit aan een badeend, of aan je buur. Vaak hoor je de fout zodra je hem hardop zegt. Programmeurs doen dit echt."
+        },
+        {
+          "kop": "Knip het op",
+          "tekst": "Een groot probleem is eng. Knip het in kleine stukken en test elk stuk apart. Werkt stuk één? Dan zit de fout verderop."
+        }
+      ]
+    },
+    {
+      "type": "module",
+      "fase": "doen",
+      "titel": "Beklim de Datatoren",
+      "minuten": 14,
+      "module": "datatoren",
+      "niveau": "starter",
+      "opdracht": "Acht etages met puzzels. Loop je vast, gebruik dan de badeendtruc."
+    },
+    {
+      "type": "module",
+      "fase": "doen",
+      "titel": "Slimmer dan de keeper",
+      "minuten": 10,
+      "module": "strafschop-script",
+      "niveau": "pro",
+      "opdracht": "Je code werkte, maar de keeper leert mee. Test, kijk wat er misgaat en pas één ding aan."
+    },
+    {
+      "type": "zelfcheck",
+      "fase": "afsluiten",
+      "titel": "Even terugkijken",
+      "minuten": 2,
+      "opdracht": "Hoe goed kun je dit nu? Wees eerlijk, dit telt niet mee voor een cijfer."
+    }
+  ],
+  "exit": {
+    "leerkeuzes": [
+      "Ik kan stap voor stap een fout zoeken",
+      "Ik kan een probleem opknippen",
+      "Ik ken de badeendtruc",
+      "Ik geef nog snel op bij een fout"
+    ],
+    "vraagVolgendeLes": "Waar wil je volgende les meer uitleg over?"
+  },
+  "extra": [
+    {
+      "titel": "Datatoren op Eindeloos",
+      "tekst": "Vanaf etage 30 gaat de klok lopen.",
+      "naar": "#/module/datatoren"
+    },
+    {
+      "titel": "Chipbouwer",
+      "tekst": "Bouw een computer uit losse schakelaars. Dit is echt pittig.",
+      "naar": "#/missie/chipbouwer"
+    }
+  ]
+}

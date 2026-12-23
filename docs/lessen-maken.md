@@ -4,10 +4,10 @@ Een les is één bestand: `js/data/lessen/les-XX.json`. Je hoeft geen code te sc
 
 ## In 4 stappen
 
-1. Kopieer `les-09.json` naar een nieuw bestand, bijvoorbeeld `les-15.json`. Zet bovenin `"id": "les-15"`.
+1. Kopieer `les-09.json` naar een nieuw bestand, bijvoorbeeld `les-31.json`. Zet bovenin `"id": "les-31"`.
 2. Pas titel, doelen en stappen aan (zie hieronder).
 3. Zet de les in `js/data/lessen/index.js`, met het aantal stappen:
-   `{ id: 'les-15', titel: 'Mijn nieuwe les', periode: 3, stappen: 5 },`
+   `{ id: 'les-31', titel: 'Mijn nieuwe les', periode: 4, stappen: 5 },`
 4. Commit en push. De GitHub-workflow controleert de les (bestaan de games, klopt het aantal stappen?) en zet hem online.
 
 ## De onderdelen van een les
@@ -20,6 +20,7 @@ Een les is één bestand: `js/data/lessen/les-XX.json`. Je hoeft geen code te sc
 | `leerdoelen` | Ids uit `js/data/leerdoelen.js`. Daarmee kiest het platform na de les passende games |
 | `doelen` | "Na deze les kun je …" (kort, B1). Komen ook terug in de zelfcheck |
 | `stappen` | De route, maximaal 30 stappen. Elke stap heeft een `type`, `titel`, `minuten` en liefst een `fase` |
+| `extra` | Optioneel. Uitdagingen na de les: `{ "titel": "…", "tekst": "…", "naar": "#/module/datatoren" }` |
 | `exit.leerkeuzes` | 3 of 4 keuzes voor "Wat heb je geleerd?" in het exit-ticket |
 
 ## Vaste opbouw: vier fases
@@ -101,9 +102,9 @@ De uitleg-kaarten kennen drie interactieve plaatjes via `"visual"`: `dns`, `pakk
 - Begin met iets om te doen (sorteren of indelen), niet met uitleg.
 - Elke stap levert 10 XP en 10 munten op, één keer per leerling.
 
-## Periode 1 en 2
+## De 30 lessen
 
-De 14 lessen van periode 1 en 2 staan in `tools/lessen-bron.py`. Draai `python3 tools/lessen-bron.py` om ze opnieuw te schrijven. Pas je liever één les met de hand aan? Dan kan dat gewoon in het JSON-bestand, maar draai het script daarna niet meer zonder je wijziging ook in het script te zetten.
+De lessen van periode 1 en 2 staan in `tools/lessen-bron.py`, die van periode 3 en 4 in `tools/lessen-periode-34.py`. Draai `python3 tools/lessen-bron.py` om ze opnieuw te schrijven. Pas je liever één les met de hand aan? Dan kan dat gewoon in het JSON-bestand, maar draai het script daarna niet meer zonder je wijziging ook in het script te zetten.
 
 ## De arcade
 

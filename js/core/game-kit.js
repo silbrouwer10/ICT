@@ -13,17 +13,18 @@
 //   g.good / g.wrong / g.hint / g.say   coachende melding met geluid
 //   g.finish({ score, stars, titel, tekst, geleerd })
 
+import { rustig } from './rust.js';
 import { esc } from './ui.js';
 
 const loaded = new Set();
-function loadCss(name) {
+export function loadCss(name) {
   if (loaded.has(name)) return;
   loaded.add(name);
   const link = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: new URL(`../../css/modules/${name}.css`, import.meta.url).href });
   document.head.append(link);
 }
 
-export const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+export const calm = rustig;
 export const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 export const pick = (list) => list[Math.floor(Math.random() * list.length)];
 export function shuffle(list) {

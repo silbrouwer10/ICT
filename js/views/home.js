@@ -11,6 +11,9 @@ import { getSync } from '../core/sync-adapter.js';
 import { classroomState, onClassroomState } from '../core/classroom-live.js';
 import { icon } from '../core/icons.js';
 import { esc } from '../core/ui.js';
+import { DAGMISSIES } from '../data/dagmissies.js';
+import { refresh } from '../core/session.js';
+import { feedback } from '../core/feedback.js';
 
 const playable = () => MODULES.filter((m) => m.status !== 'gepland');
 
@@ -97,6 +100,17 @@ function moreGames(student) {
     </section>`;
 }
 
+async function toonDagmissies(vak) {
+  const d = await (await getSync()).daily();
+  if (!d?.missies || !vak.isConnected) return;
+  const af = d.missies.filter((m) => m.klaar).length;
+  vak.hidden = false;
+  vak.innerHTML = `<h2 class="section-title">Missies van vandaag <small>${af} van 3${af === 3 ? ', alles gehaald' : ''}</small></h2>
+    <div class="dag__rij">${d.missies.map((m) => { const i = DAGMISSIES[m.id]; return i ? `<a class="dag__m ${m.klaar ? 'is-klaar' : ''}" href="${i.naar}"><span>${icon(m.klaar ? 'check' : i.ic, { size: 22 })}</span><div><b>${esc(i.t)}</b><small>${m.klaar ? 'Gehaald' : `${m.n} van ${m.doel} · 25 XP`}</small></div></a>` : ''; }).join('')}
+      <div class="dag__bonus ${af === 3 ? 'is-klaar' : ''}">${icon('gift', { size: 24 })}<small>${af === 3 ? 'Bonus gepakt. Morgen zijn er nieuwe.' : 'Alle drie? 40 XP extra'}</small></div></div>`;
+  if (d.verdiend) { feedback.coach(`Dagmissie gehaald: ${d.verdiend} XP en munten erbij.`, { type: 'goed', ms: 6000 }); refresh(); }
+}
+
 export function renderHome(root, student) {
   const lv = levelInfo(student.xp);
   const stars = (student.progress || []).reduce((s, p) => s + (p.stars || 0), 0);
@@ -130,8 +144,11 @@ export function renderHome(root, student) {
     </section>
 
     ${nowCard(student)}
+    <section class="dag" hidden></section>
     <section class="doel" hidden></section>
     ${moreGames(student)}`;
+
+  toonDagmissies(root.querySelector('.dag'));
 
   // Klasdoel: samen sterren halen. Alleen het totaal van de klas, nooit wie wat heeft gedaan.
   const vak = root.querySelector('.doel');

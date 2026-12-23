@@ -1,0 +1,137 @@
+{
+  "id": "les-18",
+  "titel": "Data: antwoorden in een berg cijfers",
+  "periode": "Periode 3 · Media, data en AI",
+  "kleur": "--c-volt",
+  "minuten": 45,
+  "leerdoelen": [
+    "21C-1",
+    "21C-2",
+    "21C-3",
+    "21C-6"
+  ],
+  "doelen": [
+    "een vraag beantwoorden met een tabel",
+    "een misleidende grafiek herkennen",
+    "uitleggen dat data nooit het hele verhaal vertelt"
+  ],
+  "stappen": [
+    {
+      "type": "bakjes",
+      "fase": "start",
+      "titel": "Opwarmen: is dit data?",
+      "minuten": 5,
+      "opdracht": "Data zijn gegevens die je kunt verzamelen, tellen of vergelijken. Wat kun je zo in een tabel zetten?",
+      "bakken": [
+        "Zo in een tabel",
+        "Lastig te meten"
+      ],
+      "items": [
+        {
+          "tekst": "Het aantal doelpunten per wedstrijd",
+          "bak": 0,
+          "uitleg": "Een getal per wedstrijd. Ideaal voor een tabel."
+        },
+        {
+          "tekst": "Hoe gezellig een klas is",
+          "bak": 1,
+          "uitleg": "Je kunt het vragen met een cijfer, maar je meet dan een mening, niet de gezelligheid zelf."
+        },
+        {
+          "tekst": "De temperatuur per uur",
+          "bak": 0,
+          "uitleg": "Een sensor meet dit vanzelf."
+        },
+        {
+          "tekst": "Hoe mooi een liedje is",
+          "bak": 1,
+          "uitleg": "Je kunt wel tellen hoe vaak het is beluisterd. Dat is niet hetzelfde."
+        },
+        {
+          "tekst": "Hoeveel stappen je zet",
+          "bak": 0,
+          "uitleg": "Je telefoon houdt het bij. Dat is data over jou."
+        },
+        {
+          "tekst": "Of iemand een goede vriend is",
+          "bak": 1,
+          "uitleg": "Het aantal berichten zegt niet of iemand er voor je is."
+        }
+      ],
+      "afsluiter": "Niet alles wat telt, kun je tellen."
+    },
+    {
+      "type": "uitleg",
+      "fase": "ontdekken",
+      "titel": "Slim omgaan met cijfers",
+      "minuten": 4,
+      "kaarten": [
+        {
+          "kop": "Eerst de vraag",
+          "tekst": "Begin niet met cijfers, maar met een vraag. Bijvoorbeeld: op welke dag is de kantine het drukst? Dan weet je welke kolom je nodig hebt en wat je mag weglaten."
+        },
+        {
+          "kop": "Wie zit er niet in?",
+          "tekst": "Vraag je alleen gamers naar hun hobby, dan lijkt iedereen te gamen. Vraag dus altijd: wie is er geteld, wanneer, en wie ontbreekt?"
+        },
+        {
+          "kop": "Een grafiek kan liegen",
+          "tekst": "De cijfers kunnen kloppen terwijl de grafiek je fopt. Begint de as niet bij nul? Dan lijkt een klein verschil enorm."
+        }
+      ]
+    },
+    {
+      "type": "module",
+      "fase": "doen",
+      "titel": "Los de zaak op",
+      "minuten": 12,
+      "module": "data-detective",
+      "niveau": "starter",
+      "opdracht": "Haal het antwoord uit de tabel. Filter en sorteer tot je het zeker weet."
+    },
+    {
+      "type": "doe",
+      "fase": "doen",
+      "titel": "Onderzoek je eigen klas",
+      "minuten": 14,
+      "opdracht": "Doe een mini-onderzoek in Excel. Gebruik geen namen.",
+      "checklist": [
+        "Ik heb één vraag bedacht waar een getal uitkomt. Bijvoorbeeld: hoeveel minuten reis je naar school?",
+        "Ik heb het aan minstens acht klasgenoten gevraagd en de getallen onder elkaar in Excel gezet.",
+        "Ik heb het gemiddelde laten uitrekenen met =GEMIDDELDE(A1:A8). Pas de cellen aan jouw lijst aan.",
+        "Ik heb er een staafdiagram van gemaakt met Invoegen, Grafieken.",
+        "Ik heb opgeschreven wat mijn onderzoek niet vertelt."
+      ],
+      "tip": "Tel ook de hoogste en laagste op: =MAX(A1:A8) en =MIN(A1:A8).",
+      "klaar": "Je hebt een echt data-onderzoek gedaan."
+    },
+    {
+      "type": "zelfcheck",
+      "fase": "afsluiten",
+      "titel": "Even terugkijken",
+      "minuten": 2,
+      "opdracht": "Hoe goed kun je dit nu? Wees eerlijk, dit telt niet mee voor een cijfer."
+    }
+  ],
+  "exit": {
+    "leerkeuzes": [
+      "Ik kan een vraag beantwoorden met een tabel",
+      "Ik herken een misleidende grafiek",
+      "Ik kan een gemiddelde uitrekenen in Excel",
+      "Ik vind Excel nog lastig"
+    ],
+    "vraagVolgendeLes": "Waar wil je volgende les meer uitleg over?"
+  },
+  "extra": [
+    {
+      "titel": "Data Detective op Pro",
+      "tekst": "Vieze data, dubbele rijen en ontbrekende waarden.",
+      "naar": "#/module/data-detective"
+    },
+    {
+      "titel": "Bits en codes",
+      "tekst": "Zoek uit hoe computers cijfers bewaren in de Datatoren.",
+      "naar": "#/module/datatoren"
+    }
+  ]
+}

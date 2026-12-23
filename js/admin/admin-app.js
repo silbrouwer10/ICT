@@ -1,27 +1,36 @@
-// Beheerderspaneel: docentlogin en navigatie tussen Live, Klassen, Exit-tickets, Lesstof en Export.
+// Beheerderspaneel: docentlogin en navigatie tussen Live, Klassen, Exit-tickets, Lesstof, Export en Beveiliging.
 import { initTheme, toggleTheme } from '../core/theme.js';
 import { getSync } from '../core/sync-adapter.js';
 import { icon } from '../core/icons.js';
 import { esc, guard } from '../core/ui.js';
 import { renderLive } from './live-control.js';
+import { renderLesoverzicht } from './lesoverzicht.js';
 import { renderKlassen } from './klassen.js';
 import { renderInbox } from './exit-inbox.js';
 import { renderVoortgang } from './voortgang.js';
 import { renderLesstof } from './lesstof.js';
 import { renderExport } from './export.js';
+import { renderBeveiliging } from './beveiliging.js';
 
 initTheme();
 const root = document.getElementById('admin');
+// Nooit in een frame van een andere site: die zou onzichtbare knoppen over het paneel kunnen leggen.
+if (window.top !== window.self) {
+  root.innerHTML = `<p class="adm-login">Open beheer in een eigen tabblad. <a href="${esc(location.href)}" target="_blank" rel="noopener">Openen</a></p>`;
+  throw new Error('Beheer draait niet in een frame.');
+}
 const sync = await getSync();
 let cleanup = null;
 
 const TABS = [
   { id: 'live', label: 'Live', icoon: 'radar', render: renderLive },
+  { id: 'les', label: 'In de les', icoon: 'users', render: renderLesoverzicht },
   { id: 'klassen', label: 'Klassen', icoon: 'user-round', render: renderKlassen },
   { id: 'inbox', label: 'Exit-tickets', icoon: 'clipboard-check', render: renderInbox },
   { id: 'voortgang', label: 'Voortgang', icoon: 'chart-column', render: renderVoortgang },
   { id: 'lesstof', label: 'Lesstof', icoon: 'book-open', render: renderLesstof },
   { id: 'export', label: 'Export', icoon: 'layout-grid', render: renderExport },
+  { id: 'beveiliging', label: 'Beveiliging', icoon: 'shield-check', render: renderBeveiliging },
 ];
 
 function toast(text, ms = 4000) {
@@ -34,7 +43,7 @@ function toast(text, ms = 4000) {
   setTimeout(() => { n.classList.add('coach--out'); setTimeout(() => n.remove(), 300); }, ms);
 }
 
-async function showLogin() {
+async function showLogin(melding = '') {
   root.innerHTML = `
     <section class="adm-login">
       <img src="assets/brand-mark.svg" alt="" width="56" height="56">
@@ -43,7 +52,7 @@ async function showLogin() {
       <form class="adm-login__form">
         ${sync.mode === 'local' ? '' : '<label>E-mail<input class="field" name="email" type="email" autocomplete="username" required></label>'}
         <label>Wachtwoord<input class="field" name="password" type="password" autocomplete="current-password" required></label>
-        <p class="form-error" role="alert"></p>
+        <p class="form-error" role="alert">${esc(melding)}</p>
         <button class="btn btn--primary btn--lg" type="submit">${icon('lock', { size: 18 })} Inloggen</button>
       </form>
       <a class="back-link" href="./">${icon('house', { size: 16 })} Naar de leerlingsite</a>
@@ -57,6 +66,7 @@ async function showLogin() {
     const res = await sync.teacherLogin({ email: form.email?.value, password: form.password.value });
     btn.removeAttribute('aria-busy');
     if (res.ok) return showPanel();
+    if (res.error === 'tweede_stap') return showTweedeStap();
     form.querySelector('.form-error').textContent = {
       geen_docent: 'Dit account is geen docent-account. Voeg het toe aan de tabel teachers (zie de handleiding).',
       inloggen_uit: 'Inloggen met e-mail staat uit in Supabase. Zet onder Authentication > Sign In / Providers > Email de provider aan.',
@@ -66,7 +76,43 @@ async function showLogin() {
   });
 }
 
+function showTweedeStap() {
+  root.innerHTML = `
+    <section class="adm-login">
+      <img src="assets/brand-mark.svg" alt="" width="56" height="56">
+      <h1>Nog één stap</h1>
+      <p class="adm-muted">Open je authenticator-app en typ de 6 cijfers die bij ICTassen staan.</p>
+      <form class="adm-login__form">
+        <label>Code uit je app<input class="field bev-code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" required></label>
+        <p class="form-error" role="alert"></p>
+        <button class="btn btn--primary btn--lg" type="submit">${icon('lock-open', { size: 18 })} Verder</button>
+        <button class="btn btn--ghost" type="button" data-act="stop">Terug</button>
+      </form>
+    </section>`;
+  const form = root.querySelector('form'); const inp = form.code; inp.focus();
+  form.querySelector('[data-act="stop"]').addEventListener('click', async () => { await sync.teacherLogout(); showLogin(); });
+  let bezig = false;
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault(); if (bezig) return; bezig = true;
+    const res = await sync.teacherVerify(inp.value.replace(/\D/g, ''));
+    bezig = false;
+    if (res.ok) return showPanel();
+    form.querySelector('.form-error').textContent = { even_wachten: 'Te vaak geprobeerd. Wacht een paar minuten.', netwerk: 'Geen verbinding. Check je internet.' }[res.error] || 'Deze code klopt niet. Wacht tot er een nieuwe in je app staat en probeer die.';
+    inp.value = ''; inp.focus();
+  });
+}
+
+// Laptop onbeheerd achtergelaten? Na 3 uur zonder klik of toets is beheer vanzelf dicht. Ruim genoeg
+// voor een blokuur waarin het scherm gewoon op Live blijft staan.
+let laatst = Date.now(); let binnen = false;
+['pointerdown', 'keydown'].forEach((t) => addEventListener(t, () => { laatst = Date.now(); }, { capture: true, passive: true }));
+setInterval(async () => {
+  if (!binnen || Date.now() - laatst < 3 * 3600e3) return;
+  binnen = false; cleanup?.(); cleanup = null; await sync.teacherLogout(); showLogin('Je bent uitgelogd omdat er 3 uur niets gebeurde.');
+}, 30000);
+
 async function showPanel() {
+  binnen = true;
   const current = TABS.find((t) => t.id === location.hash.slice(1)) || TABS[0];
   root.innerHTML = `
     <header class="adm-top">
@@ -82,8 +128,8 @@ async function showPanel() {
     </header>
     <main class="adm-main" id="adm-view"></main>`;
   root.querySelector('[data-act="theme"]').addEventListener('click', toggleTheme);
-  guard(root.querySelector('[data-act="logout"]'), async () => { cleanup?.(); await sync.teacherLogout(); showLogin(); });
-  cleanup?.();
+  guard(root.querySelector('[data-act="logout"]'), async () => { binnen = false; cleanup?.(); cleanup = null; await sync.teacherLogout(); showLogin(); });
+  cleanup?.(); cleanup = null;
   const view = root.querySelector('#adm-view');
   try {
     cleanup = (await current.render(view, sync, toast)) || null;

@@ -80,6 +80,15 @@
       ]
     },
     {
+      "type": "module",
+      "fase": "doen",
+      "titel": "Volgende, Volgende, Klaar?",
+      "minuten": 10,
+      "module": "volgende-klaar",
+      "niveau": "starter",
+      "opdracht": "Installeer drie programma's zonder extra rommel. Lees elk scherm voordat je op Volgende klikt."
+    },
+    {
       "type": "koppel",
       "fase": "doen",
       "titel": "Sneltoetsen-meester",

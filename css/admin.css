@@ -177,3 +177,37 @@
 @keyframes sam-val { from { transform: translateY(-40vh); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .sam-bord__stippen i { animation: none; } }
 .sam-bord__as { width: 100%; display: flex; justify-content: space-between; font: 700 clamp(1.2rem, 2.4vw, 2.2rem) var(--font-display); }
+
+/* geheime plaatjes bij de code */
+.adm-plaatjes { display: inline-flex; gap: 4px; margin-left: 10px; vertical-align: middle; }
+.plaatje { display: block; border-radius: 24%; }
+.login-card__plaatjes { display: flex; align-items: center; gap: 2.5mm; margin: 1mm 0 2mm; } .login-card__plaatjes i { font: 500 9pt var(--font-body); color: #5b5f7a; }
+@media print { .login-card__plaatjes .plaatje, .login-card__fig svg { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
+
+/* beveiliging */
+.bev-score { display: flex; align-items: center; gap: var(--s-4); padding: var(--s-5); border-radius: var(--r-lg); margin-bottom: var(--s-4); border: 1px solid var(--line); background: var(--surface-1); }
+.bev-score > svg { flex: none; color: var(--c-amber); } .bev-score.is-ok > svg { color: var(--c-volt); }
+.bev-score h2 { font-size: var(--fs-xl); } .bev-score p { color: var(--text-dim); }
+.bev-form { display: grid; gap: var(--s-3); } .bev-form label { display: grid; gap: 6px; font-size: var(--fs-sm); font-weight: 500; }
+.bev-qr { display: grid; grid-template-columns: auto 1fr; gap: var(--s-5); align-items: start; } .bev-qr img { width: 190px; height: 190px; background: #fff; padding: 10px; border-radius: var(--r-md); }
+.bev-qr ol { margin: 0; padding-left: 1.2em; display: grid; gap: var(--s-2); } .bev-qr code { overflow-wrap: anywhere; }
+@media (max-width: 600px) { .bev-qr { grid-template-columns: 1fr; } }
+.bev-code { max-width: 200px; font: 700 var(--fs-lg) var(--font-mono); letter-spacing: 0.2em; }
+.bev-log { list-style: none; margin: 0; padding: 0; max-height: 340px; overflow: auto; font-size: var(--fs-sm); }
+.bev-log li { display: grid; grid-template-columns: 120px 1fr auto; gap: var(--s-3); padding: 9px 0; border-top: 1px solid var(--line); } .bev-log time, .bev-log span { color: var(--text-dim); }
+.bev-kop h2 { font-size: var(--fs-lg); }
+@media (min-width: 900px) { .bev-grid { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 1400px) { .adm-top { gap: var(--s-3); } .adm-tab { padding: 0 10px; gap: 6px; font-size: var(--fs-sm); } }
+
+/* ---------- In de les ---------- */
+.lo-kop { margin-bottom: var(--s-4); }
+.lo-kpis { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); } .lo-kpis .adm-kpi { border-left: 6px solid var(--lo); } .adm-kpi.is-nul { opacity: .6; border-left-color: var(--surface-3); }
+.lo-hulp { --lo: var(--c-amber); } .lo-vast { --lo: var(--c-coral); } .lo-anders { --lo: var(--c-violet); } .lo-weg { --lo: #8a90b5; } .lo-uit { --lo: var(--surface-3); } .lo-bezig { --lo: var(--c-cyan); } .lo-klaar { --lo: var(--c-volt); }
+.lo-stappen { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; } .lo-stappen li { display: grid; grid-template-columns: minmax(140px, 1.2fr) 2fr minmax(170px, auto); gap: var(--s-3); align-items: center; font-size: var(--fs-sm); } .lo-stappen i { height: 12px; border-radius: 6px; background: linear-gradient(90deg, var(--c-volt) calc(var(--v) * 100%), var(--surface-3) 0); } .lo-stappen b { font-weight: 500; color: var(--text-dim); }
+.lo-raster { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--s-3); margin-top: var(--s-4); }
+.lo-kaart { display: grid; gap: 10px; align-content: start; padding: 14px; border-radius: 16px; background: var(--surface-1); border: 1px solid var(--line); border-left: 6px solid var(--lo); } .lo-kaart.lo-hulp { background: color-mix(in srgb, var(--c-amber) 16%, var(--surface-1)); }
+.lo-kaart__top { display: flex; align-items: center; gap: 10px; } .lo-kaart__top > div { flex: 1; min-width: 0; } .lo-kaart__top svg { flex: none; border-radius: 10px; } .lo-kaart b { display: block; } .lo-kaart span { font-size: var(--fs-sm); color: var(--text-dim); } .lo-kaart small { color: var(--text-dim); }
+.lo-balk { display: flex; gap: 4px; } .lo-balk i { flex: 1; height: 8px; border-radius: 4px; background: var(--surface-3); } .lo-balk .is-af { background: var(--c-volt); } .lo-balk .is-nu { background: var(--c-cyan); }
+@media (max-width: 700px) { .lo-stappen li { grid-template-columns: 1fr; gap: 4px; } }
+.jo .field { width: auto; min-width: 200px; } .jo-label { display: grid; gap: 6px; font-weight: 600; font-size: var(--fs-sm); } .jo select.is-weg { border-color: var(--c-coral); color: var(--c-coral); } .jo-slot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-3); padding-top: var(--s-4); border-top: 1px solid var(--line); } .jo-slot p { font-weight: 600; } .jo-slot .is-armed { background: var(--c-coral); color: #14162a; }
+.vg--doel th small { display: block; font: 500 11px var(--font-body); color: var(--text-dim); text-transform: none; letter-spacing: 0; } .vg--doel .vg-naam { cursor: default; }

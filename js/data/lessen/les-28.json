@@ -1,0 +1,111 @@
+{
+  "id": "les-28",
+  "titel": "Presenteren zonder slaapdia's",
+  "periode": "Periode 4 · Maken en de wereld van morgen",
+  "kleur": "--c-amber",
+  "minuten": 45,
+  "leerdoelen": [
+    "21A-3",
+    "22A-2",
+    "22A-4"
+  ],
+  "doelen": [
+    "een dia maken met weinig tekst en sterk beeld",
+    "een presentatie opbouwen met begin, midden en eind",
+    "feedback geven waar een ander iets aan heeft"
+  ],
+  "stappen": [
+    {
+      "type": "sorteer",
+      "fase": "start",
+      "titel": "Opwarmen: de opbouw",
+      "minuten": 4,
+      "opdracht": "Zet deze presentatie over haaien in een volgorde die blijft hangen.",
+      "stappen": [
+        "Het verrassende antwoord, met één grafiek",
+        "Slot: wat wil je dat iedereen onthoudt?",
+        "Uitleg: waarom zijn we dan zo bang?",
+        "Vraag: hoeveel mensen sterven er per jaar door een haai?"
+      ],
+      "juisteVolgorde": [
+        3,
+        0,
+        2,
+        1
+      ],
+      "feedbackGoed": "Sterk. Je maakt eerst nieuwsgierig, dan komt het antwoord, dan de uitleg en dan de boodschap.",
+      "feedbackHint": "Waarmee maak je mensen nieuwsgierig, voordat je iets uitlegt?"
+    },
+    {
+      "type": "uitleg",
+      "fase": "ontdekken",
+      "titel": "Dia's die werken",
+      "minuten": 4,
+      "kaarten": [
+        {
+          "kop": "Eén idee per dia",
+          "tekst": "Mensen kunnen niet tegelijk lezen en luisteren. Staat er veel tekst, dan luistert niemand. Zet één zin of één beeld neer en vertel de rest zelf."
+        },
+        {
+          "kop": "Beeld dat iets doet",
+          "tekst": "Een plaatje als versiering leidt af. Kies beeld dat je verhaal vertelt en maak het groot. Zet de maker erbij."
+        },
+        {
+          "kop": "Tips geven",
+          "tekst": "Zeg eerst wat goed werkte en waarom. Geef dan één tip die de ander morgen kan gebruiken. Dus niet: saai. Wel: laat dia drie weg, dan blijft de spanning."
+        }
+      ]
+    },
+    {
+      "type": "module",
+      "fase": "doen",
+      "titel": "Open je praktijk",
+      "minuten": 12,
+      "module": "dia-dokter",
+      "niveau": "starter",
+      "opdracht": "Stel bij elke dia de diagnose en behandel wat echt pijn doet."
+    },
+    {
+      "type": "doe",
+      "fase": "doen",
+      "titel": "Drie dia's, één minuut",
+      "minuten": 16,
+      "opdracht": "Maak een mini-presentatie over iets waar jij veel van weet.",
+      "checklist": [
+        "Ik heb precies drie dia's: een vraag, een verrassing en een slot.",
+        "Op elke dia staan hooguit tien woorden.",
+        "Ik heb hem geoefend met een timer: één minuut.",
+        "Ik heb hem aan een klasgenoot laten zien en één tip gekregen."
+      ],
+      "tip": "In PowerPoint start je de presentatie met F5. Met de B-toets maak je het scherm zwart, dan kijkt iedereen naar jou."
+    },
+    {
+      "type": "zelfcheck",
+      "fase": "afsluiten",
+      "titel": "Even terugkijken",
+      "minuten": 2,
+      "opdracht": "Hoe goed kun je dit nu? Wees eerlijk, dit telt niet mee voor een cijfer."
+    }
+  ],
+  "exit": {
+    "leerkeuzes": [
+      "Ik kan een dia maken met weinig tekst",
+      "Ik kan een presentatie opbouwen",
+      "Ik kan nuttige feedback geven",
+      "Ik vind presenteren spannend"
+    ],
+    "vraagVolgendeLes": "Waar wil je volgende les meer uitleg over?"
+  },
+  "extra": [
+    {
+      "titel": "Dia Dokter op Master",
+      "tekst": "De zwaarste gevallen van het ziekenhuis.",
+      "naar": "#/module/dia-dokter"
+    },
+    {
+      "titel": "Opmaak Atelier op Pro",
+      "tekst": "Maak ook je verslagen om door een ringetje te halen.",
+      "naar": "#/module/opmaak-atelier"
+    }
+  ]
+}

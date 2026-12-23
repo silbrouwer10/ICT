@@ -308,7 +308,7 @@ body.is-playing.has-dock .shell { padding-bottom: var(--s-6); }
 .sw:hover { transform: translateY(-3px); border-color: var(--line-strong); }
 .sw:active { transform: scale(0.96); }
 .sw.is-on { border-color: var(--c-violet); box-shadow: var(--glow); }
-.sw__label { font: 600 var(--fs-sm) var(--font-display); }
+.sw__label { font: 600 var(--fs-sm) var(--font-display);  max-width: 100%; overflow-wrap: anywhere; hyphens: auto; }
 .sw__check { position: absolute; top: 8px; right: 8px; width: 22px; height: 22px; display: grid; place-items: center; border-radius: 50%; background: var(--c-violet); color: #fff; }
 .sw--mode { grid-auto-flow: column; justify-content: center; align-items: center; min-height: 64px; }
 .sw-kleur { width: 72px; height: 72px; border-radius: 50%; background: conic-gradient(from 200deg, var(--a), var(--b), var(--c), var(--a)); box-shadow: 0 8px 24px -8px var(--a), inset 0 0 0 6px color-mix(in srgb, var(--surface-1) 40%, transparent); }
@@ -338,3 +338,11 @@ a.home-level:hover { transform: scale(1.05); }
 @media (min-width: 1000px) and (max-width: 1400px) { .dock__item { padding: 0 12px; } .dock__item svg { display: none; } }
 @media (max-width: 1240px) { .avatar-chip span { display: none; } }
 .avatar-chip span { max-width: 13ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ---------- voorlezen, prettig lezen, volle bovenbalk */
+.leest-nu { outline: 3px solid var(--c-amber); outline-offset: 5px; border-radius: 6px; }
+.stijl-kop { margin-top: var(--s-7); padding-top: var(--s-6); border-top: 1px solid var(--line); font: 700 var(--fs-xl) var(--font-display); }
+.stijl-kop ~ .stijl-sec h2 { font-size: var(--fs-lg); }
+.stijl-kop ~ .stijl-sec .sw { justify-items: center; }
+@media (max-width: 1500px) { .topbar__actions:has(.hand, [data-act='lees']) .avatar-chip span { display: none; } }
+:root:is([data-grootte='groot'], [data-grootte='extra']) .avatar-chip span { display: none; }
