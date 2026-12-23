@@ -8,6 +8,9 @@ import { hobbyById } from '../js/data/hobbys.js';
 import { wensById } from '../js/data/leerwensen.js';
 import { readFileSync } from 'node:fs';
 import { BEROEPEN } from '../js/data/beroepen.js';
+import { MISSIES } from '../js/data/missies.js';
+import { MAKERS } from '../js/data/makers.js';
+import { VIDEOS } from '../js/data/videos.js';
 import { LESSEN } from '../js/data/lessen/index.js';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
@@ -54,6 +57,22 @@ for (const l of LESSEN) {
     }
   });
   if (!les.exit?.leerkeuzes?.length) e('exit.leerkeuzes ontbreekt');
+}
+
+// Web-missies, makers en films: tags, unieke id's en veilige links.
+for (const [soort, lijst] of [['missie', MISSIES], ['maker', MAKERS], ['film', VIDEOS]]) {
+  const ids = new Set();
+  for (const x of lijst) {
+    const e = (msg) => errors.push(`${soort} ${x.id}: ${msg}`);
+    if (!/^[a-z0-9-]{2,30}$/.test(x.id) || ids.has(x.id)) e('id is ongeldig of dubbel'); ids.add(x.id);
+    if (!x.leerdoelen?.length) e('minimaal één leerdoel nodig');
+    x.leerdoelen?.forEach((id) => leerdoelById.has(id) || e(`onbekend leerdoel "${id}"`));
+    x.hobbys?.forEach((id) => hobbyById.has(id) || e(`onbekende hobby "${id}"`));
+    if (soort === 'missie' && !/^https:\/\//.test(x.url)) e('url moet met https beginnen');
+    if (soort === 'film' && !/^[\w-]{11}$/.test(x.youtubeId)) e('youtubeId klopt niet');
+    if (soort === 'maker' && !existsSync(`${root}js/makers/${x.id}.js`)) e('bestand ontbreekt in js/makers/');
+    if (soort !== 'maker' && !x.velden?.length) e('geen velden');
+  }
 }
 
 if (errors.length) {

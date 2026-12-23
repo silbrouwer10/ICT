@@ -7,7 +7,8 @@ import { LESSEN } from '../data/lessen/index.js';
 import { avatarSVG } from '../core/avatar.js';
 import { coverSVG } from '../core/covers.js';
 import { levelInfo } from '../core/xp.js';
-import { classroomState } from '../core/classroom-live.js';
+import { getSync } from '../core/sync-adapter.js';
+import { classroomState, onClassroomState } from '../core/classroom-live.js';
 import { icon } from '../core/icons.js';
 import { esc } from '../core/ui.js';
 
@@ -79,7 +80,12 @@ function nowCard(student) {
 /** Een rij met de andere spellen: één klik en je zit erin. Het spel uit de grote kaart laten we weg. */
 function moreGames(student) {
   const big = classroomState().activeLesson ? null : nextGame(student)?.m.id;
-  const list = playable().filter((m) => m.id !== big).slice(0, 4);
+  // Elke dag een andere vier, en spellen die je nog niet kent gaan voor.
+  const dag = Math.floor(Date.now() / 864e5);
+  const kan = playable().filter((m) => m.id !== big);
+  const draai = kan.map((_, i) => kan[(i + dag * 4) % kan.length]);
+  const nieuw = (m) => !(student.progress || []).some((p) => p.moduleId === m.id);
+  const list = [...draai.filter(nieuw), ...draai.filter((m) => !nieuw(m))].slice(0, 4);
   if (!list.length) return '';
   return `
     <h2 class="section-title">Of speel iets anders</h2>
@@ -103,10 +109,10 @@ export function renderHome(root, student) {
         <span class="eyebrow">Klas ${esc(student.classCode || '')}</span>
         <h1>${groet}, <span class="grad">${esc(student.pseudonym)}</span></h1>
         <div class="home-stats">
-          <div class="home-level" title="Level ${lv.level}">
+          <a class="home-level" href="#/ik" aria-label="Level ${lv.level}. Bekijk je prestaties">
             ${levelRing(lv)}
             <div class="home-level__n"><small>Level</small><b>${lv.level}</b></div>
-          </div>
+          </a>
           <div class="home-stats__list">
             <p class="home-stats__xp">Nog <b>${lv.to - student.xp} XP</b> tot level ${lv.level + 1}</p>
             <div class="stat-pills">
@@ -124,5 +130,24 @@ export function renderHome(root, student) {
     </section>
 
     ${nowCard(student)}
+    <section class="doel" hidden></section>
     ${moreGames(student)}`;
+
+  // Klasdoel: samen sterren halen. Alleen het totaal van de klas, nooit wie wat heeft gedaan.
+  const vak = root.querySelector('.doel');
+  let vorig = '';
+  const doel = async (st) => {
+    const sleutel = JSON.stringify(st.goal);
+    if (sleutel === vorig) return;
+    vorig = sleutel; vak.hidden = !st.goal;
+    if (!st.goal) return;
+    const totaal = await (await getSync()).classStars().catch(() => null);
+    if (totaal == null || sleutel !== vorig) { vak.hidden = true; return; }
+    const { start, doel: eind, tekst } = st.goal;
+    const samen = Math.max(0, totaal - start); const nodig = Math.max(1, eind - start); const klaar = samen >= nodig;
+    vak.innerHTML = `<div class="doel__kop">${icon('users', { size: 22 })}<b>${klaar ? 'Klasdoel gehaald!' : `Samen naar ${nodig} sterren`}</b><span>${Math.min(samen, nodig)} van ${nodig}</span></div>
+      <div class="doel__balk" role="progressbar" aria-valuemin="0" aria-valuemax="${nodig}" aria-valuenow="${Math.min(samen, nodig)}" aria-label="Klasdoel"><i style="width:${Math.min(100, (samen / nodig) * 100)}%"></i></div>
+      ${tekst ? `<p>${klaar ? 'Verdiend: ' : 'Als het lukt: '}${esc(tekst)}</p>` : ''}`;
+  };
+  return onClassroomState(doel);
 }

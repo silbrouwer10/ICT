@@ -25,6 +25,8 @@ De site draait **live op Supabase**. Op `http://localhost` staat hij in een oefe
 | Kluis met figuren, skins, extra's en achtergronden (geen mensen), vrij per level of uit een lootbox | Les-modus starten en fase kiezen (start, ontdekken, exit-ticket) |
 | Munten (1 per XP, 25 per exit-ticket) en lootboxes met open kansen | Klassen en schuilnamen beheren, ook in bulk of gegenereerd; codes zien, nieuwe code, inlogkaartjes printen; blokkeren, heractiveren, archiveren |
 | Les-modus met start-activiteit (sleep de stappen) | |
+| Ontdek: web-missies op echte externe sites, met bewijs dat op het apparaat wordt nagekeken | Live stelling op het bord (anonieme stippen) en een klasdoel in sterren |
+| Maken: Pixelstudio (GIF), Beatlab (WAV) en Webstudio (HTML en CSS) | |
 | Exit-ticket in 60 seconden | Exit-ticket inbox: wie leverde in, gevoel, wat ze nodig hebben, wie vastloopt |
 | Privacy-uitleg voor leerlingen | Export als CSV of JSON (zonder codes) |
 
@@ -66,7 +68,8 @@ Voeg het item toe in `js/core/catalog.js` (en de tekening in `js/core/avatar.js`
 | `js/core/` | sync-adapter, live klasstatus, module-loader, filters, router, thema |
 | `js/admin/` | beheerderspaneel |
 | `js/views/` | schermen van de leerling-app |
-| `js/data/` | leerdoelen, hobby's, leerwensen, module-register, lessen |
+| `js/data/` | web-missies (`missies.js`), films (`videos.js`), leerdoelen, hobby's, leerwensen, module-register, lessen |
+| `js/makers/` | werkplaatsen van het Maaklab; toevoegen via `js/data/makers.js` |
 | `js/modules/` | games en Web-Missies (Fase 3) |
 | `supabase/` | database-schema met RLS |
 | `tools/` | controles en generators |

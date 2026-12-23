@@ -19,6 +19,8 @@ export const BADGES = {
   'meester':      { label: 'Meester',       uitleg: 'Een Master-level met drie sterren.',               icoon: 'trophy',          kleur: '--c-amber' },
   'reflecteerder':{ label: 'Reflecteerder', uitleg: 'Vijf exit-tickets ingevuld.',                      icoon: 'clipboard-check', kleur: '--c-volt' },
   'streak-3':     { label: 'Drie op rij',   uitleg: 'Drie dagen achter elkaar actief.',                 icoon: 'zap',             kleur: '--c-amber' },
+  'wereldreiziger':{ label: 'Wereldreiziger', uitleg: 'Drie web-missies gehaald op het echte internet.', icoon: 'globe',          kleur: '--c-cyan' },
+  'maker':        { label: 'Maker',         uitleg: 'Iets gemaakt in het Maaklab en een uitdaging gehaald.', icoon: 'pencil',    kleur: '--c-coral' },
   'stylist':      { label: 'Stylist',       uitleg: 'Je avatar voor het eerst aangepast.',              icoon: 'sparkles',        kleur: '--c-coral' },
 };
 
@@ -31,11 +33,14 @@ export function earnedBadges(s) {
   const p = s.progress || [];
   const get = (r, a, b) => r[a] ?? r[b];
   if (p.length) out.add('eerste-stap');
-  if (p.some((r) => get(r, 'attempts', 'attempts') >= 3 && get(r, 'stars', 'stars') > 0)) out.add('doorzetter');
+  if (p.some((r) => !/^(maak|missie|film)-/.test(get(r, 'moduleId', 'module_id')) && get(r, 'attempts', 'attempts') >= 3 && get(r, 'stars', 'stars') > 0)) out.add('doorzetter');
   if (new Set(p.map((r) => get(r, 'moduleId', 'module_id'))).size >= 3) out.add('ontdekker');
   if (p.some((r) => r.level === 'master' && r.stars === 3)) out.add('meester');
   if ((s.exitCount || 0) >= 5) out.add('reflecteerder');
   if ((s.streakDays || 0) >= 3) out.add('streak-3');
+  const af = (soort) => p.filter((r) => String(get(r, 'moduleId', 'module_id')).startsWith(soort) && r.stars > 0).length;
+  if (af('missie-') >= 3) out.add('wereldreiziger');
+  if (af('maak-') >= 1) out.add('maker');
   if (s.avatarChanged) out.add('stylist');
   return [...out];
 }

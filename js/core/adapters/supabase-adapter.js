@@ -136,6 +136,8 @@ export async function createAdapter(config) {
     async arcadeRound() {
       return rpc('student_arcade_round', { p_token: token() });
     },
+    async vote({ pollId, value }) { return rpc('student_vote', { p_token: token(), p_poll: pollId, p_waarde: Math.round(value) }); },
+    async classStars() { return rpc('student_class_stars', { p_token: token() }); },
     async saveLessonStep({ lessonId, step, done = [] }) {
       return opslaan('student_lesson_step', { p_token: token(), p_lesson: lessonId, p_step: step, p_done: done });
     },
@@ -214,6 +216,8 @@ export async function createAdapter(config) {
         ...(patch.activeLesson !== undefined && { active_lesson: patch.activeLesson }),
         ...(patch.lessonPhase !== undefined && { lesson_phase: patch.lessonPhase }),
         ...(patch.arcadeUntil !== undefined && { arcade_until: patch.arcadeUntil }),
+        ...(patch.poll !== undefined && { poll: patch.poll }),
+        ...(patch.goal !== undefined && { goal: patch.goal }),
         updated_at: new Date().toISOString(),
       };
       if (!classId) { // alle klassen: ook de klassen met een eigen stand
@@ -224,9 +228,19 @@ export async function createAdapter(config) {
       const eigen = must(await sb.from('classroom_state').update(row).eq('class_id', classId).select('id'));
       if (eigen.length) return;
       // Eerste keer iets voor deze klas: begin met wat er nu voor alle klassen geldt.
-      const [globaal] = must(await sb.from('classroom_state').select('paused, pause_message, sound_locked, home_mode_allowed, active_lesson, lesson_phase, arcade_until').is('class_id', null));
+      const [{ id: _id, goal: _doel, ...globaal } = {}] = must(await sb.from('classroom_state').select('*').is('class_id', null));
       must(await sb.from('classroom_state').insert({ ...globaal, ...row, class_id: classId }));
     },
+    async pollVotes(classId, pollId) {
+      let q = sb.from('poll_votes').select('waarde').eq('poll_id', pollId);
+      if (classId) q = q.eq('class_id', classId);
+      return must(await q).map((r) => r.waarde);
+    },
+    async clearVotes(classId) {
+      const q = sb.from('poll_votes').delete();
+      must(await (classId ? q.eq('class_id', classId) : q.gte('waarde', 0)));
+    },
+    async classStarsFor(classId) { return rpc('teacher_class_stars', { p_class_id: classId }); },
     async pausedClasses() {
       const [rows, klassen] = await Promise.all([sb.from('classroom_state').select('class_id, paused'), sb.from('classes').select('id')]);
       const stand = new Map(must(rows).map((r) => [r.class_id, r.paused]));

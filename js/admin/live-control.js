@@ -2,6 +2,7 @@
 import { icon } from '../core/icons.js';
 import { esc, guard } from '../core/ui.js';
 import { LESSEN } from '../data/lessen/index.js';
+import { maakSamen } from './samen.js';
 import { arcadeFreeNow } from '../core/sync-adapter.js';
 
 const FASES = [
@@ -56,9 +57,11 @@ export async function renderLive(root, sync, toast) {
           <button type="button" class="btn btn--ghost" data-arcade="0">Stop speeltijd</button>
         </div>
       </section>
-    </div>`;
+    </div>
+    <div class="adm-live adm-samen"></div>`;
 
   const $ = (s) => root.querySelector(s);
+  const samen = maakSamen($('.adm-samen'), sync, toast, { scope: () => scope, state: () => state, set: (p, m) => set(p, m) });
 
   const paint = () => {
     const paused = Boolean(state.paused);
@@ -73,6 +76,8 @@ export async function renderLive(root, sync, toast) {
     $('[data-field="home"]').disabled = Boolean(state.soundLocked);
     $('[data-field="lesson"]').value = state.activeLesson || '';
     paintArcade();
+    $('.adm-samen').hidden = !state.samen;
+    if (state.samen) samen.verf();
     $('.adm-phases').hidden = !state.activeLesson;
     root.querySelectorAll('.adm-phase').forEach((b) => {
       b.setAttribute('aria-pressed', String(state.lessonPhase === b.dataset.phase));
@@ -136,5 +141,5 @@ export async function renderLive(root, sync, toast) {
 
   subscribe();
   paint(); paintChips();
-  return () => { stop?.(); clearInterval(arcadeTick); };
+  return () => { samen.stop(); stop?.(); clearInterval(arcadeTick); };
 }

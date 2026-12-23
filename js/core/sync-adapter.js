@@ -18,8 +18,16 @@
 //     arcadeRound()                              -> { free, coins } | { error: 'te_weinig_munten', coins }   15 munten, gratis tijdens speeltijd
 //
 //   Live klasstatus (leerling en docent)
-//     getClassroomState(classId)                 -> { paused, pauseMessage, soundLocked, homeModeAllowed, activeLesson, lessonPhase, arcadeUntil }
+//     getClassroomState(classId)                 -> { paused, pauseMessage, soundLocked, homeModeAllowed, activeLesson, lessonPhase, arcadeUntil,
+//                                                     poll: { id, vraag, links, rechts } | null, goal: { start, doel, tekst } | null }
 //     subscribeClassroomState(classId, cb)       -> unsubscribe()
+//
+//   Samen met de klas
+//     vote({ pollId, value })                    -> { ok } | { error: 'stelling_dicht' }   value 0 t/m 100
+//     classStars()                               -> number   sterren van de hele klas samen
+//     pollVotes(classId | null, pollId)          -> number[]   (docent) alleen de waarden, geen namen
+//     clearVotes(classId | null)                 (docent)
+//     classStarsFor(classId)                     -> number   (docent)
 //
 //   Docent (Fase 2: beheerderspaneel)
 //     teacherLogin({ email, password }) / teacherLogout() / isTeacher()
@@ -73,5 +81,9 @@ export function mergeClassroomState(globalRow, classRow) {
     activeLesson: row.active_lesson ?? row.activeLesson ?? null,
     lessonPhase: row.lesson_phase ?? row.lessonPhase ?? null,
     arcadeUntil: row.arcade_until ?? row.arcadeUntil ?? null,
+    poll: row.poll ?? null,
+    goal: row.goal ?? null,
+    // Kent de database stelling en klasdoel al? Zo niet (schema.sql nog niet bijgewerkt), dan verbergt het beheerpaneel ze.
+    samen: 'poll' in row || !('pause_message' in row),
   };
 }

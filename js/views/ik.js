@@ -13,7 +13,8 @@ export function renderIk(root, student) {
   const have = new Set(student.badges || []);
   const prog = student.progress || [];
   const stars = prog.reduce((s, p) => s + (p.stars || 0), 0);
-  const gespeeld = new Set(prog.map((p) => p.moduleId)).size;
+  const spelIds = new Set(MODULES.map((m) => m.id));
+  const gespeeld = new Set(prog.map((p) => p.moduleId).filter((id) => spelIds.has(id))).size;
   const unlocks = ITEMS.filter((i) => i.level).reduce((m, i) => m.set(i.level, [...(m.get(i.level) || []), i]), new Map());
   const pad = Array.from({ length: 6 }, (_, k) => lv.level - 1 + k).filter((n) => n >= 1);
 

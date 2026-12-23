@@ -1,6 +1,8 @@
 // Cover-art voor games: kleine vector-scènes, zodat elke game er in de speelhal uitziet als een echte game.
 // Geen afbeeldingen van buiten, alles is SVG. Nieuwe game? Voeg een scène toe in SCENES (of hij krijgt de standaard).
 
+import { PALET2, SCENES2 } from './covers-ontdek.js';
+
 const PALET = {
   'strafschop-script': ['#1f7a4a', '#0b2e1c', '#c6f432'],
   'clubsite-studio':   ['#2f6bff', '#10173d', '#3ddcff'],
@@ -119,7 +121,7 @@ const DEFAULT = (a) => [...Array(6)].map((_, i) => `<circle cx="${50 + i * 44}" 
 let n = 0;
 /** SVG-cover voor een module. `soon` maakt hem grijs (nog in aanbouw). */
 export function coverSVG(id, { soon = false } = {}) {
-  const [c1, c2, a] = PALET[id] || ['#7c5cff', '#16182e', '#3ddcff'];
+  const [c1, c2, a] = PALET[id] || PALET2[id] || ['#7c5cff', '#16182e', '#3ddcff'];
   const k = `cv${n++}`;
   return `<svg class="cover${soon ? ' cover--soon' : ''}" viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
     <defs>
@@ -128,6 +130,6 @@ export function coverSVG(id, { soon = false } = {}) {
       <radialGradient id="${k}g" cx=".75" cy=".2" r=".7"><stop offset="0" stop-color="#fff" stop-opacity=".25"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
     </defs>
     <rect width="320" height="180" fill="url(#${k})"/><rect width="320" height="180" fill="url(#${k}g)"/>
-    ${(SCENES[id] || DEFAULT)(a)}
+    ${(SCENES[id] || SCENES2[id] || DEFAULT)(a)}
   </svg>`;
 }

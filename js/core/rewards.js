@@ -4,6 +4,7 @@ import { currentStudent, refresh } from './session.js';
 import { levelInfo, earnedBadges, BADGES } from './xp.js';
 import { feedback } from './feedback.js';
 import { audio } from './audio.js';
+import { LOOTBOX_PRIJS } from './catalog.js';
 import { flyCoins, levelUpCard } from './celebrate.js';
 
 export async function recordResult(moduleId, level, result) {
@@ -19,7 +20,8 @@ export async function recordResult(moduleId, level, result) {
   const coins = (res?.after?.coins ?? 0) - (before.coins ?? 0);
   if (coins > 0) {
     flyCoins(coins, res.after.coins);
-    feedback.coach(`+${coins} munten. Bij 100 munten kun je een lootbox openen.`, { type: 'goed', ms: 5000 });
+    // De munten vliegen al zichtbaar naar boven. Alleen iets zeggen als er net een lootbox klaarstaat.
+    if ((before.coins ?? 0) < LOOTBOX_PRIJS && res.after.coins >= LOOTBOX_PRIJS) feedback.coach(`Je hebt ${res.after.coins} munten. Er staat een lootbox voor je klaar.`, { type: 'goed', ms: 5000 });
   }
   return res;
 }
