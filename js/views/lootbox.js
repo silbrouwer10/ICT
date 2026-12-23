@@ -46,7 +46,6 @@ export function renderLootbox(root) {
         <div class="lootbox__crate">${crateSVG()}</div>
         <div class="lootbox__reveal" aria-live="polite" hidden></div>
         <div class="lootbox__bar">
-          <p class="coins-pill">${icon('coins', { size: 18 })} <b data-coins>${student.coins || 0}</b> munten</p>
           <button type="button" class="btn btn--primary btn--lg" data-act="open">${icon('gift', { size: 20 })} Open voor ${LOOTBOX_PRIJS} munten</button>
           <p class="lootbox__need"></p>
         </div>
@@ -65,7 +64,6 @@ export function renderLootbox(root) {
         <ul class="lootbox__earn">
           <li>${icon('zap', { size: 16 })} Elke XP uit een missie is ook 1 munt.</li>
           <li>${icon('clipboard-check', { size: 16 })} Exit-ticket ingevuld: 25 munten per les.</li>
-          <li>${icon('shield-check', { size: 16 })} Munten zijn niet te kopen. Je verdient ze alleen door te spelen.</li>
         </ul>
       </aside>
     </section>`;
@@ -78,7 +76,6 @@ export function renderLootbox(root) {
 
   const paintCoins = () => {
     const c = student.coins || 0;
-    root.querySelector('[data-coins]').textContent = c;
     const short = LOOTBOX_PRIJS - c;
     openBtn.setAttribute('aria-disabled', String(short > 0));
     need.textContent = short > 0 ? `Nog ${short} munten nodig. Speel een missie of vul je exit-ticket in.` : '';

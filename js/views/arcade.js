@@ -24,9 +24,10 @@ export function renderArcade(root) {
   let session = null;       // lopende game
   let ticker = 0;
 
+  // Alleen tonen als er iets bijzonders is: speeltijd loopt. De prijs staat al op elke knop.
   const statusPill = () => access.free
-    ? `<span class="arc-pill arc-pill--free">${icon('timer', { size: 16 })} Speeltijd: nog <b data-left>${mmss(new Date(access.until) - Date.now())}</b> gratis</span>`
-    : `<span class="arc-pill">${icon('coins', { size: 16 })} Een rondje kost <b>${access.price}</b> munten. Je hebt er <b>${currentStudent()?.coins || 0}</b>.</span>`;
+    ? `<span class="arc-pill arc-pill--free">${icon('timer', { size: 16 })} Speeltijd: nog <b data-left>${mmss(new Date(access.until) - Date.now())}</b> gratis</span>` : '';
+  const kost = () => `${icon('coins', { size: 16 })} ${access.price}`;
 
   function renderLock() {
     const ls = access.lesson;
@@ -53,9 +54,8 @@ export function renderArcade(root) {
     root.innerHTML = `
       <header class="page-head arc-head">
         <div>
-          <span class="eyebrow">Arcade</span>
-          <h1>Kort, snel en slim</h1>
-          <p class="page-head__sub">Elk rondje duurt een minuut. Geen XP, wel je eigen record.</p>
+          <h1>Arcade</h1>
+          <p class="page-head__sub">Eén minuut per rondje. Hoe hoog kom jij?</p>
         </div>
         ${statusPill()}
       </header>
@@ -70,8 +70,8 @@ export function renderArcade(root) {
               <h2>${esc(g.titel)}</h2>
               <p>${esc(g.tagline)}</p>
               <div class="arc-card__foot">
-                <span class="arc-card__best">${icon('trophy', { size: 16 })} ${best ? `Record <b>${best}</b>` : 'Nog geen record'}</span>
-                <button type="button" class="btn btn--primary" data-play="${g.id}">${icon('play', { size: 18 })} ${access.free ? 'Speel gratis' : `Speel · ${access.price}`}</button>
+                <span class="arc-card__best">${best ? `${icon('trophy', { size: 16 })} Record <b>${best}</b>` : ''}</span>
+                <button type="button" class="btn btn--primary" data-play="${g.id}" ${access.free || (currentStudent()?.coins || 0) >= access.price ? '' : 'aria-disabled="true"'}>${access.free ? `${icon('play', { size: 18 })} Speel gratis` : `Speel ${kost()}`}</button>
               </div>
             </div>
           </article>`;
@@ -85,6 +85,7 @@ export function renderArcade(root) {
     if (!g) return;
     access = arcadeAccess(classroomState(), currentStudent());
     if (!access.open) { renderLock(); return; }
+    if (!access.free && (currentStudent()?.coins || 0) < access.price) { feedback.hint(`Een rondje kost ${access.price} munten. Die verdien je met lessen en spellen.`); return; }
     const sync = await getSync();
     let res;
     try { res = await sync.arcadeRound(); } catch { feedback.hint('Dat lukte niet. Check je wifi en probeer het nog een keer.'); return; }
@@ -147,7 +148,7 @@ export function renderArcade(root) {
         ${r.tips?.length ? `<div class="arc-result__tips"><b>${icon('sparkles', { size: 16 })} Wat je kunt meenemen</b>${r.tips.map((x) => `<p>${esc(x)}</p>`).join('')}</div>` : ''}
         ${rondes >= 4 ? '<p class="arc-result__rest">Je hebt vandaag al een paar rondjes gespeeld. Even iets anders doen is ook goed.</p>' : ''}
         <div class="arc-result__btns">
-          ${access.open ? `<button type="button" class="btn btn--primary btn--lg" data-again>${icon('rotate-ccw', { size: 18 })} Nog een rondje${access.free ? ' (gratis)' : ` · ${access.price}`}</button>` : ''}
+          ${access.open ? `<button type="button" class="btn btn--primary btn--lg" data-again>${icon('rotate-ccw', { size: 18 })} Nog een rondje ${access.free ? '' : kost()}</button>` : ''}
           <button type="button" class="btn btn--lg" data-lobby>Terug naar de arcade</button>
         </div>
       </section>`;

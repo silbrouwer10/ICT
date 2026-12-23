@@ -1,4 +1,4 @@
-// Beheerderspaneel: docentlogin en navigatie tussen Live, Klassen, Exit-tickets en Export.
+// Beheerderspaneel: docentlogin en navigatie tussen Live, Klassen, Exit-tickets, Lesstof en Export.
 import { initTheme, toggleTheme } from '../core/theme.js';
 import { getSync } from '../core/sync-adapter.js';
 import { icon } from '../core/icons.js';
@@ -6,6 +6,7 @@ import { esc, guard } from '../core/ui.js';
 import { renderLive } from './live-control.js';
 import { renderKlassen } from './klassen.js';
 import { renderInbox } from './exit-inbox.js';
+import { renderLesstof } from './lesstof.js';
 import { renderExport } from './export.js';
 
 initTheme();
@@ -17,6 +18,7 @@ const TABS = [
   { id: 'live', label: 'Live', icoon: 'radar', render: renderLive },
   { id: 'klassen', label: 'Klassen', icoon: 'user-round', render: renderKlassen },
   { id: 'inbox', label: 'Exit-tickets', icoon: 'clipboard-check', render: renderInbox },
+  { id: 'lesstof', label: 'Lesstof', icoon: 'book-open', render: renderLesstof },
   { id: 'export', label: 'Export', icoon: 'layout-grid', render: renderExport },
 ];
 
@@ -68,7 +70,7 @@ async function showPanel() {
         ${TABS.map((t) => `<a href="#${t.id}" class="adm-tab" aria-current="${t.id === current.id ? 'page' : 'false'}">${icon(t.icoon, { size: 18 })}<span>${t.label}</span></a>`).join('')}
       </nav>
       <div class="adm-top__right">
-        <span class="adm-mode">${sync.mode === 'local' ? 'Demo-modus' : 'Supabase'}</span>
+        ${sync.mode === 'local' ? '<span class="adm-mode">Demo-modus</span>' : ''}
         <button class="btn btn--icon" data-act="theme">${icon('sun', { label: 'Thema wisselen' })}</button>
         <button class="btn btn--icon" data-act="logout">${icon('log-out', { label: 'Uitloggen' })}</button>
       </div>

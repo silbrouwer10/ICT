@@ -3,9 +3,6 @@
 .les__head { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--s-4); flex-wrap: wrap; }
 .les__head h1 { font-size: clamp(1.8rem, 4vw, 2.6rem); line-height: 1.05; }
 .les__head .eyebrow { color: var(--les); }
-.les__fases { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; margin: 0; padding: 0; }
-.les__fases li { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: var(--r-pill); font: 600 var(--fs-xs) var(--font-body);
-  color: var(--f); background: color-mix(in srgb, var(--f) 12%, var(--surface-1)); border: 1px solid color-mix(in srgb, var(--f) 35%, transparent); }
 
 .les__goals { border-radius: var(--r-md); background: var(--surface-1); border: 1px solid var(--line); padding: 0 var(--s-4); }
 .les__goals summary { display: flex; align-items: center; gap: 8px; min-height: 48px; cursor: pointer; font-weight: 600; color: var(--text-dim); list-style: none; }
@@ -24,7 +21,6 @@
 .les-node__dot { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--surface-1); border: 2px solid var(--line-strong); color: var(--text-faint);
   transition: transform var(--t-med) var(--ease-spring), background var(--t-fast), border-color var(--t-fast); }
 .les-node__txt { display: grid; font-size: var(--fs-xs); line-height: 1.25; max-width: 120px; }
-.les-node__txt small { font: 600 10px var(--font-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--text-faint); }
 .les-node.is-open .les-node__dot { border-color: var(--les); color: var(--les); }
 .les-node.is-done .les-node__dot { background: var(--c-volt); border-color: var(--c-volt); color: #0a0c16; }
 .les-node.is-current .les-node__dot { transform: scale(1.14); border-color: var(--les); background: color-mix(in srgb, var(--les) 24%, var(--surface-1)); color: var(--text); box-shadow: 0 0 0 6px color-mix(in srgb, var(--les) 18%, transparent); }
@@ -228,3 +224,6 @@
 .kraak__out { font-weight: 600; min-height: 1.5em; }
 .kraak__try { display: flex; flex-wrap: wrap; gap: 6px; }
 .kraak__try .chip { font-family: var(--font-mono); font-size: var(--fs-xs); }
+
+/* Eén knop tegelijk: 'Volgende stap' verschijnt pas als de stap klaar is. */
+.les-step__foot [data-act='next']:disabled { visibility: hidden; }

@@ -67,7 +67,6 @@ export async function renderLesson(root, lessonId) {
           <span class="eyebrow">${esc(lesson.periode || 'Les')}</span>
           <h1>${esc(lesson.titel)}</h1>
         </div>
-        <ol class="les__fases" aria-label="De vier fases van elke les">${Object.values(FASES).map((f) => `<li style="--f: var(${f.kleur})">${icon(f.ic, { size: 16 })}<span>${f.label}</span></li>`).join('')}</ol>
       </header>
       <details class="les__goals">
         <summary>${icon('target', { size: 18 })} Na deze les kun je…</summary>
@@ -100,11 +99,11 @@ export async function renderLesson(root, lessonId) {
         ${first ? `<span class="les-node__fase">${FASES[f].label}</span>` : ''}
         <button type="button" data-i="${i}" ${state === 'locked' ? 'disabled' : ''} aria-label="Stap ${i + 1}: ${esc(s.titel)}${done.has(i) ? ' (klaar)' : ''}">
           <span class="les-node__dot">${done.has(i) ? icon('check', { size: 18 }) : icon(t.ic, { size: 18 })}</span>
-          <span class="les-node__txt"><small>${esc(t.label)}</small>${esc(s.titel)}</span>
+          <span class="les-node__txt">${esc(s.titel)}</span>
         </button></li>`;
     }).join('') + `<li class="les-node les-node--end is-${open >= total ? 'open' : 'locked'} ${current === total ? 'is-current' : ''}">
         <button type="button" data-i="${total}" ${open >= total ? '' : 'disabled'} aria-label="Klaar: exit-ticket">
-          <span class="les-node__dot">${icon('trophy', { size: 18 })}</span><span class="les-node__txt"><small>Einde</small>Klaar</span>
+          <span class="les-node__dot">${icon('trophy', { size: 18 })}</span><span class="les-node__txt">Klaar</span>
         </button></li>`;
     routeEl.style.setProperty('--pct', `${(done.size / total) * 100}%`);
     routeEl.querySelector('.is-current')?.scrollIntoView?.({ block: 'nearest', inline: 'center', behavior: 'smooth' });
@@ -125,7 +124,7 @@ export async function renderLesson(root, lessonId) {
     stepEl.innerHTML = `
       <div class="les-step__top">
         <span class="les-step__n" style="color: var(${FASES[faseOf(s)].kleur})">${FASES[faseOf(s)].label} · stap ${i + 1} van ${total}</span>
-        <span class="les-step__type">${icon(t.ic, { size: 16 })} ${esc(t.label)}${s.minuten ? ` · ${s.minuten} min` : ''}</span>
+        <span class="les-step__type">${s.minuten ? `${icon('timer', { size: 16 })} ${s.minuten} min` : ''}</span>
       </div>
       <h2>${esc(s.titel)}</h2>
       ${s.opdracht ? `<p class="les-step__task">${esc(s.opdracht)}</p>` : ''}

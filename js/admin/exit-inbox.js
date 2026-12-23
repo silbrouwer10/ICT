@@ -5,6 +5,7 @@ import { LESSEN } from '../data/lessen/index.js';
 import { moduleById } from '../data/module-register.js';
 import { f, fmtDate } from './util.js';
 
+const lesNaam = (id) => { const l = LESSEN.find((x) => x.id === id); return l ? `Les ${Number(id.replace(/\D/g, ''))} · ${l.titel}` : id; };
 const MOOD = ['', 'Lastig', 'Ging wel', 'Oké', 'Goed', 'Top'];
 
 export async function renderInbox(root, sync) {
@@ -12,7 +13,9 @@ export async function renderInbox(root, sync) {
   const classes = data.classes.filter((c) => c.status !== 'archived');
   const lessonIds = [...new Set([...LESSEN.map((l) => l.id), ...data.exitTickets.map((t) => f(t, 'lessonId'))])].sort();
   let cls = classes[0]?.id || '';
-  let les = lessonIds[lessonIds.length - 1] || '';
+  // Begin bij de les die nu loopt, anders bij de les met het nieuwste ticket.
+  const newest = [...data.exitTickets].sort((a, b) => String(f(b, 'createdAt')).localeCompare(String(f(a, 'createdAt'))))[0];
+  let les = (await sync.getClassroomState(cls || null))?.activeLesson || (newest && f(newest, 'lessonId')) || lessonIds[0] || '';
 
   const draw = () => {
     const students = data.students.filter((s) => f(s, 'classId') === cls && s.status === 'active');
@@ -33,7 +36,7 @@ export async function renderInbox(root, sync) {
     root.innerHTML = `
       <div class="adm-row adm-filters">
         <select class="field" data-f="cls">${classes.map((c) => `<option value="${esc(c.id)}" ${c.id === cls ? 'selected' : ''}>${esc(c.code)}</option>`).join('')}</select>
-        <select class="field" data-f="les">${lessonIds.map((l) => `<option ${l === les ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>
+        <select class="field" data-f="les">${lessonIds.map((l) => `<option value="${esc(l)}" ${l === les ? 'selected' : ''}>${esc(lesNaam(l))}</option>`).join('')}</select>
         <button class="btn btn--ghost" data-act="refresh">${icon('arrow-right', { size: 16 })} Vernieuwen</button>
       </div>
       <div class="adm-kpis">
@@ -57,7 +60,7 @@ export async function renderInbox(root, sync) {
         </section>
         <section class="adm-card">
           <h2>Nog niet ingeleverd</h2>
-          <div class="adm-tags">${missing.map((s) => `<span class="tag">${esc(s.pseudonym)}</span>`).join('') || '<span class="adm-muted">Iedereen heeft ingeleverd.</span>'}</div>
+          <div class="adm-tags">${missing.map((s) => `<span class="tag">${esc(s.pseudonym)}</span>`).join('') || `<span class="adm-muted">${students.length ? 'Iedereen heeft ingeleverd.' : 'Nog geen leerlingen in deze klas.'}</span>`}</div>
         </section>
         <section class="adm-card">
           <h2>Loopt vast</h2>

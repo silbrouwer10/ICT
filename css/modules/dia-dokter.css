@@ -1,0 +1,48 @@
+/* Dia Dokter */
+.dd-zaal { position: relative; display: grid; place-items: center; padding: var(--s-4); border-radius: var(--r-lg); background: radial-gradient(120% 90% at 50% 0, #2a2f55, #0d1022); overflow: hidden; }
+.dd-scherm { width: min(100%, 760px); transition: transform .6s var(--ease-out), filter .6s; container-type: inline-size; }
+.is-achterin .dd-scherm { transform: scale(.42) translateY(-20%); filter: blur(.5px) brightness(.92); }
+.dd-hoofden { position: absolute; inset: auto 0 -8px; display: flex; justify-content: space-around; }
+.dd-hoofden i { width: 84px; height: 96px; border-radius: 44px 44px 20px 20px; background: #05070f; box-shadow: inset 0 4px 0 rgba(255, 255, 255, .06); transform: translateY(calc((var(--i) - 3) * (var(--i) - 3) * 2px)); }
+.dd-dia { position: relative; aspect-ratio: 16 / 9; background: #fdfdff; color: #1a1d33; border-radius: 8px; overflow: hidden; box-shadow: 0 24px 60px -20px rgba(0, 0, 0, .8); }
+.dd-dia button { font: inherit; color: inherit; cursor: pointer; background: none; border: 0; }
+.dd-dia > * { position: absolute; margin: 0; padding: 0; text-align: left; border-radius: 8px; }
+.dd-dia > button:hover:not(.dd-achter), .dd-dia > button.is-gekozen { outline: 3px solid #7c5cff; outline-offset: 4px; }
+.dd-achter { inset: 0; border-radius: 0 !important; }
+.dd-achter:hover, .dd-achter.is-gekozen { box-shadow: inset 0 0 0 4px #7c5cff; }
+.dd-titel { left: 6%; top: 8%; width: 88%; font: 700 5.2cqw/1.1 var(--font-display) !important; color: #2c1f8f !important; }
+.dd-punten { left: 6%; top: 30%; width: 50%; min-height: 50%; display: grid; gap: 2.4cqw; align-content: start; font: 600 3.3cqw/1.25 var(--font-body) !important; }
+.dd-punten span { display: block; padding-left: 3cqw; position: relative; }
+.dd-punten span::before { content: ''; position: absolute; left: 0; top: .45em; width: 1.2cqw; height: 1.2cqw; border-radius: 50%; background: #7c5cff; }
+.dd-beeld { right: 6%; top: 30%; width: 34%; height: 50%; overflow: visible; }
+.dd-beeld svg { width: 100%; height: 100%; display: block; border-radius: 8px; }
+.dd-beeld small { display: block; font-size: max(9px, 1.5cqw); color: #555a78; padding-top: 4px; }
+/* klachten */
+.dd-titel.z-klein { font-size: 1.9cqw !important; } .dd-punten.z-klein { font-size: 1.35cqw !important; }
+.dd-titel.z-flets, .dd-punten.z-flets { color: #dcdcec !important; }
+.dd-punten.z-veel { font-size: 2.1cqw !important; font-weight: 400 !important; gap: 1cqw; }
+.dd-beeld.z-rek { width: 38%; height: 20%; top: 44%; } .dd-beeld.z-scheef { transform: rotate(-9deg) translate(-4%, 14%); } .dd-punten.z-scheef { transform: rotate(4deg) translate(6%, -6%); }
+.dd-dia.z-druk { background: repeating-conic-gradient(from 20deg, #ffe600 0 12deg, #ff8ad8 12deg 24deg, #7de8ff 24deg 36deg); }
+.dd-sticker { left: 38%; bottom: 3%; width: 34%; height: 24%; display: flex !important; }
+.dd-sticker svg { width: 33%; animation: dd-wiebel .8s ease-in-out infinite alternate; animation-delay: calc(var(--i) * -.25s); }
+@keyframes dd-wiebel { from { transform: rotate(-16deg); } to { transform: rotate(16deg) translateY(-8%); } }
+.dd-dia.is-beter { animation: dd-beter .8s var(--ease-out); }
+@keyframes dd-beter { 40% { box-shadow: 0 0 0 10px rgba(198, 244, 50, .6), 0 0 90px rgba(198, 244, 50, .7); transform: scale(1.02); } }
+.dd-pols { display: inline-flex; align-items: center; gap: 10px; font: 600 var(--fs-sm) var(--font-mono); color: color-mix(in srgb, var(--c-volt) calc(var(--v) * 100%), var(--c-coral)); }
+.dd-pols svg { width: 96px; stroke-dasharray: 200; animation: dd-pols 1.6s linear infinite; }
+@keyframes dd-pols { from { stroke-dashoffset: 200; } to { stroke-dashoffset: -200; } }
+.dd-kast { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+.dd-kast button { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 0 14px; border-radius: 14px; border: 1px solid var(--line-strong); background: var(--surface-2); color: var(--text); cursor: pointer; font: 600 var(--fs-sm) var(--font-body); text-align: left; transition: transform var(--t-fast) var(--ease-spring), border-color var(--t-fast); }
+.dd-kast button svg { color: var(--c-cyan); flex: none; } .dd-kast button:hover { transform: translateY(-2px); border-color: var(--c-violet); }
+.dd-kast .wacht { opacity: .6; }
+/* master */
+.dd-schrap { display: grid; gap: var(--s-3); padding: var(--s-4); border-radius: var(--r-lg); background: #fdfdff; color: #1a1d33; }
+.dd-schrap h4 { font: 700 var(--fs-lg) var(--font-display); color: #2c1f8f; }
+.dd-punt { display: flex; gap: var(--s-3); align-items: center; justify-content: space-between; padding: 6px 10px; border-left: 4px solid #ff6b6b; border-radius: 4px; background: #f3f3fb; }
+.dd-punt.ok { border-color: #6f9900; } .dd-punt p { margin: 0; } .dd-punt .gk-label { flex: none; color: #555a78; }
+.dd-punt button { min-height: 40px; padding: 0 6px; border: 0; border-radius: 6px; background: none; color: inherit; font: 500 var(--fs-md) var(--font-body); cursor: pointer; }
+.dd-punt button:hover { background: #dcd5ff; } .dd-punt button[aria-pressed='true'] { opacity: .32; text-decoration: line-through; text-decoration-thickness: 2px; }
+.dd-twee { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-4); } @media (max-width: 760px) { .dd-twee { grid-template-columns: 1fr; } }
+.dd-twee > div { display: grid; gap: 8px; align-content: start; }
+.dd-klein { background: #fdfdff; color: #1a1d33; border-radius: 8px; padding: 18px 22px; aspect-ratio: 16 / 9; overflow: hidden; } .dd-klein b { font: 700 20px var(--font-display); color: #2c1f8f; } .dd-klein ul { padding-left: 1.1em; display: grid; gap: 8px; font-weight: 600; }
+.dd-notes { padding: 16px; border-radius: 8px; background: var(--surface-2); color: var(--text-dim); font-size: var(--fs-sm); border: 1px dashed var(--line-strong); }

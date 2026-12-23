@@ -132,3 +132,12 @@
 
 .adm-live .adm-arcade { grid-column: 1 / -1; }
 .adm-arcade__btns { display: flex; flex-wrap: wrap; gap: var(--s-3); margin-top: var(--s-3); }
+
+/* Lesstof: kerndoelen met de spellen en lessen die erbij horen */
+.adm-stof { margin-top: var(--s-4); }
+.adm-stof h2 small { color: var(--text-dim); font-weight: 500; font-size: var(--fs-sm); margin-left: 6px; }
+.adm-stof__list { list-style: none; margin: 0; padding: 0; }
+.adm-stof__list li { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: var(--s-4); align-items: center; padding: 12px 0; border-top: 1px solid var(--line); font-size: var(--fs-sm); }
+.adm-stof__list li.is-leeg .adm-stof__doel { color: var(--text-dim); }
+.tag--game { color: var(--c-violet); border-color: color-mix(in srgb, var(--c-violet) 45%, transparent); }
+@media (max-width: 760px) { .adm-stof__list li { grid-template-columns: 1fr; gap: 6px; } }

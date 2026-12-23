@@ -8,6 +8,9 @@ const PALET = {
   'feed-fabriek':      ['#ff6b6b', '#3a0f2a', '#ffb547'],
   'bronjacht':         ['#0f5a63', '#071a20', '#7af0c8'],
   'train-je-model':    ['#d9620b', '#2a1203', '#ffd76a'],
+  'mappen-mayhem':     ['#7a4cff', '#150d3a', '#ffb547'],
+  'opmaak-atelier':    ['#2b63d9', '#0d1b45', '#c6f432'],
+  'dia-dokter':        ['#0f9b8e', '#06282c', '#ff8a8a'],
   'pakketpost':        ['#1279b8', '#061826', '#3ddcff'],
 };
 
@@ -51,6 +54,19 @@ const SCENES = {
     for (const [x, ys] of L) for (const y of ys) s += `<circle cx="${x}" cy="${y}" r="11" fill="${x === 160 ? a : '#fff'}" opacity="${x === 160 ? 1 : 0.85}" class="cv-pulse"/>`;
     return s;
   },
+  'mappen-mayhem': (a) => `
+    ${[[70, 46, -14], [230, 40, 12], [262, 104, -8], [46, 112, 10]].map(([x, y, r], i) => `<g transform="translate(${x} ${y}) rotate(${r})"><path class="cv-float" style="animation-delay:${i * 0.35}s" d="M-15-20h20l10 10v30h-30z" fill="#fff" opacity=".88"/></g>`).join('')}
+    <path d="M98 66h44l12 14h72a8 8 0 0 1 8 8v64a8 8 0 0 1-8 8H98a8 8 0 0 1-8-8V74a8 8 0 0 1 8-8z" fill="${a}"/><path d="M84 96h158l-12 58a8 8 0 0 1-8 6H100a8 8 0 0 1-8-6z" fill="#ffd08a"/>`,
+  'opmaak-atelier': (a) => `
+    <g class="cv-float"><rect x="98" y="22" width="124" height="150" rx="8" fill="#fff"/><rect x="114" y="38" width="80" height="14" rx="4" fill="#3b2bb0"/>
+    ${[62, 74, 86].map((y, i) => `<rect x="114" y="${y}" width="${92 - i * 14}" height="6" rx="3" fill="#b9bfd8"/>`).join('')}<rect x="114" y="102" width="54" height="10" rx="4" fill="#7c5cff"/>
+    ${[122, 136, 150].map((y) => `<circle cx="118" cy="${y + 3}" r="3.5" fill="#7c5cff"/><rect x="128" y="${y}" width="70" height="6" rx="3" fill="#b9bfd8"/>`).join('')}</g>
+    <g font-family="Space Grotesk, sans-serif" font-weight="700" fill="${a}"><text x="38" y="86" font-size="46">B</text><text x="252" y="134" font-size="46" font-style="italic">I</text></g>`,
+  'dia-dokter': (a) => `
+    <rect x="66" y="28" width="188" height="110" rx="10" fill="#fff"/><rect x="82" y="44" width="96" height="12" rx="4" fill="#2c1f8f"/>
+    ${[68, 84, 100].map((y) => `<circle cx="86" cy="${y + 4}" r="4" fill="${a}"/><rect x="96" y="${y}" width="58" height="8" rx="4" fill="#c4c9de"/>`).join('')}<rect x="178" y="66" width="60" height="50" rx="6" fill="#bfe8e2"/><path d="m178 116 22-26 14 14 10-8 14 20z" fill="#0f9b8e"/>
+    <path d="M160 138v18M130 160h60" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".7"/>
+    <g class="cv-float"><circle cx="258" cy="130" r="28" fill="${a}"/><path d="M258 114v32M242 130h32" stroke="#fff" stroke-width="9" stroke-linecap="round"/></g>`,
   'pakketpost': (a) => `
     <path d="M30 140C90 60 140 160 200 90S290 60 300 40" stroke="#fff" stroke-opacity=".25" stroke-width="4" fill="none" stroke-dasharray="2 10" stroke-linecap="round"/>
     ${[[30, 140], [118, 112], [200, 90], [300, 40]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="10" fill="#0b2a3f" stroke="${a}" stroke-width="3"/>`).join('')}

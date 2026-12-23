@@ -1,0 +1,37 @@
+/* Opmaak Atelier */
+.oa-lint { display: flex; flex-wrap: wrap; gap: 0; padding: 8px 4px 6px; border-radius: var(--r-md); background: var(--surface-2); border: 1px solid var(--line); }
+.oa-groep { display: grid; gap: 4px; justify-items: center; padding: 0 10px; border-right: 1px solid var(--line); }
+.oa-groep:last-child { border-right: 0; }
+.oa-groep > div { display: flex; gap: 4px; flex-wrap: wrap; }
+.oa-groep small, .oa-acties small { font-size: 11px; color: var(--text-faint); }
+.oa-lint button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 48px; min-height: 48px; border-radius: 10px; border: 1px solid transparent; background: none; color: var(--text); cursor: pointer; font: 600 var(--fs-sm) var(--font-body); }
+.oa-lint button.breed { padding: 0 12px; }
+.oa-lint button:hover { background: var(--surface-3); }
+.oa-lint button[aria-pressed='true'] { background: color-mix(in srgb, var(--c-violet) 26%, transparent); border-color: var(--c-violet); }
+.oa-acties { display: grid; justify-items: center; align-content: center; margin-left: auto; padding: 0 16px; }
+.oa-acties b { font: 700 var(--fs-lg) var(--font-mono); color: var(--c-amber); }
+.oa-vellen { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-4); }
+.oa-vellen figure { margin: 0; display: grid; gap: 8px; align-content: start; min-width: 0; }
+.oa-vellen--master { grid-template-columns: minmax(240px, .8fr) 1.2fr; }
+@media (max-width: 760px) { .oa-vellen, .oa-vellen--master { grid-template-columns: 1fr; } }
+/* Papier blijft wit, ook in donkere modus: zo ziet Word er ook uit. */
+.oa-doc { background: #fff; border: 1px solid #d9dcec; color: #1c1f33; border-radius: 6px; padding: 26px 24px; box-shadow: 0 18px 40px -24px rgba(0, 0, 0, .7); font-family: var(--font-body); }
+.oa-r { display: flex; gap: 10px; width: 100%; padding: 4px 8px; border: 2px solid transparent; border-radius: 6px; background: none; color: inherit; font: 400 15px/1.45 var(--font-body); text-align: left; }
+button.oa-r { cursor: pointer; min-height: 40px; align-items: center; }
+button.oa-r:hover { background: #eef0fb; }
+button.oa-r[aria-pressed='true'] { background: #dcd5ff; border-color: #7c5cff; }
+.oa-r.is-mis { border-color: #ff6b6b; }
+.oa-r--k1 { font: 700 25px/1.2 var(--font-display); color: #3b2bb0; padding-block: 8px; }
+.oa-r--k2 { font: 700 18px/1.3 var(--font-display); color: #4f3dd0; margin-top: 8px; }
+.oa-r.is-b { font-weight: 700; } .oa-r.is-i { font-style: italic; }
+.oa-l--c { justify-content: center; text-align: center; } .oa-l--r { justify-content: flex-end; text-align: right; }
+.oa-r.is-lijst { padding-left: 26px; }
+.oa-m { font-style: normal; min-width: 16px; color: #4f3dd0; font-weight: 700; }
+.oa-toc__r { display: flex; align-items: baseline; gap: 8px; padding: 5px 0; font-size: 15px; animation: gk-pop .3s var(--ease-spring) both; }
+.oa-toc__r i { flex: 1; border-bottom: 2px dotted #b6bad2; }
+.oa-toc__r--k1 { font-weight: 700; } .oa-toc__r--k2 { padding-left: 16px; }
+.oa-leeg { color: #6d7192; }
+.oa-eisen { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 8px; font-size: var(--fs-sm); color: var(--text-dim); }
+.oa-eisen li { display: flex; gap: 8px; align-items: center; }
+.oa-eisen li svg { color: var(--c-coral); flex: none; }
+.oa-eisen li.ok { color: var(--text); } .oa-eisen li.ok svg { color: var(--c-volt); }

@@ -36,16 +36,14 @@ export function renderStijl(root) {
     root.innerHTML = `
       <header class="page-head stijl-head">
         <div>
-          <span class="eyebrow">Mijn stijl</span>
           <h1>Maak het van jou</h1>
-          <p>Kies wat bij je past. Alles verandert meteen. Je kunt het altijd weer aanpassen.</p>
+          <p>Alles verandert meteen.</p>
         </div>
         <div class="stijl-preview" aria-hidden="true">
           <div class="stijl-preview__fig">${avatarSVG(st?.avatar, { size: 120 })}</div>
           <div class="stijl-preview__card">
             <b>${esc(st?.pseudonym || 'Jij')}</b>
             <span class="stijl-preview__bar"><i></i></span>
-            <span class="btn btn--primary">${icon('sparkles', { size: 16 })} Zo ziet het eruit</span>
           </div>
         </div>
       </header>

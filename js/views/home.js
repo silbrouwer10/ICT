@@ -1,15 +1,13 @@
-// Start: het eerste scherm na inloggen. Eén duidelijke volgende stap, je figuur, je level en drie grote tegels.
+// Start: het eerste scherm na inloggen. Eén duidelijke volgende stap, je figuur, je level en een rij spellen.
+// Alles wat al in het menu staat (arcade, kluis, prestaties) herhalen we hier niet.
 // Doel: een leerling van 12 weet binnen 3 seconden wat hij of zij nu kan doen.
 
 import { MODULES, NIVEAUS } from '../data/module-register.js';
 import { LESSEN } from '../data/lessen/index.js';
-import { ITEMS, LOOTBOX_PRIJS, isUnlocked } from '../core/catalog.js';
 import { avatarSVG } from '../core/avatar.js';
 import { coverSVG } from '../core/covers.js';
-import { levelInfo, BADGES } from '../core/xp.js';
+import { levelInfo } from '../core/xp.js';
 import { classroomState } from '../core/classroom-live.js';
-import { arcadeAccess } from '../arcade/gate.js';
-import { hasChosenStyle, STIJL } from '../core/style.js';
 import { icon } from '../core/icons.js';
 import { esc } from '../core/ui.js';
 
@@ -78,26 +76,24 @@ function nowCard(student) {
     </a>`;
 }
 
-function arcadeTile(student) {
-  const a = arcadeAccess(classroomState(), student);
-  const sub = !a.open ? 'Gaat open als je de les en je exit-ticket af hebt.'
-    : a.free ? 'Speeltijd! Nu gratis spelen.' : `Korte minigames. Een rondje kost ${a.price} munten.`;
+/** Een rij met de andere spellen: één klik en je zit erin. Het spel uit de grote kaart laten we weg. */
+function moreGames(student) {
+  const big = classroomState().activeLesson ? null : nextGame(student)?.m.id;
+  const list = playable().filter((m) => m.id !== big).slice(0, 4);
+  if (!list.length) return '';
   return `
-      <a class="tile tile--arcade ${a.free ? 'is-ready' : ''} ${a.open ? '' : 'is-locked'}" href="#/arcade">
-        <span class="tile__icon">${icon(a.open ? 'joystick' : 'lock', { size: 28 })}</span>
-        <b>Arcade</b><small>${sub}</small>
-        ${a.free ? '<span class="tile__ping" aria-hidden="true"></span>' : ''}
-      </a>`;
+    <h2 class="section-title">Of speel iets anders</h2>
+    <section class="quick">
+      ${list.map((m, i) => `
+      <a class="quick__card" href="#/module/${m.id}" style="--i:${i}">
+        ${coverSVG(m.id)}<b>${esc(m.titel)}</b>
+      </a>`).join('')}
+    </section>`;
 }
 
 export function renderHome(root, student) {
   const lv = levelInfo(student.xp);
-  const owner = { level: lv.level, inventory: student.inventory || [] };
-  const owned = ITEMS.filter((i) => isUnlocked(i, owner)).length;
-  const badges = (student.badges || []).filter((b) => BADGES[b]);
   const stars = (student.progress || []).reduce((s, p) => s + (p.stars || 0), 0);
-  const coins = student.coins || 0;
-  const boxReady = coins >= LOOTBOX_PRIJS;
   const hour = new Date().getHours();
   const groet = hour < 12 ? 'Goedemorgen' : hour < 18 ? 'Hoi' : 'Goedenavond';
 
@@ -115,7 +111,6 @@ export function renderHome(root, student) {
             <p class="home-stats__xp">Nog <b>${lv.to - student.xp} XP</b> tot level ${lv.level + 1}</p>
             <div class="stat-pills">
               <span class="stat-pill stat-pill--flame">${icon('flame', { size: 18 })}<b>${student.streakDays || 0}</b> ${student.streakDays === 1 ? 'dag' : 'dagen'}</span>
-              <span class="stat-pill stat-pill--coin">${icon('coins', { size: 18 })}<b data-count="${coins}">${coins}</b> munten</span>
               <span class="stat-pill stat-pill--star">${icon('sparkles', { size: 18 })}<b>${stars}</b> sterren</span>
             </div>
           </div>
@@ -129,40 +124,5 @@ export function renderHome(root, student) {
     </section>
 
     ${nowCard(student)}
-    ${hasChosenStyle(student.id) ? '' : `
-    <a class="style-nudge" href="#/stijl">
-      <span class="style-nudge__dots" aria-hidden="true">${STIJL.kleur.slice(0, 5).map((k) => `<i style="background:${k.kleuren[0]}"></i>`).join('')}</span>
-      <span><b>Maak het van jou</b><small>Kies je eigen kleuren, patroon en letters.</small></span>
-      <span class="btn">${icon('palette', { size: 18 })} Mijn stijl</span>
-    </a>`}
-
-    <section class="tiles">
-      <a class="tile tile--games" href="#/spellen">
-        <span class="tile__icon">${icon('gamepad-2', { size: 28 })}</span>
-        <b>Spellen</b><small>${playable().length === 1 ? '1 spel staat klaar' : `${playable().length} spellen staan klaar`}. Er komen er meer.</small>
-      </a>
-      ${arcadeTile(student)}
-      <a class="tile tile--kluis ${boxReady ? 'is-ready' : ''}" href="${boxReady ? '#/lootbox' : '#/kluis'}">
-        <span class="tile__icon">${icon(boxReady ? 'gift' : 'palette', { size: 28 })}</span>
-        <b>${boxReady ? 'Lootbox klaar!' : 'Kluis'}</b>
-        <small>${boxReady ? `Je hebt ${coins} munten. Open er een.` : `${owned} van ${ITEMS.length} items. Lootbox bij ${LOOTBOX_PRIJS} munten.`}</small>
-        ${boxReady ? '<span class="tile__ping" aria-hidden="true"></span>' : ''}
-      </a>
-      <a class="tile tile--ik" href="#/ik">
-        <span class="tile__icon">${icon('trophy', { size: 28 })}</span>
-        <b>Prestaties</b><small>${badges.length} van ${Object.keys(BADGES).length} badges</small>
-      </a>
-    </section>`;
-
-  // Munten tellen op als het scherm verschijnt: klein feestje bij elke keer kijken.
-  const el = root.querySelector('[data-count]');
-  if (el && coins > 0 && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    const t0 = performance.now();
-    const tick = (now) => {
-      const t = Math.min(1, (now - t0) / 900);
-      el.textContent = Math.round(coins * (1 - (1 - t) ** 3));
-      if (t < 1 && el.isConnected) requestAnimationFrame(tick);
-    };
-    requestAnimationFrame(tick);
-  }
+    ${moreGames(student)}`;
 }

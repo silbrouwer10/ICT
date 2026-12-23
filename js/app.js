@@ -1,8 +1,9 @@
 // Ingang van de leerling-app. Zet thema, achtergrond, sessie, live klasstatus en routes op.
-import { initTheme, toggleTheme } from './core/theme.js';
+import { initTheme } from './core/theme.js';
 import { startBackground } from './core/background.js';
 import { startClassroomLive, onClassroomState } from './core/classroom-live.js';
 import { arcadeFreeNow } from './core/sync-adapter.js';
+import { LOOTBOX_PRIJS } from './core/catalog.js';
 import { restoreSession, currentStudent, onStudent, logout, homeMode } from './core/session.js';
 import { route, fallback, startRouter, go } from './core/router.js';
 import { icon } from './core/icons.js';
@@ -28,6 +29,7 @@ startBackground(document.getElementById('bg-canvas'));
 
 const view = document.getElementById('view');
 const actions = document.getElementById('topbar-actions');
+let liveState = null;
 let cleanup = null;
 let currentPath = '';
 
@@ -47,31 +49,27 @@ function paintDock() {
   const focus = /^#\/(exit|les)\//.test(h0); // in een les of exit-ticket: geen afleiding onderin
   dock.hidden = !s || focus;
   document.body.classList.toggle('has-dock', Boolean(s) && !focus);
+  document.body.classList.toggle('is-in', Boolean(s)); // links voor de docent alleen op het inlogscherm
   if (!s) return;
   const h = location.hash || '#/';
-  dock.innerHTML = DOCK.map((d) => `<a href="#${d.path}" class="dock__item" ${d.match.test(h) ? 'aria-current="page"' : ''}>${icon(d.ic, { size: 24 })}<span>${d.label}</span></a>`).join('');
+  dock.innerHTML = DOCK.map((d) => `<a href="#${d.path}" class="dock__item" ${d.match.test(h) ? 'aria-current="page"' : ''}>${icon(d.ic, { size: 24 })}<span>${d.label}</span>${d.path === '/arcade' && arcadeFreeNow(liveState) ? '<i class="dock__ping" title="Speeltijd"></i>' : ''}</a>`).join('');
 }
 
 function paintTopbar() {
   const s = currentStudent();
-  const light = document.documentElement.dataset.theme === 'light';
   const live = liveState;
   const homeAllowed = live && !live.soundLocked && live.homeModeAllowed;
   const homeOn = homeAllowed && homeMode.get();
+  const boxReady = (s?.coins || 0) >= LOOTBOX_PRIJS; // de munten-knop licht op als er een kist klaarstaat
   actions.innerHTML = `
-    ${s ? `<a class="coin-chip" href="#/lootbox" title="Je munten. Bij ${100} kun je een lootbox openen.">${icon('coins', { size: 18 })}<b>${s.coins || 0}</b></a>
-      <button type="button" class="btn btn--icon ${homeOn ? 'is-on' : ''}" data-act="home"
-        aria-pressed="${homeOn}" ${homeAllowed ? '' : 'aria-disabled="true"'}
-        title="${homeAllowed ? 'Thuis-modus: geluid en video' : 'Geluid staat uit tijdens de les'}">
-        ${icon(homeOn ? 'volume-2' : 'volume-x', { label: homeOn ? 'Thuis-modus aan' : 'Thuis-modus uit' })}</button>` : `
-      <button type="button" class="btn btn--icon" data-act="theme">${icon(light ? 'moon' : 'sun', { label: light ? 'Donkere modus' : 'Lichte modus' })}</button>`}
+    ${s ? `<a class="coin-chip ${boxReady ? 'is-ready' : ''}" href="#/lootbox" aria-label="${s.coins || 0} munten${boxReady ? '. Je kunt een lootbox openen' : ''}">${icon(boxReady ? 'gift' : 'coins', { size: 18 })}<b>${s.coins || 0}</b></a>` : ''}
+    ${s && homeAllowed ? `<button type="button" class="btn btn--icon ${homeOn ? 'is-on' : ''}" data-act="home" aria-pressed="${homeOn}" title="Geluid ${homeOn ? 'uit' : 'aan'}">
+        ${icon(homeOn ? 'volume-2' : 'volume-x', { label: homeOn ? 'Geluid staat aan' : 'Geluid staat uit' })}</button>` : ''}
     ${s ? `
       <div class="me-menu">
         <button type="button" class="avatar-chip" data-act="menu" aria-expanded="false" aria-haspopup="true">${avatarSVG(s.avatar, { size: 36 })}<span>${esc(s.pseudonym)}</span></button>
         <div class="me-menu__pop" role="menu" hidden>
-          <a role="menuitem" href="#/kluis">${icon('user-round', { size: 18 })} Mijn figuur</a>
           <a role="menuitem" href="#/stijl">${icon('palette', { size: 18 })} Mijn stijl</a>
-          <button type="button" role="menuitem" data-act="theme">${icon(light ? 'moon' : 'sun', { size: 18 })} ${light ? 'Donkere modus' : 'Lichte modus'}</button>
           <a role="menuitem" href="#/privacy">${icon('shield-check', { size: 18 })} Privacy</a>
           <button type="button" role="menuitem" data-act="logout" class="me-menu__out">${icon('log-out', { size: 18 })} Uitloggen</button>
         </div>
@@ -91,10 +89,8 @@ actions.addEventListener('click', async (e) => {
     pop.hidden = !pop.hidden; b.setAttribute('aria-expanded', String(!pop.hidden));
     if (!pop.hidden) pop.querySelector('[role="menuitem"]')?.focus();
   }
-  if (b.dataset.act === 'theme') { toggleTheme(); paintTopbar(); }
   if (b.dataset.act === 'logout') { await logout(); go('/login'); }
   if (b.dataset.act === 'home') {
-    if (b.getAttribute('aria-disabled') === 'true') { feedback.hint('Tijdens de les staat geluid uit. Thuis kun je het aanzetten als je docent dat toestaat.'); return; }
     homeMode.set(!homeMode.get()); paintTopbar();
   }
 });
@@ -109,7 +105,8 @@ function page(render, { auth = true } = {}) {
     currentPath = location.hash;
     view.classList.remove('view-enter'); void view.offsetWidth; view.classList.add('view-enter');
     cleanup = (await render(view, ...Object.values(params))) || null;
-    view.focus({ preventScroll: true });
+    // Heeft het scherm zelf al iets gekozen (zoals het codeveld bij inloggen)? Laat de focus dan staan.
+    if (!view.contains(document.activeElement) || document.activeElement === view) view.focus({ preventScroll: true });
     scrollTo({ top: 0 });
   };
 }
@@ -132,7 +129,6 @@ route('/stijl', page(renderStijl));
 fallback(() => go('/'));
 
 // ---------------------------------------------------------------- live klasstatus
-let liveState = null;
 let liveStop = null;
 let liveClass = Symbol('nog-niet');
 async function connectLive(classId) {
@@ -147,6 +143,7 @@ let lastArcade = '';
 onClassroomState((st) => {
   liveState = st;
   paintTopbar();
+  paintDock();
   // Les-modus of fase gewijzigd? Ververs de startpagina of lespagina, zodat de banner klopt.
   const key = `${st.activeLesson}|${st.lessonPhase}`;
   const arcadeKey = String(st.arcadeUntil);
