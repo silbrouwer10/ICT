@@ -25,7 +25,7 @@ select t.ok((select login_code ~ '^\d{3}$' and login_symbols ~ '^[a-z]+-[a-z]+$'
 
 -- ---------- wat een buitenstaander kan
 set role anon;
-select t.fout('select * from public.' || x, '42501', 'anon leest geen ' || x) from unnest(array['teachers','classes','students','student_sessions','login_failures','daily_salt','platform_settings','audit_log','progress','exit_tickets','lesson_progress','poll_votes']) x;
+select t.fout('select * from public.' || x, '42501', 'anon leest geen ' || x) from unnest(array['teachers','classes','students','student_sessions','login_failures','daily_salt','platform_settings','audit_log','progress','exit_tickets','lesson_progress','poll_votes','student_now','duels']) x;
 select t.fout('update public.classroom_state set paused = true', '42501', 'anon kan geen pauze zetten');
 select t.fout('insert into public.items values (''hack'',''skin'',''gewoon'')', '42501', 'anon kan geen items maken');
 select t.fout('select public.' || x, '42501', 'anon mag niet ' || x) from unnest(array['is_teacher()','teacher_clear_waits()','teacher_security_status()','teacher_logout_students()','teacher_log(''login'')','_new_login_code()','_client_net()','_log(''x'')','_opruimen()','_award(gen_random_uuid(), 5)','_student_from_token(gen_random_uuid())']) x;
@@ -116,6 +116,70 @@ select t.ok((select count(*) from public.teachers) = 1, 'de site kan wel zien da
 select t.fout('select public.teacher_security_status()', '42501', 'docentfuncties vragen ook de tweede stap');
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-00000000000a","aal":"aal2"}', false);
 select t.ok(public.is_teacher() and (select count(*) from public.students) = 5, 'met de tweede stap wel');
+reset role;
+
+-- ---------- live lesoverzicht, duels, dagmissies en jaarovergang
+truncate public.login_failures;
+update public.students set status = 'active', award_xp = 0 where true;
+update public.students set class_id = (select id from public.classes where code = 'H1A') where pseudonym = 'TestUil';
+update public.classroom_state set paused = false where true;
+create temp table z as select (public.student_login('501') ->> 'token')::uuid vos, (public.student_login('502') ->> 'token')::uuid uil, (select id from public.classes where code = 'H1A') h1a, (select id from public.classes where code = 'H1B') h1b;
+grant select on z to anon, authenticated;
+set role anon;
+select t.ok(public.student_here(vos, 'les-01') ->> 'volgt' = 'false', 'zonder volgen wordt er niets bewaard') from z;
+select t.fout('select public.teacher_live(gen_random_uuid())', '42501', 'leerling ziet geen lesoverzicht');
+select t.fout('select public.teacher_move_students(array[]::uuid[], gen_random_uuid())', '42501', 'leerling kan niemand verplaatsen');
+reset role;
+select t.ok((select count(*) from public.student_now) = 0, 'plek van de leerling staat niet in de database');
+set role authenticated;
+select t.ok(public.teacher_follow(h1a, 999) <= now() + interval '120 minutes', 'volgen stopt na hooguit twee uur') from z;
+reset role; set role anon;
+select t.ok(public.student_here(vos, 'les-01', null, true) ->> 'hulp' = 'true', 'hand omhoog') from z;
+select t.ok(public.student_here(vos, 'pakketpost', 'pro') ->> 'hulp' = 'true', 'hand blijft omhoog op een andere pagina') from z;
+select t.fout(format('select public.student_here(%L, ''<b>'')', vos), '23514', 'rare plek wordt geweigerd') from z;
+reset role; set role authenticated;
+select t.ok((select count(*) from json_array_elements(public.teacher_live(h1a, 'les-01') -> 'leerlingen') l where l ->> 'plek' = 'pakketpost' and (l ->> 'hulp')::boolean) = 1, 'docent ziet waar de leerling is') from z;
+select public.teacher_follow(h1a, 0) from z;
+reset role;
+select t.ok((select count(*) from public.student_now) = 0, 'volgen uit wist alles');
+
+set role anon;
+create temp table d as select public.student_duel_start(vos, 'alles') j from z;
+select t.ok((select j ->> 'status' from d) = 'open', 'eerste speler wacht');
+create temp table e as select public.student_duel_start(uil, 'bits') j from z;
+select t.ok((select e.j ->> 'id' = d.j ->> 'id' and e.j ->> 'spel' = 'bits' and e.j -> 'tegen' ->> 'naam' = 'TestVos' from d, e), 'tweede speler krijgt dezelfde partij en ziet alleen de schuilnaam');
+select t.ok(not exists (select 1 from json_object_keys((select j -> 'tegen' from e)) k where k not in ('naam', 'figuur', 'score', 'klaar')), 'tegenstander krijgt geen andere gegevens');
+select t.ok((public.student_duel_state(vos, (j ->> 'id')::uuid, 9999, true) ->> 'mijn')::int = 0, 'score voor de start telt niet') from z, d;
+reset role;
+update public.duels set start_om = now() - interval '58 seconds';
+set role anon;
+select t.ok((public.student_duel_state(vos, (j ->> 'id')::uuid, 9999, true) ->> 'mijn')::int < 500, 'onmogelijke score wordt afgekapt') from z, d;
+select t.ok(public.student_duel_state(uil, (j ->> 'id')::uuid, 40, true) ->> 'status' = 'klaar', 'duel is klaar als allebei klaar zijn') from z, d;
+select t.ok(public.student_duel_state(uil, gen_random_uuid(), 40) ->> 'error' = 'duel_weg', 'niet in andermans duel kijken') from z;
+reset role;
+select t.ok((select award_xp from public.students where pseudonym = 'TestVos') = 20 and (select award_xp from public.students where pseudonym = 'TestUil') = 10, 'winnaar 20 XP, verliezer 10');
+
+set role anon;
+select t.ok(json_array_length(public.student_daily(uil) -> 'missies') = 3, 'drie dagmissies') from z;
+do $$ declare tok uuid := (select uil from z); v int; begin
+  perform public.student_save_progress(tok, x, 'pro', 5, 3, 0) from unnest(array['pakketpost','datatoren','ritme-robot','missie-x','duel-oefen']) x;
+  perform public.student_lesson_step(tok, 'les-01', 1, array[0,1]);
+  v := (public.student_daily(tok) ->> 'verdiend')::int; perform t.ok(v between 90 and 115, 'alle missies gehaald geeft 115 XP');
+  perform t.ok((public.student_daily(tok) ->> 'verdiend')::int = 0, 'een missie levert maar een keer iets op'); end $$;
+reset role;
+update public.classroom_state set duels_open = false where true;
+select t.ok(public.student_duel_start(uil, 'bits') ->> 'error' = 'duels_dicht', 'docent kan duels dichtzetten') from z;
+
+insert into public.students (class_id, pseudonym, xp) select h1b, 'TestVos', 5 from z;
+insert into public.exit_tickets (student_id, class_id, lesson_id, mood) select s.id, z.h1a, 'les-01', 3 from public.students s, z where s.pseudonym = 'TestUil' on conflict do nothing;
+set role authenticated;
+create temp table m as select public.teacher_move_students(array(select id from public.students where class_id = h1a and pseudonym in ('TestVos', 'TestUil')), h1b) j from z;
+select t.ok((select json_array_length(j) from m) = 2 and (select j::text like '%TestVos2%' from m), 'doorzetten: dubbele schuilnaam krijgt een cijfer');
+select t.ok((select xp >= 1500 and login_code <> '501' from public.students where pseudonym = 'TestVos2'), 'XP blijft, code is nieuw');
+select t.ok((select count(*) from public.exit_tickets e join public.students s on s.id = e.student_id where s.pseudonym = 'TestUil') = 0, 'exit-tickets van vorig jaar zijn gewist');
+select t.fout('select public.teacher_move_students(array[]::uuid[], gen_random_uuid())', '22023', 'onbekende klas wordt geweigerd');
+reset role; set role anon;
+select t.fout(format('select public.student_me(%L)', vos), '28000', 'na doorzetten opnieuw inloggen') from z;
 reset role;
 
 -- ---------- algemeen

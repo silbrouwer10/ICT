@@ -393,13 +393,16 @@ revoke all on function public._client_net() from public, anon, authenticated;
 -- Opruimen wat niet langer nodig is.
 create or replace function public._opruimen()
 returns void
-language sql volatile security definer set search_path = ''
+language plpgsql volatile security definer set search_path = ''
 as $$
+begin
   delete from public.login_failures where at < now() - interval '1 hour';
   delete from public.daily_salt where day < current_date;
   delete from public.student_sessions where expires_at < now();
   delete from public.audit_log where at < now() - interval '1 year';
-$$;
+  delete from public.duels where created_at < now() - interval '1 day';
+  delete from public.student_now where gezien < now() - interval '2 hours';
+end $$;
 revoke all on function public._opruimen() from public, anon, authenticated;
 
 -- Wat het inlogscherm moet weten voordat iemand is ingelogd.
@@ -679,6 +682,9 @@ begin
     'spellen', coalesce((select json_agg(json_build_object('id', module_id, 'niveau', level, 'beste_score', best_score, 'sterren', stars, 'pogingen', attempts, 'laatst', updated_at) order by updated_at desc) from public.progress where student_id = s.id), '[]'::json),
     'lessen', coalesce((select json_agg(json_build_object('les', lesson_id, 'stappen_klaar', cardinality(done), 'laatst', updated_at) order by lesson_id) from public.lesson_progress where student_id = s.id), '[]'::json),
     'exit_tickets', coalesce((select json_agg(json_build_object('les', lesson_id, 'gevoel', mood, 'geleerd', learned, 'vraag', needs, 'ingeleverd', created_at) order by lesson_id) from public.exit_tickets where student_id = s.id), '[]'::json),
+    'nu_in_de_les', (select json_build_object('plek', plek, 'niveau', niveau, 'hand_omhoog', hulp, 'gezien', gezien) from public.student_now where student_id = s.id),
+    'duels_laatste_dag', (select count(*) from public.duels where a = s.id or b = s.id),
+    'dagmissies_gehaald', case when s.daily_day = current_date then s.daily_done else '{}' end,
     'stemmen_op_open_stelling', (select count(*) from public.poll_votes where student_id = s.id),
     'ingelogde_apparaten', (select count(*) from public.student_sessions where student_id = s.id and expires_at > now()));
 end $$;
@@ -893,6 +899,268 @@ begin
   return (select coalesce(sum(p.stars), 0) from public.progress p join public.students st on st.id = p.student_id where st.class_id = p_class_id and st.status = 'active');
 end $$;
 
+-- ---------------------------------------------------------------- live lesoverzicht
+-- De docent zet "volgen" aan voor één klas en voor hooguit twee uur. Alleen dan bewaren we waar een leerling
+-- nu is. Het is één rij per leerling die steeds wordt overschreven: er ontstaat dus geen geschiedenis.
+-- Buiten die tijd (thuis bijvoorbeeld) slaat student_here() niets op. Leerlingen zien in beeld dat het aanstaat.
+alter table public.classroom_state add column if not exists follow_until timestamptz;
+alter table public.classroom_state add column if not exists duels_open boolean not null default true;
+
+create table if not exists public.student_now (
+  student_id uuid primary key references public.students (id) on delete cascade,
+  class_id   uuid not null references public.classes (id) on delete cascade,
+  plek       text not null check (plek ~ '^[a-z0-9-]{2,40}$'),
+  niveau     text check (niveau in ('starter', 'pro', 'master', 'eindeloos')),
+  hulp       boolean not null default false,
+  sinds      timestamptz not null default now(),
+  gezien     timestamptz not null default now()
+);
+create index if not exists student_now_class on public.student_now (class_id);
+alter table public.student_now enable row level security;
+
+create or replace function public._volgt(p_class uuid)
+returns boolean
+language sql stable security definer set search_path = ''
+as $$ select coalesce((select follow_until > now() from public.classroom_state where class_id = p_class), false) $$;
+
+-- Levensteken van een leerlingscherm. Slaat alleen iets op als de docent deze klas nu volgt.
+create or replace function public.student_here(p_token uuid, p_plek text, p_niveau text default null, p_hulp boolean default null)
+returns json
+language plpgsql volatile security definer set search_path = ''
+as $$
+declare s public.students; r public.student_now;
+begin
+  s := public._student_from_token(p_token);
+  if not public._volgt(s.class_id) then
+    delete from public.student_now where student_id = s.id;
+    return json_build_object('volgt', false);
+  end if;
+  insert into public.student_now as n (student_id, class_id, plek, niveau, hulp)
+  values (s.id, s.class_id, p_plek, p_niveau, coalesce(p_hulp, false))
+  on conflict (student_id) do update set class_id = excluded.class_id, gezien = now(),
+    sinds = case when n.plek = excluded.plek and n.niveau is not distinct from excluded.niveau then n.sinds else now() end,
+    plek = excluded.plek, niveau = excluded.niveau, hulp = coalesce(p_hulp, n.hulp)
+  returning * into r;
+  return json_build_object('volgt', true, 'hulp', r.hulp);
+end $$;
+
+-- Volgen aan (minuten) of uit (0). Uit wist meteen alles.
+create or replace function public.teacher_follow(p_class_id uuid, p_minutes integer)
+returns timestamptz
+language plpgsql volatile security definer set search_path = ''
+as $$
+declare t timestamptz := case when p_minutes > 0 then now() + make_interval(mins => least(p_minutes, 120)) end;
+begin
+  if not public.is_teacher() then raise exception 'geen_docent' using errcode = '42501'; end if;
+  update public.classroom_state set follow_until = t, updated_at = now() where class_id = p_class_id;
+  if not found then
+    -- Eerste keer iets voor deze klas: begin met wat er nu voor alle klassen geldt.
+    insert into public.classroom_state (class_id, follow_until, paused, pause_message, sound_locked, home_mode_allowed, active_lesson, lesson_phase, arcade_until, poll, duels_open)
+    select p_class_id, t, paused, pause_message, sound_locked, home_mode_allowed, active_lesson, lesson_phase, arcade_until, poll, duels_open
+      from public.classroom_state where class_id is null;
+  end if;
+  if t is null then delete from public.student_now where class_id = p_class_id; end if;
+  return t;
+end $$;
+
+-- Alles voor het lesoverzicht in één keer.
+create or replace function public.teacher_live(p_class_id uuid, p_lesson text default null)
+returns json
+language plpgsql volatile security definer set search_path = ''
+as $$
+begin
+  if not public.is_teacher() then raise exception 'geen_docent' using errcode = '42501'; end if;
+  delete from public.student_now where not public._volgt(class_id);
+  return json_build_object('nu', now(), 'tot', (select follow_until from public.classroom_state where class_id = p_class_id),
+    'leerlingen', coalesce((select json_agg(json_build_object(
+      'id', s.id, 'pseudonym', s.pseudonym, 'avatar', s.avatar, 'xp_vandaag', case when s.award_day = current_date then s.award_xp else 0 end,
+      'plek', n.plek, 'niveau', n.niveau, 'hulp', coalesce(n.hulp, false), 'sinds', n.sinds, 'gezien', n.gezien,
+      'stap', l.step, 'klaar', coalesce(cardinality(l.done), 0), 'les_om', l.updated_at,
+      'ticket', exists (select 1 from public.exit_tickets e where e.student_id = s.id and e.lesson_id = p_lesson)) order by s.pseudonym)
+      from public.students s
+      left join public.student_now n on n.student_id = s.id
+      left join public.lesson_progress l on l.student_id = s.id and l.lesson_id = p_lesson
+     where s.class_id = p_class_id and s.status = 'active'), '[]'::json));
+end $$;
+
+create or replace function public.teacher_hand_down(p_student_id uuid)
+returns void
+language plpgsql volatile security definer set search_path = ''
+as $$
+begin
+  if not public.is_teacher() then raise exception 'geen_docent' using errcode = '42501'; end if;
+  update public.student_now set hulp = false where student_id = p_student_id;
+end $$;
+
+-- ---------------------------------------------------------------- nieuw schooljaar
+-- Leerlingen doorzetten naar een andere klas. XP, badges, spullen en spellen blijven. De docent kiest wat er
+-- verder mee gaat. Bestaat de schuilnaam daar al, dan komt er een cijfer achter.
+create or replace function public.teacher_move_students(p_ids uuid[], p_class_id uuid, p_nieuwe_codes boolean default true, p_wis_tickets boolean default true, p_wis_lessen boolean default false)
+returns json
+language plpgsql volatile security definer set search_path = ''
+as $$
+declare s public.students; naam text; i integer; uit jsonb := '[]'::jsonb; doel text;
+begin
+  if not public.is_teacher() then raise exception 'geen_docent' using errcode = '42501'; end if;
+  select code into doel from public.classes where id = p_class_id and status = 'active';
+  if doel is null then raise exception 'klas_niet_actief' using errcode = '22023'; end if;
+  if cardinality(p_ids) > 200 then raise exception 'te_veel_rijen' using errcode = '22023'; end if;
+  for s in select * from public.students where id = any (p_ids) and class_id <> p_class_id order by pseudonym for update loop
+    naam := s.pseudonym; i := 1;
+    while exists (select 1 from public.students where class_id = p_class_id and pseudonym = naam) loop i := i + 1; naam := left(s.pseudonym, 21) || i; end loop;
+    if p_wis_tickets then delete from public.exit_tickets where student_id = s.id; else update public.exit_tickets set class_id = p_class_id where student_id = s.id; end if;
+    if p_wis_lessen then delete from public.lesson_progress where student_id = s.id; else update public.lesson_progress set class_id = p_class_id where student_id = s.id; end if;
+    delete from public.poll_votes where student_id = s.id;
+    delete from public.student_now where student_id = s.id;
+    delete from public.student_sessions where student_id = s.id;
+    update public.students set class_id = p_class_id, pseudonym = naam, status = 'active',
+      login_code = case when p_nieuwe_codes then public._new_login_code() else login_code end,
+      login_symbols = case when p_nieuwe_codes then public._new_symbols() else login_symbols end
+     where id = s.id returning * into s;
+    uit := uit || jsonb_build_object('pseudonym', s.pseudonym, 'login_code', s.login_code, 'login_symbols', s.login_symbols);
+  end loop;
+  perform public._log('Leerlingen doorgezet', doel || ': ' || jsonb_array_length(uit));
+  return uit;
+end $$;
+
+-- ---------------------------------------------------------------- duels
+-- Twee leerlingen uit dezelfde klas krijgen dezelfde reeks puzzels (zelfde seed) en zien elkaars score live.
+-- Ze zien van elkaar alleen schuilnaam en figuur. Er is geen chat. Duels worden na een dag gewist.
+create table if not exists public.duels (
+  id         uuid primary key default gen_random_uuid(),
+  class_id   uuid not null references public.classes (id) on delete cascade,
+  spel       text not null check (spel ~ '^[a-z]{2,20}$'),
+  seed       integer not null default floor(random() * 2000000000)::integer,
+  a          uuid not null references public.students (id) on delete cascade,
+  b          uuid references public.students (id) on delete cascade,
+  score_a    integer not null default 0,
+  score_b    integer not null default 0,
+  klaar_a    boolean not null default false,
+  klaar_b    boolean not null default false,
+  start_om   timestamptz,
+  gezien_a   timestamptz not null default now(),
+  status     text not null default 'open' check (status in ('open', 'bezig', 'klaar')),
+  created_at timestamptz not null default now()
+);
+create index if not exists duels_open_idx on public.duels (class_id, status);
+create index if not exists duels_a_idx on public.duels (a);
+create index if not exists duels_b_idx on public.duels (b);
+alter table public.duels enable row level security;
+
+create or replace function public._duel_json(d public.duels, p_mij uuid)
+returns json
+language sql stable security definer set search_path = ''
+as $$
+  select json_build_object('id', d.id, 'spel', d.spel, 'seed', d.seed, 'status', d.status, 'nu', extract(epoch from now()) * 1000,
+    'start', extract(epoch from d.start_om) * 1000, 'mijn', case when d.a = p_mij then d.score_a else d.score_b end,
+    'tegen', (select json_build_object('naam', s.pseudonym, 'figuur', s.avatar, 'score', case when d.a = p_mij then d.score_b else d.score_a end,
+                'klaar', case when d.a = p_mij then d.klaar_b else d.klaar_a end)
+              from public.students s where s.id = case when d.a = p_mij then d.b else d.a end))
+$$;
+
+-- Zoek een tegenstander. Wacht er al iemand, dan begint het duel over vier seconden. Anders wacht jij.
+create or replace function public.student_duel_start(p_token uuid, p_spel text)
+returns json
+language plpgsql volatile security definer set search_path = ''
+as $$
+declare s public.students; d public.duels;
+begin
+  s := public._student_from_token(p_token);
+  if not coalesce((select duels_open from public.classroom_state where class_id is null or class_id = s.class_id order by class_id nulls last limit 1), true) then
+    return json_build_object('error', 'duels_dicht'); end if;
+  delete from public.duels where a = s.id and status = 'open';
+  -- Verdwaalde duels van vandaag niet meetellen: hooguit 60 per dag.
+  if (select count(*) from public.duels where (a = s.id or b = s.id) and created_at > now() - interval '1 day') >= 60 then
+    return json_build_object('error', 'genoeg_voor_vandaag'); end if;
+  select * into d from public.duels where class_id = s.class_id and status = 'open' and a <> s.id and gezien_a > now() - interval '6 seconds'
+     and (p_spel = 'alles' or spel = 'alles' or spel = p_spel)
+   order by created_at limit 1 for update skip locked;
+  if found then
+    update public.duels set b = s.id, status = 'bezig', start_om = now() + interval '4 seconds',
+      spel = case when spel = 'alles' then p_spel else spel end where id = d.id returning * into d;
+  else
+    insert into public.duels (class_id, spel, a) values (s.class_id, p_spel, s.id) returning * into d;
+  end if;
+  return public._duel_json(d, s.id);
+end $$;
+
+-- Stand doorgeven en die van de ander ophalen. Een duel duurt 60 seconden. De score kan niet sneller stijgen
+-- dan een mens kan spelen. Winnaar 20 XP, gelijk 15, verliezer 10: meedoen loont altijd.
+create or replace function public.student_duel_state(p_token uuid, p_id uuid, p_score integer default 0, p_klaar boolean default false)
+returns json
+language plpgsql volatile security definer set search_path = ''
+as $$
+declare s public.students; d public.duels; ik_a boolean; sec numeric; v integer;
+begin
+  s := public._student_from_token(p_token);
+  select * into d from public.duels where id = p_id and (a = s.id or b = s.id) for update;
+  if not found then return json_build_object('error', 'duel_weg'); end if;
+  ik_a := d.a = s.id;
+  if d.status = 'open' then
+    update public.duels set gezien_a = now() where id = d.id returning * into d;
+  elsif d.status = 'bezig' then
+    sec := extract(epoch from now() - d.start_om);
+    v := least(greatest(coalesce(p_score, 0), 0), greatest(0, floor(least(sec, 62) * 8))::integer);
+    if ik_a and not d.klaar_a then update public.duels set score_a = greatest(score_a, v), klaar_a = coalesce(p_klaar, false) and sec >= 55 where id = d.id returning * into d;
+    elsif not ik_a and not d.klaar_b then update public.duels set score_b = greatest(score_b, v), klaar_b = coalesce(p_klaar, false) and sec >= 55 where id = d.id returning * into d; end if;
+    if (d.klaar_a and d.klaar_b) or sec > 66 then
+      update public.duels set status = 'klaar' where id = d.id returning * into d;
+      if d.score_a > 0 then perform public._award(d.a, case when d.score_a > d.score_b then 20 when d.score_a = d.score_b then 15 else 10 end); end if;
+      if d.score_b > 0 then perform public._award(d.b, case when d.score_b > d.score_a then 20 when d.score_a = d.score_b then 15 else 10 end); end if;
+    end if;
+  end if;
+  return public._duel_json(d, s.id);
+end $$;
+
+create or replace function public.student_duel_stop(p_token uuid)
+returns void
+language plpgsql volatile security definer set search_path = ''
+as $$
+declare s public.students;
+begin
+  s := public._student_from_token(p_token);
+  delete from public.duels where a = s.id and status = 'open';
+end $$;
+
+-- ---------------------------------------------------------------- dagmissies
+-- Elke dag drie missies, voor iedereen dezelfde. De server telt zelf na of ze gehaald zijn. Per missie 25 XP
+-- en 40 extra als alle drie klaar zijn. Een dag overslaan kost niets. Gelijk aan js/data/dagmissies.js.
+alter table public.students add column if not exists daily_day date;
+alter table public.students add column if not exists daily_done text[] not null default '{}';
+
+create or replace function public.student_daily(p_token uuid)
+returns json
+language plpgsql volatile security definer set search_path = ''
+as $$
+declare s public.students; dag integer := current_date - date '2026-01-01'; ids text[]; gedaan text[]; id text; n integer; doel integer; uit jsonb := '[]'::jsonb; nieuw integer := 0;
+  poel_a text[] := array['spellen2', 'nieuw1', 'sterren3']; poel_b text[] := array['lesstap2', 'ontdek1', 'pro1']; poel_c text[] := array['duel1', 'toren1', 'spellen3'];
+begin
+  s := public._student_from_token(p_token);
+  select * into s from public.students st where st.id = s.id for update;
+  gedaan := case when s.daily_day = current_date then s.daily_done else '{}' end;
+  ids := array[poel_a[1 + dag % 3], poel_b[1 + (dag / 3 + dag) % 3], poel_c[1 + (dag * 2 + dag / 3) % 3]];
+  foreach id in array ids loop
+    doel := right(id, 1)::integer;
+    n := case left(id, length(id) - 1)
+      when 'spellen' then (select count(distinct module_id) from public.progress p where p.student_id = s.id and p.updated_at >= current_date and p.module_id !~ '^(missie|maak|film|duel)-')
+      when 'nieuw' then (select count(*) from public.progress p where p.student_id = s.id and p.completed_at >= current_date)
+      when 'sterren' then (select coalesce(sum(p.stars), 0) from public.progress p where p.student_id = s.id and p.completed_at >= current_date)
+      when 'lesstap' then (select coalesce(sum(cardinality(l.done)), 0) from public.lesson_progress l where l.student_id = s.id and l.updated_at >= current_date)
+      when 'ontdek' then (select count(*) from public.progress p where p.student_id = s.id and p.updated_at >= current_date and p.module_id ~ '^(missie|maak|film)-')
+      when 'pro' then (select count(*) from public.progress p where p.student_id = s.id and p.updated_at >= current_date and p.stars > 0 and p.level in ('pro', 'master'))
+      when 'duel' then (select count(*) from public.duels d where (d.a = s.id or d.b = s.id) and d.status = 'klaar' and d.created_at >= current_date)
+        + (select count(*) from public.progress p where p.student_id = s.id and p.updated_at >= current_date and p.module_id = 'duel-oefen')
+      when 'toren' then (select count(*) from public.progress p where p.student_id = s.id and p.updated_at >= current_date and p.module_id = 'datatoren') end;
+    if n >= doel and not (id = any (gedaan)) then gedaan := gedaan || id; nieuw := nieuw + 25; if cardinality(gedaan) = 3 then nieuw := nieuw + 40; end if; end if;
+    uit := uit || jsonb_build_object('id', id, 'n', least(n, doel), 'doel', doel, 'klaar', id = any (gedaan));
+  end loop;
+  if nieuw > 0 then
+    update public.students st set daily_day = current_date, daily_done = gedaan where st.id = s.id;
+    s := public._award(s.id, nieuw);
+  end if;
+  return json_build_object('missies', uit, 'verdiend', nieuw, 'xp', s.xp, 'coins', s.coins);
+end $$;
+
 -- ---------------------------------------------------------------- rechten
 
 -- Eerst alles dicht, dan precies openzetten wat nodig is. Row Level Security beslist daarna per rij.
@@ -918,12 +1186,15 @@ grant execute on function
   public.student_save_progress(uuid, text, text, integer, integer, integer, text[]), public.student_add_badges(uuid, text[]),
   public.student_update_avatar(uuid, jsonb), public.student_open_lootbox(uuid), public.student_arcade_round(uuid),
   public.student_submit_exit_ticket(uuid, text, integer, text, text), public.student_lesson_step(uuid, text, integer, integer[]),
-  public.student_vote(uuid, uuid, integer), public.student_class_stars(uuid)
+  public.student_vote(uuid, uuid, integer), public.student_class_stars(uuid), public.student_here(uuid, text, text, boolean), public.student_daily(uuid),
+  public.student_duel_start(uuid, text), public.student_duel_state(uuid, uuid, integer, boolean), public.student_duel_stop(uuid)
 to anon, authenticated;
 -- Voor docenten: elke functie controleert is_teacher().
 grant execute on function
   public.is_teacher(), public.teacher_add_students(uuid, jsonb), public.teacher_reset_code(uuid), public.teacher_class_stars(uuid),
-  public.teacher_logout_students(uuid), public.teacher_clear_waits(), public.teacher_security_status(), public.teacher_log(text)
+  public.teacher_logout_students(uuid), public.teacher_clear_waits(), public.teacher_security_status(), public.teacher_log(text),
+  public.teacher_follow(uuid, integer), public.teacher_live(uuid, text), public.teacher_hand_down(uuid),
+  public.teacher_move_students(uuid[], uuid, boolean, boolean, boolean)
 to authenticated;
 
 -- ---------------------------------------------------------------- startdata
