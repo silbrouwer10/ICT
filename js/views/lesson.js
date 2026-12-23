@@ -16,6 +16,7 @@ import { coverSVG } from '../core/covers.js';
 import { feedback } from '../core/feedback.js';
 import { audio } from '../core/audio.js';
 import { store } from '../core/store.js';
+import { moduleStore } from '../core/module-store.js';
 import { icon } from '../core/icons.js';
 import { esc } from '../core/ui.js';
 import { loadLesson } from '../data/lessen/load.js';
@@ -373,7 +374,7 @@ const STEPS = {
         level: s.niveau || 'starter',
         ctx: {
           audio, feedback,
-          store: { get: (k, f) => store.get(`mod:${m.id}:${k}`, f), set: (k, v) => store.set(`mod:${m.id}:${k}`, v) },
+          store: moduleStore(m.id),
         },
       });
       mod.onComplete(async (result) => { await recordResult(m.id, s.niveau || 'starter', result); complete(); });

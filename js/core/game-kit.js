@@ -52,10 +52,10 @@ export function defineModule({ css, levels }) {
       freeze() { timers.forEach((t) => { clearTimeout(t.id); t.left = Math.max(0, t.left - (Date.now() - t.since)); }); },
       thaw() { timers.forEach(run); },
       stop() { abort.abort(); timers.forEach((t) => clearTimeout(t.id)); timers.clear(); game.onstop?.(); },
-      good(text, at) { audio.play('goed'); if (at) feedback.burst(at); if (text) feedback.coach(text, { type: 'goed', ms: 5500 }); },
-      wrong(text) { audio.play('fout'); if (text) feedback.coach(text, { type: 'fout', ms: 7000 }); },
-      hint(text) { feedback.hint(text); },
-      say(text) { feedback.coach(text, { type: 'info', ms: 6000 }); },
+      good(text, at) { audio.play('goed'); if (at) feedback.burst(at); if (text) feedback.coach(text, { type: 'goed', ms: 5500, spel: true }); },
+      wrong(text) { audio.play('fout'); if (text) feedback.coach(text, { type: 'fout', ms: 7000, spel: true }); },
+      hint(text) { feedback.hint(text, { spel: true }); },
+      say(text) { feedback.coach(text, { type: 'info', ms: 6000, spel: true }); },
       finish({ score = 0, stars = 0, titel, tekst, geleerd = '' }) {
         game.stop();
         const key = `best:${ctx.level}`;

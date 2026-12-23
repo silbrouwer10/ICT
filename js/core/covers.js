@@ -11,6 +11,13 @@ const PALET = {
   'mappen-mayhem':     ['#7a4cff', '#150d3a', '#ffb547'],
   'opmaak-atelier':    ['#2b63d9', '#0d1b45', '#c6f432'],
   'dia-dokter':        ['#0f9b8e', '#06282c', '#ff8a8a'],
+  'ritme-robot':       ['#6a2fd6', '#160a38', '#ff8fc7'],
+  'foto-speurder':     ['#e0568f', '#2c0d2b', '#ffd76a'],
+  'groepsapp-storm':   ['#d0405a', '#26102e', '#ffd76a'],
+  'serverpark':        ['#2f9e6b', '#0b2a33', '#c6f432'],
+  'toekomstraad':      ['#6a5acd', '#1b1440', '#ffb547'],
+  'data-detective':    ['#1f9c74', '#08262b', '#ffd76a'],
+  'bot-verhoor':       ['#c2571a', '#2a1020', '#ffd76a'],
   'pakketpost':        ['#1279b8', '#061826', '#3ddcff'],
 };
 
@@ -71,6 +78,36 @@ const SCENES = {
     <path d="M30 140C90 60 140 160 200 90S290 60 300 40" stroke="#fff" stroke-opacity=".25" stroke-width="4" fill="none" stroke-dasharray="2 10" stroke-linecap="round"/>
     ${[[30, 140], [118, 112], [200, 90], [300, 40]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="10" fill="#0b2a3f" stroke="${a}" stroke-width="3"/>`).join('')}
     <g class="cv-float"><rect x="138" y="44" width="52" height="38" rx="7" fill="${a}"/><path d="M138 50l26 18 26-18" stroke="#0b2a3f" stroke-width="3" fill="none"/></g>`,
+  'ritme-robot': (a) => `
+    ${[60, 130, 200, 270].map((x, i) => `<path d="M${x - 8} 0h16l26 180h-68z" fill="#fff" opacity=".09" class="cv-pulse" style="animation-delay:${i * 0.25}s"/>`).join('')}
+    <ellipse cx="160" cy="160" rx="70" ry="9" fill="#000" opacity=".35"/>
+    <g class="cv-float"><g transform="translate(160 96)"><rect x="-19" y="24" width="13" height="40" rx="6" fill="#dfe3ff" transform="rotate(16)"/><rect x="6" y="24" width="13" height="40" rx="6" fill="#dfe3ff" transform="rotate(-16)"/>
+    <rect x="-52" y="-46" width="12" height="44" rx="6" fill="#aab2ff" transform="rotate(-28 -46 -4)"/><rect x="40" y="-46" width="12" height="44" rx="6" fill="#aab2ff" transform="rotate(28 46 -4)"/>
+    <rect x="-28" y="-20" width="56" height="50" rx="16" fill="${a}"/><rect x="-24" y="-64" width="48" height="40" rx="16" fill="#eef0ff"/><rect x="-17" y="-53" width="34" height="17" rx="8" fill="#12142b"/><circle cx="-8" cy="-44" r="3.5" fill="#c6f432"/><circle cx="8" cy="-44" r="3.5" fill="#c6f432"/></g></g>
+    ${[[40, 60], [270, 48], [286, 118], [30, 126]].map(([x, y], i) => `<g transform="translate(${x} ${y})" class="cv-float" style="animation-delay:${i * 0.3}s"><circle r="7" fill="${i % 2 ? '#c6f432' : a}"/><path d="M6 0v-28l12 6" stroke="${i % 2 ? '#c6f432' : a}" stroke-width="4" fill="none"/></g>`).join('')}`,
+  'foto-speurder': (a) => `
+    <g transform="rotate(-7 130 90)"><rect x="66" y="26" width="128" height="132" rx="8" fill="#fff"/><rect x="76" y="36" width="108" height="88" fill="#5b4bb3"/><circle cx="130" cy="76" r="17" fill="#f0c3a0"/><path d="M111 74c2-28 36-28 38 0-12-8-24-8-38 0z" fill="#6b3a1e"/><path d="M102 124c0-24 12-30 28-30s28 6 28 30z" fill="#1f8a70"/><rect x="82" y="42" width="24" height="26" fill="#8fd3ff"/><rect x="76" y="134" width="70" height="7" rx="3" fill="#c4c9de"/><rect x="76" y="145" width="44" height="7" rx="3" fill="#dfe2ee"/></g>
+    <g class="cv-float"><circle cx="214" cy="84" r="42" fill="#fff" fill-opacity=".16" stroke="${a}" stroke-width="8"/><path d="M244 116l34 36" stroke="${a}" stroke-width="13" stroke-linecap="round"/><path d="M214 64c-11 0-18 8-18 17 0 13 18 27 18 27s18-14 18-27c0-9-7-17-18-17z" fill="${a}"/><circle cx="214" cy="81" r="6" fill="#2c0d2b"/></g>`,
+  'groepsapp-storm': (a) => `
+    <g stroke="#fff" stroke-opacity=".45" stroke-width="4"><path d="M160 92 70 48M160 92 62 132M160 92l96-48M160 92l102 40M160 92v-66M70 48 62 132M256 44l6 88"/></g>
+    <g fill="#fff"><circle cx="70" cy="48" r="17"/><circle cx="62" cy="132" r="17"/><circle cx="160" cy="26" r="14"/><circle cx="262" cy="132" r="19"/></g><circle cx="256" cy="44" r="19" fill="#8ff0c8"/>
+    <g class="cv-float"><circle cx="160" cy="92" r="38" fill="${a}"/><circle cx="147" cy="86" r="5" fill="#26102e"/><circle cx="173" cy="86" r="5" fill="#26102e"/><path d="M145 110q15-12 30 0" stroke="#26102e" stroke-width="5" fill="none" stroke-linecap="round"/></g>
+    <g transform="rotate(12 112 64)"><rect x="98" y="54" width="28" height="22" rx="4" fill="#fff" stroke="#e23f56" stroke-width="4"/></g><g transform="rotate(-14 214 116)"><rect x="200" y="106" width="28" height="22" rx="4" fill="#fff" stroke="#e23f56" stroke-width="4"/></g>`,
+  'serverpark': (a) => `
+    <path d="M0 140q80-26 160-8t160-10v58H0z" fill="#1c6b45"/><path d="M40 140 58 92l18 48zm-22 8 14-34 14 34z" fill="#0f4a35"/>
+    <g fill="#fff"><path d="M262 144h6l-2-72h-2z"/><path d="m265 72-6-42 11 5zM265 72l38 18-9 7zM265 72l-34 26 2-11z"/></g>
+    <g class="cv-float"><rect x="104" y="46" width="112" height="98" rx="10" fill="#171b3d" stroke="${a}" stroke-width="6"/><path d="M120 68h56M120 90h56M120 112h56" stroke="#8f9be0" stroke-width="9" stroke-linecap="round"/><circle cx="198" cy="68" r="6" fill="${a}"/><circle cx="198" cy="90" r="6" fill="#3ddcff"/><circle cx="198" cy="112" r="6" fill="${a}"/></g>`,
+  'toekomstraad': (a) => `
+    <path d="M20 180c0-50 50-62 140-62s140 12 140 62z" fill="#fff" fill-opacity=".16"/>
+    <g><circle cx="70" cy="96" r="24" fill="#f0c3a0"/><path d="M46 92c0-40 48-40 48 0-14-12-34-12-48 0z" fill="#e8e8ee"/><circle cx="250" cy="96" r="24" fill="#a8704a"/><path d="M226 92c0-40 48-40 48 0-14-12-34-12-48 0z" fill="#16182e"/><circle cx="160" cy="84" r="28" fill="#e2a878"/><path d="M132 80c0-46 56-46 56 0-16-14-40-14-56 0z" fill="#6b3a1e"/></g>
+    <g class="cv-float" stroke="${a}" stroke-width="13" stroke-linecap="round"><path d="M100 132V62M220 132V62"/></g><circle cx="100" cy="52" r="11" fill="${a}"/><circle cx="220" cy="52" r="11" fill="${a}"/><path d="M30 146h260v16H30z" fill="#d9a56b"/>`,
+  'data-detective': (a) => `
+    <g fill="#fff"><rect x="48" y="104" width="34" height="50" rx="5"/><rect x="94" y="76" width="34" height="78" rx="5"/><rect x="140" y="116" width="34" height="38" rx="5"/><rect x="186" y="48" width="34" height="106" rx="5" fill="${a}"/><rect x="232" y="90" width="34" height="64" rx="5"/></g><path d="M36 158h246" stroke="#fff" stroke-width="6" stroke-linecap="round"/>
+    <g class="cv-float"><circle cx="203" cy="66" r="38" fill="#fff" fill-opacity=".18" stroke="#fff" stroke-width="8"/><path d="m231 93 30 30" stroke="#fff" stroke-width="13" stroke-linecap="round"/></g>`,
+  'bot-verhoor': (a) => `
+    <path d="M160 0 70 150h180z" fill="#fff" fill-opacity=".16"/><path d="M0 146h320v54H0z" fill="#fff" fill-opacity=".1"/>
+    <g class="cv-float"><path d="M160 34v18" stroke="${a}" stroke-width="7"/><circle cx="160" cy="32" r="9" fill="${a}"/><rect x="108" y="50" width="104" height="82" rx="26" fill="${a}"/><rect x="122" y="68" width="76" height="42" rx="16" fill="#2a1020"/><circle cx="144" cy="89" r="8" fill="#fff"/><circle cx="176" cy="89" r="8" fill="#fff"/></g>
+    <path d="M232 36h64a10 10 0 0 1 10 10v26a10 10 0 0 1-10 10h-44l-16 14V46z" fill="#fff"/><path d="M252 54h36M252 66h22" stroke="#c2571a" stroke-width="6" stroke-linecap="round"/><path d="M24 62h52a10 10 0 0 1 10 10v22a10 10 0 0 1-10 10v14l-14-14H24a10 10 0 0 1-10-10V72a10 10 0 0 1 10-10z" fill="#fff"/><path d="m40 74 18 18m0-18L40 92" stroke="#e23f56" stroke-width="7" stroke-linecap="round"/>`,
 };
 
 const DEFAULT = (a) => [...Array(6)].map((_, i) => `<circle cx="${50 + i * 44}" cy="${90 + Math.sin(i) * 30}" r="${10 + (i % 3) * 6}" fill="${a}" opacity="${0.25 + (i % 3) * 0.2}" class="cv-float" style="animation-delay:${i * 0.3}s"/>`).join('');
