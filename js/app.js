@@ -20,8 +20,12 @@ import { renderLootbox } from './views/lootbox.js';
 import { renderExitTicket } from './views/exit-ticket.js';
 import { renderLesson } from './views/lesson.js';
 import { renderPrivacy } from './views/privacy.js';
+import { renderOntdek } from './views/ontdek.js';
+import { renderMissie, renderFilm } from './views/missie.js';
+import { renderMaken } from './views/maken.js';
 import { renderArcade } from './views/arcade.js';
 import { renderStijl } from './views/stijl.js';
+import { startStelling } from './core/stelling.js';
 import { applyStyle, getStyle } from './core/style.js';
 
 initTheme();
@@ -38,9 +42,10 @@ const dock = document.getElementById('dock');
 const DOCK = [
   { path: '/', label: 'Start', ic: 'house', match: /^#\/?(hub)?$/ },
   { path: '/spellen', label: 'Spellen', ic: 'gamepad-2', match: /^#\/(spellen|module\/)/ },
+  { path: '/ontdek', label: 'Ontdek', ic: 'compass', match: /^#\/(ontdek|missie|film)/ },
+  { path: '/maken', label: 'Maken', ic: 'pencil', match: /^#\/maken/ },
   { path: '/arcade', label: 'Arcade', ic: 'joystick', match: /^#\/arcade/ },
   { path: '/kluis', label: 'Kluis', ic: 'palette', match: /^#\/(kluis|avatar|lootbox)/ },
-  { path: '/ik', label: 'Prestaties', ic: 'trophy', match: /^#\/ik/ },
 ];
 
 function paintDock() {
@@ -69,6 +74,7 @@ function paintTopbar() {
       <div class="me-menu">
         <button type="button" class="avatar-chip" data-act="menu" aria-expanded="false" aria-haspopup="true">${avatarSVG(s.avatar, { size: 36 })}<span>${esc(s.pseudonym)}</span></button>
         <div class="me-menu__pop" role="menu" hidden>
+          <a role="menuitem" href="#/ik">${icon('trophy', { size: 18 })} Prestaties</a>
           <a role="menuitem" href="#/stijl">${icon('palette', { size: 18 })} Mijn stijl</a>
           <a role="menuitem" href="#/privacy">${icon('shield-check', { size: 18 })} Privacy</a>
           <button type="button" role="menuitem" data-act="logout" class="me-menu__out">${icon('log-out', { size: 18 })} Uitloggen</button>
@@ -91,7 +97,7 @@ actions.addEventListener('click', async (e) => {
   }
   if (b.dataset.act === 'logout') { await logout(); go('/login'); }
   if (b.dataset.act === 'home') {
-    homeMode.set(!homeMode.get()); paintTopbar();
+    homeMode.set(!homeMode.get()); paintTopbar(); dispatchEvent(new Event('ictassen:geluid'));
   }
 });
 addEventListener('hashchange', paintDock);
@@ -124,6 +130,11 @@ route('/avatar', page(renderKluis));
 route('/lootbox', page(renderLootbox));
 route('/les/:id', page(renderLesson));
 route('/exit/:id', page(renderExitTicket));
+route('/ontdek', page((root) => renderOntdek(root, currentStudent())));
+route('/missie/:id', page((root, id) => renderMissie(root, id, currentStudent)));
+route('/film/:id', page((root, id) => renderFilm(root, id, currentStudent)));
+route('/maken', page((root) => renderMaken(root, null, currentStudent)));
+route('/maken/:id', page((root, id) => renderMaken(root, id, currentStudent)));
 route('/arcade', page((root) => renderArcade(root)));
 route('/stijl', page(renderStijl));
 fallback(() => go('/'));
@@ -171,6 +182,8 @@ onStudent((s) => {
     go('/login');
   }
 });
+
+startStelling();
 
 // ---------------------------------------------------------------- start
 paintTopbar();

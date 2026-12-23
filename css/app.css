@@ -58,15 +58,15 @@ body.has-dock .foot { display: none; }
   color: var(--text-dim); text-decoration: none; font: 600 var(--fs-xs) var(--font-display); transition: color var(--t-fast), background var(--t-fast), transform var(--t-fast) var(--ease-spring); }
 .dock__item:hover { color: var(--text); background: var(--surface-2); }
 .dock__item:active { transform: scale(0.94); }
-@media (max-width: 520px) { .dock__item { min-width: 62px; padding-inline: 6px; } }
+
 .dock__item[aria-current='page'] { color: #fff; background: var(--c-violet); box-shadow: 0 8px 24px -8px var(--c-violet); }
 :root[data-theme='light'] .dock__item[aria-current='page'] { color: #fff; }
-@media (max-width: 420px) { .dock__item { min-width: 70px; padding: 8px 6px 6px; } }
+@media (max-width: 620px) { .dock { left: 8px; right: 8px; transform: none; gap: 0; } .dock__item { flex: 1; min-width: 0; padding: 8px 2px 6px; font-size: 11.5px; } }
 
 body.is-in .foot { display: none; }
 .dock__ping { position: absolute; top: 6px; right: 18px; width: 10px; height: 10px; border-radius: 50%; background: var(--c-volt); animation: ping 1.6s infinite; }
 /* Laptop: het menu staat bovenin, zodat het nooit over de pagina heen valt. */
-@media (min-width: 960px) {
+@media (min-width: 1000px) {
   body.has-dock .shell { padding-bottom: var(--s-7); }
   .dock { position: absolute; top: 12px; bottom: auto; box-shadow: none; padding: 4px; border-radius: var(--r-pill); }
   .dock__item { display: inline-flex; align-items: center; gap: 8px; min-width: 0; min-height: 44px; padding: 0 16px; border-radius: var(--r-pill); font-size: var(--fs-sm); }
@@ -332,3 +332,9 @@ body.is-playing.has-dock .shell { padding-bottom: var(--s-6); }
 .job-card b { font-family: var(--font-display); font-size: var(--fs-md); } .job-card p { margin: 0; color: var(--text); font-size: var(--fs-sm); } .job-card small { font-size: var(--fs-xs); line-height: 1.4; }
 .job-card.is-on { border-style: solid; } .job-card.is-on b { color: var(--text); } .job-card.is-on .job-card__icon { color: #fff; background: var(--c-violet); }
 .job-card em { font: 600 var(--fs-xs) var(--font-body); padding: 3px 10px; border-radius: 99px; color: var(--on-accent); background: var(--c-volt); }
+a.home-level { color: var(--text); text-decoration: none; border-radius: 50%; transition: transform var(--t-med) var(--ease-spring); }
+a.home-level:hover { transform: scale(1.05); }
+/* Kleine laptop: zes menu-items plus munten en naam moeten naast elkaar passen. */
+@media (min-width: 1000px) and (max-width: 1400px) { .dock__item { padding: 0 12px; } .dock__item svg { display: none; } }
+@media (max-width: 1240px) { .avatar-chip span { display: none; } }
+.avatar-chip span { max-width: 13ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

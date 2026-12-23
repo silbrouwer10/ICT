@@ -548,6 +548,62 @@ begin
   return c;
 end $$;
 
+-- ---------------------------------------------------------------- samen met de klas
+-- Live stelling: de docent zet een stelling klaar, leerlingen schuiven, op het bord zie je alleen stippen.
+--   poll = { id, vraag, links, rechts }. Klasdoel: goal = { start, doel, tekst } in sterren van de hele klas.
+-- Antwoorden worden gewist zodra de docent de stelling stopt of een nieuwe start.
+alter table public.classroom_state add column if not exists poll jsonb check (poll is null or pg_column_size(poll) < 1500);
+alter table public.classroom_state add column if not exists goal jsonb check (goal is null or pg_column_size(goal) < 600);
+
+create table if not exists public.poll_votes (
+  poll_id    uuid not null,
+  student_id uuid not null references public.students (id) on delete cascade,
+  class_id   uuid not null references public.classes (id) on delete cascade,
+  waarde     smallint not null check (waarde between 0 and 100),
+  primary key (poll_id, student_id)
+);
+create index if not exists poll_votes_student on public.poll_votes (student_id);
+create index if not exists poll_votes_class on public.poll_votes (class_id);
+alter table public.poll_votes enable row level security;
+revoke all on public.poll_votes from anon;
+drop policy if exists votes_teacher on public.poll_votes;
+create policy votes_teacher on public.poll_votes for all to authenticated using (public.is_teacher()) with check (public.is_teacher());
+
+create or replace function public.student_vote(p_token uuid, p_poll uuid, p_waarde integer)
+returns json
+language plpgsql volatile security definer set search_path = public
+as $$
+declare s public.students; nu jsonb;
+begin
+  s := public._student_from_token(p_token);
+  select poll into nu from public.classroom_state where class_id is null or class_id = s.class_id order by class_id nulls last limit 1;
+  if nu is null or nu->>'id' is distinct from p_poll::text then return json_build_object('error', 'stelling_dicht'); end if;
+  insert into public.poll_votes (poll_id, student_id, class_id, waarde)
+  values (p_poll, s.id, s.class_id, least(greatest(coalesce(p_waarde, 50), 0), 100))
+  on conflict (poll_id, student_id) do update set waarde = excluded.waarde;
+  return json_build_object('ok', true);
+end $$;
+
+-- Sterren van de hele klas samen. Een leerling ziet alleen het totaal, nooit wie wat heeft.
+create or replace function public.student_class_stars(p_token uuid)
+returns integer
+language plpgsql stable security definer set search_path = public
+as $$
+declare s public.students;
+begin
+  s := public._student_from_token(p_token);
+  return (select coalesce(sum(p.stars), 0) from public.progress p join public.students st on st.id = p.student_id where st.class_id = s.class_id and st.status = 'active');
+end $$;
+
+create or replace function public.teacher_class_stars(p_class_id uuid)
+returns integer
+language plpgsql stable security definer set search_path = public
+as $$
+begin
+  if not public.is_teacher() then raise exception 'geen_docent' using errcode = '42501'; end if;
+  return (select coalesce(sum(p.stars), 0) from public.progress p join public.students st on st.id = p.student_id where st.class_id = p_class_id and st.status = 'active');
+end $$;
+
 -- ---------------------------------------------------------------- rechten
 
 revoke all on all tables in schema public from anon;
@@ -569,6 +625,11 @@ revoke execute on function public.teacher_add_students(uuid, jsonb) from public,
 revoke execute on function public.teacher_reset_code(uuid)          from public, anon;
 grant  execute on function public.teacher_add_students(uuid, jsonb) to authenticated;
 grant  execute on function public.teacher_reset_code(uuid)          to authenticated;
+
+grant execute on function public.student_vote(uuid, uuid, integer)                               to anon, authenticated;
+grant execute on function public.student_class_stars(uuid)                                       to anon, authenticated;
+revoke execute on function public.teacher_class_stars(uuid)         from public, anon;
+grant  execute on function public.teacher_class_stars(uuid)         to authenticated;
 
 -- ---------------------------------------------------------------- startdata
 

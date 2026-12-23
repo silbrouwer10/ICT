@@ -81,6 +81,11 @@ export async function createAdapter() {
   };
   const requireTeacher = () => { if (!store.get(TEACHER)) throw new Error('geen_docent'); };
 
+  const sterrenVan = (classId) => {
+    const wie = new Set(db.students.filter((s) => s.classId === classId && s.status === 'active').map((s) => s.id));
+    return db.progress.filter((p) => wie.has(p.studentId)).reduce((n, p) => n + p.stars, 0);
+  };
+
   return {
     mode: 'local',
 
@@ -173,6 +178,20 @@ export async function createAdapter() {
       s.coins -= ARCADE_PRIJS; save();
       return { free: false, coins: s.coins };
     },
+    async vote({ pollId, value }) {
+      const s = currentStudent();
+      if (!s) throw new Error('sessie_ongeldig');
+      if (mergeClassroomState(db.state.global, db.state[s.classId]).poll?.id !== pollId) return { error: 'stelling_dicht' };
+      db.votes = (db.votes || []).filter((v) => !(v.pollId === pollId && v.studentId === s.id));
+      db.votes.push({ pollId, studentId: s.id, classId: s.classId, waarde: Math.min(100, Math.max(0, Math.round(value))) });
+      save();
+      return { ok: true };
+    },
+    async classStars() {
+      const s = currentStudent();
+      if (!s) throw new Error('sessie_ongeldig');
+      return sterrenVan(s.classId);
+    },
     async saveLessonStep({ lessonId, step, done = [] }) {
       const s = currentStudent();
       if (!s) throw new Error('sessie_ongeldig');
@@ -255,19 +274,25 @@ export async function createAdapter() {
       else for (const key of Object.keys(db.state)) db.state[key] = { ...db.state[key], ...patch };
       save();
     },
+    async pollVotes(classId, pollId) {
+      requireTeacher(); load();
+      return (db.votes || []).filter((v) => v.pollId === pollId && (!classId || v.classId === classId)).map((v) => v.waarde);
+    },
+    async clearVotes(classId) { requireTeacher(); load(); db.votes = classId ? (db.votes || []).filter((v) => v.classId !== classId) : []; save(); },
+    async classStarsFor(classId) { requireTeacher(); load(); return sterrenVan(classId); },
     async pausedClasses() {
       requireTeacher(); load();
       return db.classes.filter((c) => mergeClassroomState(db.state.global, db.state[c.id]).paused).map((c) => c.id);
     },
     async deleteStudent(studentId) {
       requireTeacher(); load();
-      for (const k of ['progress', 'exitTickets', 'lessonProgress']) db[k] = db[k].filter((r) => r.studentId !== studentId);
+      for (const k of ['progress', 'exitTickets', 'lessonProgress', 'votes']) db[k] = (db[k] || []).filter((r) => r.studentId !== studentId);
       db.students = db.students.filter((s) => s.id !== studentId); save();
     },
     async deleteClass(classId) {
       requireTeacher(); load();
       const weg = new Set(db.students.filter((s) => s.classId === classId).map((s) => s.id));
-      for (const k of ['progress', 'exitTickets', 'lessonProgress']) db[k] = db[k].filter((r) => !weg.has(r.studentId));
+      for (const k of ['progress', 'exitTickets', 'lessonProgress', 'votes']) db[k] = (db[k] || []).filter((r) => !weg.has(r.studentId));
       db.students = db.students.filter((s) => s.classId !== classId);
       db.classes = db.classes.filter((c) => c.id !== classId);
       delete db.state[classId]; save();

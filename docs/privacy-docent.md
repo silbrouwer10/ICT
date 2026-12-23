@@ -10,6 +10,7 @@
 | Status (actief / geblokkeerd / gearchiveerd) | Toegang beheren |
 | XP, munten, badges, streak, gekozen figuur en verzamelde items | Motivatie in het platform |
 | Voortgang per module en niveau | Zien waar leerlingen vastlopen |
+| Antwoord op een live stelling (getal 0 tot 100) | Stip op het bord, zonder naam. Wordt gewist als de docent de stelling stopt of een nieuwe start |
 | Exit-tickets (score 1–5, twee korte tekstregels) | Lesevaluatie |
 
 Niet opgeslagen: echte namen, e-mailadressen, geboortedata, foto's, trackers of advertenties. Om het raden van codes af te remmen, bewaart de database bij een foute code een tijdstip en een hash van het netwerkadres met een dagzout. Die rijen worden na een uur verwijderd.
@@ -21,6 +22,12 @@ Met ongeveer 100 leerlingen op 900 mogelijke codes is een willekeurige gok ongev
 ## Lootboxes
 
 Munten verdien je alleen door te spelen (1 munt per XP) en met exit-tickets (25 per les). Munten zijn niet te kopen, niet in te wisselen en hebben geen waarde buiten het platform. De kansen per zeldzaamheid staan open op het lootbox-scherm, de server trekt (niet de browser), en zolang er nog iets te winnen is krijg je nooit een dubbel item. Er is geen echt geld bij betrokken. Lettertypes en iconen worden zelf gehost; er gaan geen verzoeken naar Google Fonts of andere derden. Video's (alleen in Thuis-modus) laden via `youtube-nocookie.com`.
+
+## Web-missies, films en Maaklab
+
+Web-missies linken naar externe sites (nieuw tabblad, zonder verwijzende pagina). De gekozen sites werken zonder account. Zodra een leerling zo'n site opent, gelden de voorwaarden van die site en ziet die site het IP-adres. Bij *Tekenduel* (Quick, Draw!) komen tekeningen in een openbare dataset; de missie waarschuwt daarvoor. *Leer de computer kijken* gebruikt de webcam in de browser; de opdracht vraagt om spullen te filmen, geen gezichten.
+
+Wat leerlingen als bewijs typen en wat ze in het Maaklab maken, blijft in de browser van dat apparaat. Naar de database gaat alleen dat een missie of uitdaging gehaald is. Films laden pas na een klik van YouTube, en alleen als geluid en Thuis-modus aan staan.
 
 ## De koppeltabel blijft bij de docent
 
