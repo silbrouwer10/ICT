@@ -1,6 +1,7 @@
 // Coachende feedback: korte meldingen onderin het scherm en een partikel-burst bij succes.
 // Toon is altijd coachend (B1): wat gebeurde er, waarom, en wat kun je proberen.
 
+import { rustig } from './rust.js';
 import { icon } from './icons.js';
 import { esc } from './ui.js';
 
@@ -39,7 +40,7 @@ export const feedback = {
 
   /** Partikels vanaf een punt op het scherm (of het midden van een element). */
   burst(x, y, { count = 28, colors = ['--c-volt', '--c-violet', '--c-cyan', '--c-amber'] } = {}) {
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (rustig()) return;
     if (x instanceof Element) { const b = x.getBoundingClientRect(); y = b.top + b.height / 2; x = b.left + b.width / 2; }
     const layer = document.createElement('div');
     layer.className = 'burst';

@@ -49,7 +49,7 @@ try {
 
   site = await serve(); browser = await chromium.launch();
   const context = async () => {
-    const c = await browser.newContext({ viewport: { width: 1280, height: 850 } });
+    const c = await browser.newContext({ viewport: { width: 1280, height: 850 }, serviceWorkers: "block" });
     await c.route('https://jvlwexjqiloaokzdjghm.supabase.co/**', async (route) => {
       const r = route.request(); const u = new URL(r.url()); const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*', 'access-control-expose-headers': '*' };
       if (r.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors });

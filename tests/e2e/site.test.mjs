@@ -1,7 +1,7 @@
 // Opent in demo-modus elk scherm en elk spel op elk niveau, en speelt "Volgende, Volgende, Klaar?" uit.
 // Faalt bij een JavaScript-fout, een geblokkeerd onderdeel (Content-Security-Policy), een ontbrekend bestand of een emoji.
 //
-//   node tests/e2e/site.test.mjs [laptop|telefoon|spellen|uitspelen|beheer]   (zonder deel: alles)
+//   node tests/e2e/site.test.mjs [laptop|telefoon|spellen|uitspelen|beheer|prettig|voorlezen]   (zonder deel: alles)
 //   SHOTS=/map/ bewaart schermafbeeldingen.
 import { createRequire } from 'node:module';
 import assert from 'node:assert/strict';
@@ -32,12 +32,36 @@ try {
   for (const n of '101') await p.click(`[data-n="${n}"]`);
   await p.click('[data-p=kat]'); await p.click('[data-p=raket]'); await p.click('[data-act=ja]'); await p.waitForSelector('.home-hero'); stap('inloggen');
 
-  const routes = ['', 'spellen', 'ik', 'kluis', 'lootbox', 'ontdek', 'maken', 'arcade', 'stijl', 'privacy', ...LESSEN.map((l) => `les/${l.id}`), 'exit/les-01', ...MISSIES.map((m) => `missie/${m.id}`), ...MAKERS.map((m) => `maken/${m.id}`), ...VIDEOS.map((v) => `film/${v.id}`)];
+  const routes = ['', 'spellen', 'ik', 'duel', 'kluis', 'lootbox', 'ontdek', 'maken', 'arcade', 'stijl', 'privacy', ...LESSEN.map((l) => `les/${l.id}`), 'exit/les-01', ...MISSIES.map((m) => `missie/${m.id}`), ...MAKERS.map((m) => `maken/${m.id}`), ...VIDEOS.map((v) => `film/${v.id}`)];
   for (const [w, h] of [doe('laptop') && [1280, 850], doe('telefoon') && [390, 780]].filter(Boolean)) {
     await p.setViewportSize({ width: w, height: h });
-    for (const r of routes) { waar = `#/${r} (${w})`; await p.goto(`${site.url}#/${r}`); await p.waitForTimeout(90); assert.ok((await p.textContent('main')).trim().length > 20, `${waar} is leeg`); await emoji(p); await breed(p); }
+    for (const r of routes) { waar = `#/${r} (${w})`; await p.goto(`${site.url}#/${r}`); await p.waitForTimeout(90); assert.ok((await p.textContent('main')).trim().length > 20, `${waar} is leeg`); await emoji(p); await breed(p); if (['', 'ik', 'duel'].includes(r)) { await p.waitForTimeout(500); await foto(p, `scherm-${r || 'start'}-${w}`); } }
   }
   await p.setViewportSize({ width: 1280, height: 850 }); if (doe('laptop') || doe('telefoon')) stap(`${routes.length} schermen`);
+
+  // ---------- prettig lezen: alles groter, meer contrast, rustig, voorlezen, en openen zonder wifi
+  if (doe('prettig')) {
+    waar = 'mijn stijl'; await p.goto(`${site.url}#/stijl`);
+    for (const [s, v] of [['grootte', 'extra'], ['contrast', 'hoog'], ['beweging', 'rustig'], ['letters', 'duidelijk'], ['voorlezen', 'aan']]) { await p.click(`.sw[data-s=${s}][data-v=${v}]`); assert.equal(await p.locator(`.sw[data-s=${s}][data-v=${v}]`).getAttribute('aria-checked'), 'true'); }
+    assert.equal(await p.evaluate(() => getComputedStyle(document.documentElement).fontSize), '20px'); await foto(p, 'prettig-stijl');
+    for (const [w, h] of [[1280, 850], [390, 780]]) { await p.setViewportSize({ width: w, height: h }); for (const r of routes) { waar = `#/${r} extra groot (${w})`; await p.goto(`${site.url}#/${r}`); await p.waitForTimeout(90); await breed(p); if (['', 'les/les-01'].includes(r)) await foto(p, `prettig-${r.replace('/', '-') || 'start'}-${w}`); } }
+    await p.setViewportSize({ width: 1280, height: 850 }); stap(`${routes.length} schermen met extra grote letters`);
+
+    }
+  if (doe('voorlezen')) {
+    waar = 'voorlezen'; await p.goto(`${site.url}#/stijl`); await p.click('.sw[data-s=voorlezen][data-v=aan]'); await p.goto(`${site.url}#/privacy`);
+    assert.equal(await p.locator('[data-act=lees]').count(), 0, 'geluidsslot dicht: geen voorleesknop');
+    const klas = await p.evaluate(async () => { const { getSync } = await import('./js/core/sync-adapter.js'); return (await (await getSync()).me()).classId; });
+    const doc = await c.newPage(); await doc.goto(`${site.url}beheer.html`); const slot = (dicht) => doc.evaluate(async ([d, k]) => { const { getSync } = await import('./js/core/sync-adapter.js'); const y = await getSync(); await y.teacherLogin({ email: 'demo', password: 'demo' }); await y.setClassroomState(k, { soundLocked: d, homeModeAllowed: !d }); }, [dicht, klas]);
+    await p.evaluate(() => { window.gelezen = []; const stem = { lang: 'nl-NL', localService: true, name: 'Test' }; Object.defineProperty(window, 'SpeechSynthesisUtterance', { value: class { constructor(t) { this.text = t; } } }); Object.defineProperty(window, 'speechSynthesis', { value: { getVoices: () => [{ lang: 'nl-NL', localService: false }, stem], addEventListener() {}, cancel() {}, speak(u) { if (u.voice !== stem) throw new Error('geen lokale stem'); window.gelezen.push(u.text); setTimeout(() => u.onend?.(), 60); } } }); });
+    await slot(false); await p.click('[data-act=lees]'); await p.waitForFunction(() => window.gelezen.length >= 4); assert.equal(await p.locator('.leest-nu').count(), 1);
+    assert.equal(await p.evaluate(() => window.gelezen.includes('Wat weet deze site over jou?')), true); await slot(true); await p.waitForFunction(() => !document.querySelector('.leest-nu, [data-act=lees]'));
+    const na = await p.evaluate(() => window.gelezen.length); await p.waitForTimeout(400); assert.equal(await p.evaluate(() => window.gelezen.length), na); stap('voorlezen met een lokale stem, stopt bij het geluidsslot');
+
+    waar = 'zonder wifi'; await p.evaluate(() => navigator.serviceWorker.ready); await p.reload(); await p.waitForSelector('.privacy');
+    const vak = await p.evaluate(async () => (await (await caches.open('ictassen-v1')).keys()).map((r) => r.url)); assert.ok(vak.length > 20 && vak.every((u) => u.startsWith(site.url)), `bewaarplaats: ${vak.length}`);
+    site.stop(true); await p.reload(); await p.waitForSelector('.privacy', { timeout: 8000 }); stap('opent ook zonder netwerk');
+  }
 
   let n = 0;
   if (doe('spellen')) for (const m of MODULES.filter((x) => x.status !== 'gepland')) for (const lvl of m.niveaus) {
@@ -91,7 +115,7 @@ try {
   // ---------- beheer
   if (doe('beheer')) {
   const d = await c.newPage(); kijk(d); waar = 'beheer'; await d.goto(`${site.url}beheer.html`); await d.fill('[name=password]', 'demo'); await d.click('[type=submit]'); await d.waitForSelector('.adm-tabs');
-  for (const t of await d.locator('.adm-tabs a').evaluateAll((l) => l.map((a) => a.getAttribute('href')))) { waar = `beheer ${t}`; await d.click(`.adm-tabs a[href="${t}"]`); await d.waitForTimeout(250); assert.ok((await d.textContent('.adm-main')).trim().length > 20, waar); await emoji(d); await foto(d, `beheer-${t.slice(1)}`); }
+  for (const t of await d.locator('.adm-tabs a').evaluateAll((l) => l.map((a) => a.getAttribute('href')))) { waar = `beheer ${t}`; await d.click(`.adm-tabs a[href="${t}"]`); await d.waitForTimeout(250); assert.ok((await d.textContent('.adm-main')).trim().length > 20, waar); await emoji(d); if (t === '#voortgang') { for (const v of await d.locator('.adm-main select').first().locator('option').evaluateAll((l) => l.map((o) => o.value))) { await d.locator('.adm-main select').first().selectOption(v); await d.waitForTimeout(150); if (await d.locator('.vg, .adm-main table').count()) break; } await d.click('[data-wat=doelen]'); await d.waitForSelector('.vg--doel'); } await foto(d, `beheer-${t.slice(1)}`); }
   stap('alle tabs van beheer');
   }
   assert.deepEqual([...new Set(fouten)], []); stap('geen fouten, geen geblokkeerde onderdelen, geen emoji');

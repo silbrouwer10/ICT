@@ -15,6 +15,6 @@ export function serve(port = 0) {
         const data = await readFile(join(root, pad.endsWith('/') ? `${pad}index.html` : pad));
         res.writeHead(200, { 'content-type': TYPE[extname(pad)] || 'text/html', 'cache-control': 'no-store' }); res.end(data);
       } catch { res.writeHead(404); res.end(); }
-    }).listen(port, '127.0.0.1', () => ok({ url: `http://localhost:${s.address().port}/`, stop: () => s.close() }));
+    }).listen(port, '127.0.0.1', () => ok({ url: `http://localhost:${s.address().port}/`, stop: () => { s.close(); s.closeAllConnections(); } }));
   });
 }

@@ -29,8 +29,11 @@ import { renderDuel } from './views/duel.js';
 import { startMeekijken, onMeekijken, steekHandOp } from './core/meekijken.js';
 import { startStelling } from './core/stelling.js';
 import { applyStyle, getStyle } from './core/style.js';
+import { kanVoorlezen, leestVoor, leesVoor, onVoorlezen } from './core/voorlezen.js';
+import { startApp } from './core/app-op-scherm.js';
 
 initTheme();
+startApp();
 startBackground(document.getElementById('bg-canvas'));
 
 const view = document.getElementById('view');
@@ -72,6 +75,7 @@ function paintTopbar() {
   actions.innerHTML = `
     ${s ? `<a class="coin-chip ${boxReady ? 'is-ready' : ''}" href="#/lootbox" aria-label="${s.coins || 0} munten${boxReady ? '. Je kunt een lootbox openen' : ''}">${icon(boxReady ? 'gift' : 'coins', { size: 18 })}<b>${s.coins || 0}</b></a>` : ''}
     ${s && meekijken.volgt ? `<button type="button" class="btn hand ${meekijken.hulp ? 'is-on' : ''}" data-act="hand" aria-pressed="${meekijken.hulp}" title="Je docent ziet nu bij welke stap of welk spel je bent">${icon('hand', { size: 20 })}<span>${meekijken.hulp ? 'Hulp komt eraan' : 'Hulp vragen'}</span></button>` : ''}
+    ${s && kanVoorlezen() && getStyle(s.id).voorlezen === 'aan' ? `<button type="button" class="btn btn--icon ${leestVoor() ? 'is-on' : ''}" data-act="lees" aria-pressed="${leestVoor()}" title="${leestVoor() ? 'Stop met voorlezen' : 'Lees voor'}">${icon(leestVoor() ? 'pause' : 'book-open', { label: leestVoor() ? 'Stop met voorlezen' : 'Lees voor' })}</button>` : ''}
     ${s && homeAllowed ? `<button type="button" class="btn btn--icon ${homeOn ? 'is-on' : ''}" data-act="home" aria-pressed="${homeOn}" title="Geluid ${homeOn ? 'uit' : 'aan'}">
         ${icon(homeOn ? 'volume-2' : 'volume-x', { label: homeOn ? 'Geluid staat aan' : 'Geluid staat uit' })}</button>` : ''}
     ${s ? `
@@ -100,6 +104,7 @@ actions.addEventListener('click', async (e) => {
     if (!pop.hidden) pop.querySelector('[role="menuitem"]')?.focus();
   }
   if (b.dataset.act === 'hand') steekHandOp();
+  if (b.dataset.act === 'lees') leesVoor(view);
   if (b.dataset.act === 'logout') { await logout(); go('/login'); }
   if (b.dataset.act === 'home') {
     homeMode.set(!homeMode.get()); paintTopbar(); dispatchEvent(new Event('ictassen:geluid'));
@@ -190,6 +195,8 @@ onStudent((s) => {
 });
 
 startStelling();
+onVoorlezen(paintTopbar);
+addEventListener('ictassen:stijl', paintTopbar);
 onMeekijken((m) => { meekijken = m; paintTopbar(); });
 startMeekijken();
 

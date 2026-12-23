@@ -13,6 +13,7 @@
 //   g.good / g.wrong / g.hint / g.say   coachende melding met geluid
 //   g.finish({ score, stars, titel, tekst, geleerd })
 
+import { rustig } from './rust.js';
 import { esc } from './ui.js';
 
 const loaded = new Set();
@@ -23,7 +24,7 @@ export function loadCss(name) {
   document.head.append(link);
 }
 
-export const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+export const calm = rustig;
 export const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 export const pick = (list) => list[Math.floor(Math.random() * list.length)];
 export function shuffle(list) {
