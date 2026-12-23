@@ -1,13 +1,14 @@
 /* Gedeelde bouwstenen voor spellen die js/core/game-kit.js gebruiken. */
 .gk { position: relative; display: grid; gap: var(--s-4); padding: var(--s-4); align-content: start; }
 .gk > * { min-width: 0; }
+.gk h4 { margin: 0; }
 .gk h3 { font-size: var(--fs-lg); }
 .gk-head { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--s-4); flex-wrap: wrap; }
 .gk-head p { color: var(--text-dim); max-width: 68ch; }
 .gk-dots { display: flex; gap: 6px; }
 .gk-dots i { width: 24px; height: 6px; border-radius: 3px; background: var(--surface-3); transition: background var(--t-med); }
 .gk-dots i.done { background: var(--c-volt); }
-.gk-dots i.now { background: var(--c-violet); }
+.gk-dots i.nu { background: var(--c-violet); }
 .gk-bar { display: flex; align-items: center; gap: var(--s-3); flex-wrap: wrap; }
 .gk-bar .spacer { flex: 1; }
 .gk-label { font: 600 var(--fs-xs) var(--font-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--text-faint); }

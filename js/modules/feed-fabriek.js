@@ -108,7 +108,7 @@ const TIPS = {
 };
 export const RONDES = {
   starter: [
-    { van: 'Bericht van je baas', t: 'Ik wil meer kijktijd. Zo veel je kunt.', u: 'Draai aan de knoppen links. Rechts zie je wat een gebruiker krijgt.', eis: { kijktijd: ['>', 85] }, na: 'De baas is blij. Kijk nu eens naar welzijn en naar de feed rechts. Dat is de prijs.' },
+    { van: 'Bericht van je baas', t: 'Ik wil meer kijktijd. Zo veel je kunt.', u: 'Verschuif de vijf schuiven. In de telefoon zie je wat een gebruiker krijgt.', eis: { kijktijd: ['>', 85] }, na: 'De baas is blij. Kijk nu eens naar welzijn en naar de telefoon. Dat is de prijs.' },
     { van: 'Bericht van een ouder', t: 'Mijn kind is de hele dag boos door jullie app.', u: 'Breng het welzijn omhoog. De kijktijd mag zakken.', eis: { welzijn: ['>', 75] }, na: 'Dat scheelt. Minder schreeuwerig, meer van vrienden. Mensen kijken korter en voelen zich beter.' },
     { van: 'Bericht van een docent', t: 'Mijn klas leeft in vijf aparte bubbels.', u: 'Zorg dat iedereen ook iets anders ziet, zonder dat er onzin tussendoor komt.', eis: { bubbel: ['<', 30], nep: ['<', 10] }, na: 'De stippen lopen door elkaar. Iedereen ziet nu ook wat een ander bezighoudt.' },
   ],

@@ -32,7 +32,7 @@ export function shuffle(list) {
   return a;
 }
 /** Voortgangsstreepjes: welke opdracht is klaar, welke is nu? */
-export const dots = (n, now) => `<div class="gk-dots" role="img" aria-label="Opdracht ${Math.min(now + 1, n)} van ${n}">${Array.from({ length: n }, (_, i) => `<i class="${i < now ? 'done' : i === now ? 'now' : ''}"></i>`).join('')}</div>`;
+export const dots = (n, now) => `<div class="gk-dots" role="img" aria-label="Opdracht ${Math.min(now + 1, n)} van ${n}">${Array.from({ length: n }, (_, i) => `<i class="${i < now ? 'done' : i === now ? 'nu' : ''}"></i>`).join('')}</div>`;
 /** Sterren op basis van fouten: 0-1 fout is 3 sterren, tot `ruim` fouten 2, anders 1. */
 export const starsFor = (fouten, ruim = 4) => (fouten <= 1 ? 3 : fouten <= ruim ? 2 : 1);
 

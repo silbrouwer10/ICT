@@ -46,3 +46,4 @@
 .cs-line textarea:focus { outline: 2px solid var(--c-violet); outline-offset: 1px; }
 .cs-line.ok textarea { border-color: #c6f432; background: rgba(198, 244, 50, .08); }
 .cs-line button { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 10px; border: 0; background: none; color: #ffb547; cursor: pointer; } .cs-line.ok button { visibility: hidden; }
+@media (max-width: 860px) { .cs-frame { height: 300px; } .cs-sel label { flex-wrap: nowrap; padding-left: 4px; font-size: 12.5px; } .cs-sel input[type='range'] { min-width: 40px; } .cs-sel label button { width: 36px; } }

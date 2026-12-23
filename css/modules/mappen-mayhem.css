@@ -25,3 +25,5 @@
 .mm-rijen { height: 340px; overflow-y: auto; }
 .mm-rij { width: 100%; grid-template-columns: 34px minmax(0, 1fr) 96px 90px; align-items: center; min-height: 44px; padding: 0 14px; border: 0; border-bottom: 1px solid var(--line); background: none; color: var(--text); text-align: left; cursor: pointer; font: 500 var(--fs-sm) var(--font-body); } .mm-rij > span:nth-child(2) { overflow: hidden; text-overflow: ellipsis; } .mm-rij span:nth-child(n+3) { color: var(--text-dim); } .mm-rij:hover { background: var(--surface-2); } .mm-rij.is-raak { background: color-mix(in srgb, var(--c-volt) 24%, transparent); }
 .mm-leeg { padding: var(--s-6); text-align: center; color: var(--text-dim); }
+/* Telefoon: naam op de eerste regel, datum en grootte eronder. Zo valt er geen naam weg. */
+@media (max-width: 560px) { .mm-rij { grid-template-columns: 34px 1fr 1fr; padding-block: 8px; } .mm-rij > span:nth-child(2) { grid-column: 2 / -1; } .mm-rij > span:nth-child(3) { grid-column: 2; } }

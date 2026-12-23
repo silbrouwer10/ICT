@@ -35,7 +35,7 @@ function starter(g) {
       <div class="mm-mappen">${mappen.map((m, i) => `<button type="button" class="mm-map" data-map="${i}">${icon(m === 'Prullenbak' ? 'trash-2' : 'folder', { size: 44, stroke: 1.4 })}<b>${esc(m)}</b><small data-n>leeg</small></button>`).join('')}</div></div>`;
     const vak = g.root.querySelector('.mm-files');
     const plek = over.map(() => `--r:${rnd(-6, 6)}deg;--y:${rnd(-8, 8)}px`);
-    const paint = () => { vak.innerHTML = over.map(({ f, i }) => `<button type="button" class="mm-file" data-i="${i}" style="${plek[i]}" aria-pressed="${gekozen === i}">${plaatje(f[0], 34)}<span>${esc(f[0])}</span></button>`).join(''); };
+    const paint = () => { vak.innerHTML = over.map(({ f, i }) => `<button type="button" class="mm-file" data-i="${i}" style="${plek[i]}" aria-pressed="${gekozen === i}">${plaatje(f[0], 34)}<span>${esc(f[0]).replace(/([_.])/g, (m) => (m === '_' ? '_<wbr>' : '<wbr>.'))}</span></button>`).join(''); };
     const leg = (i, m) => {
       const item = over.find((x) => x.i === i); if (!item) return;
       const map = g.root.querySelector(`[data-map="${m}"]`); const [naam, goed, waarom] = item.f;

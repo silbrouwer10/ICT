@@ -15,7 +15,7 @@
 .oa-vellen--master { grid-template-columns: minmax(240px, .8fr) 1.2fr; }
 @media (max-width: 760px) { .oa-vellen, .oa-vellen--master { grid-template-columns: 1fr; } }
 /* Papier blijft wit, ook in donkere modus: zo ziet Word er ook uit. */
-.oa-doc { background: #fff; color: #1c1f33; border-radius: 6px; padding: 26px 24px; box-shadow: 0 18px 40px -24px rgba(0, 0, 0, .7); font-family: var(--font-body); }
+.oa-doc { background: #fff; border: 1px solid #d9dcec; color: #1c1f33; border-radius: 6px; padding: 26px 24px; box-shadow: 0 18px 40px -24px rgba(0, 0, 0, .7); font-family: var(--font-body); }
 .oa-r { display: flex; gap: 10px; width: 100%; padding: 4px 8px; border: 2px solid transparent; border-radius: 6px; background: none; color: inherit; font: 400 15px/1.45 var(--font-body); text-align: left; }
 button.oa-r { cursor: pointer; min-height: 40px; align-items: center; }
 button.oa-r:hover { background: #eef0fb; }

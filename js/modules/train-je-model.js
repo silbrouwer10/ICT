@@ -41,7 +41,7 @@ function kaart(canvas, data, { k = 1, test = [], regel = null } = {}) {
   const c = canvas.getContext('2d'); const S = canvas.width = canvas.height = 480; const n = 48; const q = S / n;
   for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
     const x = (i + 0.5) / n; const y = 1 - (j + 0.5) / n; const r = regel ? regel(x, y) : raad(data, x, y, k);
-    c.fillStyle = r === 'a' ? 'rgba(255,107,107,.38)' : r === 'p' ? 'rgba(150,200,60,.36)' : 'rgba(255,255,255,.05)'; c.fillRect(i * q, j * q, q + 1, q + 1);
+    c.fillStyle = r === 'a' ? 'rgba(255,107,107,.38)' : r === 'p' ? 'rgba(150,200,60,.36)' : 'rgba(255,255,255,.05)'; c.fillRect(i * q, j * q, q, q);
   }
   const punt = (d, l, r, rand) => { c.beginPath(); c.arc(d.x * S, (1 - d.y) * S, r, 0, 7); c.fillStyle = l === 'a' ? '#ff5b5b' : '#a4d433'; c.fill(); c.lineWidth = 3; c.strokeStyle = rand; c.stroke(); };
   data.forEach((d) => punt(d, d.label, 11, '#fff'));
@@ -117,7 +117,7 @@ function regelStrijd(g) {
   const regel = (x, y) => (r.as === 'y' ? (y > r.grens ? 'a' : 'p') : (x < r.grens ? 'a' : 'p'));
   const deel1 = () => {
     g.root.innerHTML = `<div class="gk-head"><div><h3>Ronde 1: jij schrijft de regel</h3><p>Zonder AI. Kies op welk kenmerk je let en waar de grens ligt. Haal minstens 17 van de 20.</p></div>${dots(2, 0)}</div>
-      <div class="tm"><div class="tm-links"><div class="tm-regel"><p>ALS <select aria-label="Kenmerk"><option value="y">roder</option><option value="x">ronder</option></select> dan <b data-g></b> DAN appel ANDERS peer</p><input type="range" min="5" max="95" value="50" aria-label="Grens"></div><div data-uitslag aria-live="polite"></div></div>${kaartHTML}</div>
+      <div class="tm"><div class="tm-links"><div class="tm-regel"><p>ALS <select aria-label="Kenmerk"><option value="y">roder</option><option value="x">ronder</option></select> dan <b data-g></b> DAN appel ANDERS peer</p><input type="range" min="5" max="95" value="50" aria-label="Grens"></div><div data-uitslag aria-live="polite"></div></div>${kaartHTML.replace('Zo denkt het model', 'Zo denkt jouw regel')}</div>
       <div class="gk-bar"><button type="button" class="btn btn--primary" data-act="test">${icon('code-xml', { size: 18 })} Test mijn regel</button></div>`;
     const $ = (s) => g.root.querySelector(s); let klaar = false;
     const paint = () => { $('[data-g]').textContent = `${Math.round((r.as === 'y' ? r.grens : 1 - r.grens) * 100)}%`; kaart($('canvas'), [], { regel }); };
