@@ -18,6 +18,7 @@ const PALET = {
   'toekomstraad':      ['#6a5acd', '#1b1440', '#ffb547'],
   'data-detective':    ['#1f9c74', '#08262b', '#ffd76a'],
   'bot-verhoor':       ['#c2571a', '#2a1020', '#ffd76a'],
+  'campagne-lab':      ['#d99a14', '#3a1330', '#ff5fa8'],
   'pakketpost':        ['#1279b8', '#061826', '#3ddcff'],
 };
 
@@ -108,6 +109,9 @@ const SCENES = {
     <path d="M160 0 70 150h180z" fill="#fff" fill-opacity=".16"/><path d="M0 146h320v54H0z" fill="#fff" fill-opacity=".1"/>
     <g class="cv-float"><path d="M160 34v18" stroke="${a}" stroke-width="7"/><circle cx="160" cy="32" r="9" fill="${a}"/><rect x="108" y="50" width="104" height="82" rx="26" fill="${a}"/><rect x="122" y="68" width="76" height="42" rx="16" fill="#2a1020"/><circle cx="144" cy="89" r="8" fill="#fff"/><circle cx="176" cy="89" r="8" fill="#fff"/></g>
     <path d="M232 36h64a10 10 0 0 1 10 10v26a10 10 0 0 1-10 10h-44l-16 14V46z" fill="#fff"/><path d="M252 54h36M252 66h22" stroke="#c2571a" stroke-width="6" stroke-linecap="round"/><path d="M24 62h52a10 10 0 0 1 10 10v22a10 10 0 0 1-10 10v14l-14-14H24a10 10 0 0 1-10-10V72a10 10 0 0 1 10-10z" fill="#fff"/><path d="m40 74 18 18m0-18L40 92" stroke="#e23f56" stroke-width="7" stroke-linecap="round"/>`,
+  'campagne-lab': (a) => `
+    <g transform="rotate(-8 90 92)"><rect x="50" y="34" width="82" height="112" rx="5" fill="#fff"/><path d="M62 52h58M62 64h38" stroke="#3a1330" stroke-width="7" stroke-linecap="round"/><circle cx="91" cy="96" r="18" fill="#3aa7e0"/><rect x="64" y="126" width="54" height="11" rx="5" fill="#3a1330"/></g>
+    <g class="cv-float" transform="rotate(6 206 88)"><rect x="152" y="18" width="104" height="140" rx="6" fill="${a}"/><path d="M168 42h72M168 58h46" stroke="#fff" stroke-width="10" stroke-linecap="round"/><path d="M204 122c-34-20-32-46-14-46 8 0 12 6 14 12 2-6 6-12 14-12 18 0 20 26-14 46z" fill="#fff"/><rect x="172" y="132" width="64" height="15" rx="7" fill="#ffd43b"/></g>`,
 };
 
 const DEFAULT = (a) => [...Array(6)].map((_, i) => `<circle cx="${50 + i * 44}" cy="${90 + Math.sin(i) * 30}" r="${10 + (i % 3) * 6}" fill="${a}" opacity="${0.25 + (i % 3) * 0.2}" class="cv-float" style="animation-delay:${i * 0.3}s"/>`).join('');

@@ -282,6 +282,21 @@ export const MODULES = [
     status: 'live',
     icoon: 'brain-circuit',
   },
+  {
+    id: 'campagne-lab',
+    titel: 'Campagne Lab',
+    pitch: 'Maak een poster voor een goed doel en kijk of er iemand blijft staan. Test daarna wat echt werkt.',
+    type: 'simulatie',
+    jijLeert: ['Een poster maken die opvalt en duidelijk is', 'Nadenken over wie je wilt bereiken', 'Testen wat werkt met een A/B-test'],
+    leerdoelen: ['23C-1', '22A-1'],
+    hobbys: ['creatief', 'mode', 'paarden', 'balsport'],
+    wensen: ['presenteren', 'animeren', 'website'],
+    niveaus: ['starter', 'pro', 'master', 'eindeloos'],
+    minuten: 15,
+    geluid: false,
+    status: 'live',
+    icoon: 'palette',
+  },
 ];
 
 export const moduleById = new Map(MODULES.map((m) => [m.id, m]));
