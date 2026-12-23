@@ -4,6 +4,7 @@ import { esc, guard, download } from '../core/ui.js';
 import { genereerSchuilnamen, parseSchuilnamen } from './schuilnamen.js';
 import { f, toCSV } from './util.js';
 import { avatarSVG } from '../core/avatar.js';
+import { renderJaarovergang } from './jaarovergang.js';
 import { plaatjeSVG, splits, paarNaam } from '../core/plaatjes.js';
 
 const STATUS = { active: 'Actief', blocked: 'Geblokkeerd', archived: 'Gearchiveerd' };
@@ -42,6 +43,7 @@ export async function renderKlassen(root, sync, toast) {
               <div class="adm-actions">
                 ${students.some((s) => s.status === 'active') ? `<button class="btn" data-act="print">${icon('printer', { size: 16 })} Inlogkaartjes</button>
                 <button class="btn btn--ghost" data-act="csv">Codes als CSV</button>` : ''}
+                ${students.length ? `<button class="btn" data-act="jaar">${icon('arrow-right', { size: 16 })} Schooljaar afsluiten</button>` : ''}
                 ${cls.status !== 'active' ? `<button class="btn" data-class-status="active">${icon('check', { size: 16 })} Activeren</button>` : ''}
                 ${cls.status === 'active' ? `<button class="btn" data-class-status="blocked">${icon('lock', { size: 16 })} Hele klas blokkeren</button>` : ''}
                 ${cls.status !== 'archived' ? `<button class="btn btn--ghost" data-class-status="archived">Archiveren</button>` : `<button class="btn btn--ghost" data-act="del-class">${icon('trash-2', { size: 16 })} Klas verwijderen</button>`}
@@ -121,6 +123,7 @@ export async function renderKlassen(root, sync, toast) {
       toast(`Nieuwe code voor ${b.dataset.name}: ${code}.${metPlaatjes ? ' De plaatjes zijn ook nieuw. Print het kaartje opnieuw.' : ''}`, 15000);
       draw();
     }));
+    root.querySelector('[data-act="jaar"]')?.addEventListener('click', () => renderJaarovergang(root, sync, toast, { cls, classes, codesCSV, terug: (id) => { if (id) selected = id; draw(); } }));
     const active = students.filter((s) => s.status === 'active');
     root.querySelector('[data-act="print"]')?.addEventListener('click', () => { sync.log('codes'); printCards(cls, active, metPlaatjes); });
     root.querySelector('[data-act="csv"]')?.addEventListener('click', () => { sync.log('codes'); download(`codes-${cls.code}.csv`, codesCSV(cls, active), 'text/csv'); });

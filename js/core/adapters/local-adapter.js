@@ -8,6 +8,7 @@ import { mergeClassroomState, arcadeFreeNow } from '../sync-adapter.js';
 import { LOOTBOX_PRIJS, ARCADE_PRIJS, rollLootbox, itemById, isUnlocked } from '../catalog.js';
 import { levelInfo } from '../xp.js';
 import { nieuwPaar } from '../plaatjes.js';
+import { missiesVan } from '../../data/dagmissies.js';
 
 const DB = 'demo-db';
 const SESSION = 'demo-session';
@@ -134,6 +135,7 @@ export async function createAdapter() {
       p.bestScore = Math.max(p.bestScore, score);
       p.stars = Math.max(p.stars, Math.min(3, stars));
       p.attempts += 1;
+      p.updatedAt = new Date().toISOString();
       if (stars > 0 && !p.completedAt) p.completedAt = new Date().toISOString();
       const gain = Math.min(Math.max(0, xp), 250);
       s.xp += gain;
@@ -199,6 +201,41 @@ export async function createAdapter() {
       db.votes.push({ pollId, studentId: s.id, classId: s.classId, waarde: Math.min(100, Math.max(0, Math.round(value))) });
       save();
       return { ok: true };
+    },
+    // Duels hebben twee ingelogde leerlingen nodig. In één browser kan dat niet: daar speel je tegen de computer.
+    async duelStart() { return { error: 'niet_beschikbaar' }; },
+    async duelState() { return { error: 'duel_weg' }; },
+    async duelStop() {},
+    async daily() {
+      const s = currentStudent();
+      if (!s) return null;
+      const vandaag = new Date().toISOString().slice(0, 10); const isNu = (t) => String(t || '').slice(0, 10) === vandaag;
+      const p = db.progress.filter((x) => x.studentId === s.id); const nu = p.filter((x) => isNu(x.updatedAt)); const af = p.filter((x) => isNu(x.completedAt));
+      const tel = {
+        spellen: new Set(nu.filter((x) => !/^(missie|maak|film|duel)-/.test(x.moduleId)).map((x) => x.moduleId)).size, nieuw: af.length, sterren: af.reduce((n, x) => n + x.stars, 0),
+        eindeloos: nu.filter((x) => x.level === 'eindeloos' && x.moduleId !== 'duel-oefen').length,
+        ontdek: nu.filter((x) => /^(missie|maak|film)-/.test(x.moduleId)).length, pro: nu.filter((x) => x.stars > 0 && ['pro', 'master'].includes(x.level)).length,
+        duel: nu.filter((x) => x.moduleId === 'duel-oefen').length, toren: nu.filter((x) => x.moduleId === 'datatoren').length,
+      };
+      if (s.dailyDay !== vandaag) { s.dailyDay = vandaag; s.dailyDone = []; }
+      let verdiend = 0;
+      const missies = missiesVan(vandaag).map((id) => {
+        const doel = Number(id.at(-1)); const n = Math.min(doel, tel[id.slice(0, -1)]);
+        if (n >= doel && !s.dailyDone.includes(id)) { s.dailyDone.push(id); verdiend += 25 + (s.dailyDone.length === 3 ? 40 : 0); }
+        return { id, n, doel, klaar: s.dailyDone.includes(id) };
+      });
+      s.xp += verdiend; s.coins += verdiend; save();
+      return { missies, verdiend, xp: s.xp, coins: s.coins };
+    },
+    async here({ plek, niveau = null, hulp = null }) {
+      const s = currentStudent();
+      if (!s) throw new Error('sessie_ongeldig');
+      db.now ||= {};
+      if (!(new Date(db.state[s.classId]?.followUntil || 0) > new Date())) { delete db.now[s.id]; return { volgt: false }; }
+      const was = db.now[s.id]; const t = new Date().toISOString();
+      db.now[s.id] = { plek, niveau, hulp: hulp ?? was?.hulp ?? false, sinds: was && was.plek === plek && was.niveau === niveau ? was.sinds : t, gezien: t };
+      save();
+      return { volgt: true, hulp: db.now[s.id].hulp };
     },
     async classStars() {
       const s = currentStudent();
@@ -311,6 +348,42 @@ export async function createAdapter() {
       for (const k of ['progress', 'exitTickets', 'lessonProgress', 'votes']) db[k] = (db[k] || []).filter((r) => r.studentId !== studentId);
       db.students = db.students.filter((s) => s.id !== studentId); save();
     },
+    async deleteStudents(ids) { for (const id of ids) await this.deleteStudent(id); this.log(`Leerlingen verwijderd: ${ids.length}`); },
+    async updateClass(classId, { schoolYear }) { requireTeacher(); load(); const c = db.classes.find((x) => x.id === classId); if (c) { c.schoolYear = schoolYear; save(); } },
+    async moveStudents({ ids, classId, nieuweCodes = true, wisTickets = true, wisLessen = false }) {
+      requireTeacher(); load();
+      const uit = [];
+      for (const s of db.students.filter((x) => ids.includes(x.id) && x.classId !== classId)) {
+        let naam = s.pseudonym;
+        for (let i = 2; db.students.some((o) => o.classId === classId && o.pseudonym === naam); i += 1) naam = `${s.pseudonym.slice(0, 21)}${i}`;
+        for (const [k, wis] of [['exitTickets', wisTickets], ['lessonProgress', wisLessen]]) {
+          if (wis) db[k] = (db[k] || []).filter((r) => r.studentId !== s.id);
+          else (db[k] || []).filter((r) => r.studentId === s.id).forEach((r) => { r.classId = classId; });
+        }
+        delete db.now?.[s.id];
+        if (nieuweCodes) { s.loginCode = freeCode(db); s.loginSymbols = nieuwPaar(); }
+        Object.assign(s, { classId, pseudonym: naam, status: 'active' });
+        uit.push({ pseudonym: naam, loginCode: s.loginCode, loginSymbols: s.loginSymbols });
+      }
+      save(); this.log(`Leerlingen doorgezet: ${uit.length}`);
+      return uit;
+    },
+    async follow(classId, minuten) {
+      requireTeacher(); load();
+      const t = minuten ? new Date(Date.now() + Math.min(120, minuten) * 60000).toISOString() : null;
+      db.state[classId] = { ...(db.state[classId] || db.state.global), followUntil: t };
+      if (!t) db.students.filter((s) => s.classId === classId).forEach((s) => { delete db.now?.[s.id]; });
+      save(); return t;
+    },
+    async live(classId, lessonId) {
+      requireTeacher(); load();
+      const vandaag = new Date().toISOString().slice(0, 10);
+      return { nu: new Date().toISOString(), tot: db.state[classId]?.followUntil || null, leerlingen: db.students.filter((s) => s.classId === classId && s.status === 'active').sort((a, b) => a.pseudonym.localeCompare(b.pseudonym)).map((s) => {
+        const l = db.lessonProgress.find((x) => x.studentId === s.id && x.lessonId === lessonId);
+        return { id: s.id, pseudonym: s.pseudonym, avatar: s.avatar, xp_vandaag: s.lastActive === vandaag ? null : 0, hulp: false, ...db.now?.[s.id], stap: l?.step ?? null, klaar: l?.done.length || 0, les_om: l?.updatedAt || null, ticket: db.exitTickets.some((t) => t.studentId === s.id && t.lessonId === lessonId) };
+      }) };
+    },
+    async handDown(studentId) { requireTeacher(); load(); if (db.now?.[studentId]) { db.now[studentId].hulp = false; save(); } },
     async deleteClass(classId) {
       requireTeacher(); load();
       const weg = new Set(db.students.filter((s) => s.classId === classId).map((s) => s.id));

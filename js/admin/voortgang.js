@@ -8,6 +8,7 @@ import { MODULES } from '../data/module-register.js';
 import { MISSIES, missieKey } from '../data/missies.js';
 import { MAKERS, makerKey } from '../data/makers.js';
 import { VIDEOS, filmKey } from '../data/videos.js';
+import { vaardigheden } from '../core/vaardig.js';
 import { f } from './util.js';
 
 const nr = (id) => Number(id.replace(/\D/g, ''));
@@ -29,6 +30,15 @@ export async function renderVoortgang(root, sync) {
   const spelVan = (s, m) => {
     const p = (spel.get(s.id) || []).filter((r) => f(r, 'moduleId') === m.id);
     return { sterren: p.reduce((a, r) => a + (r.stars || 0), 0), max: m.niveaus.filter((n) => n !== 'eindeloos').length * 3, gespeeld: p.length > 0 };
+  };
+
+  /** Per leerling en kerndoel: hoeveel is er al laten zien? */
+  const doelTabel = (students) => {
+    const rijen = students.map((s) => ({ s, v: vaardigheden(spel.get(s.id) || []) })); const kop = vaardigheden([]);
+    return `<div class="vg-scroll"><table class="vg vg--doel"><thead><tr><th>Schuilnaam</th>${kop.map((k) => `<th title="${esc(k.naam)}"><span>${k.code}</span><small>${esc(k.kort)}</small></th>`).join('')}</tr></thead>
+      <tbody>${rijen.map(({ s, v }) => `<tr><th scope="row"><span class="vg-naam">${avatarSVG(s.avatar, { size: 26 })}<b>${esc(s.pseudonym)}</b></span></th>${v.map((x) => { const t = `${x.naam}: ${x.niveau}, ${x.sterren} sterren`; return `<td><i class="vg-cel ${x.deel >= 1 ? 'is-vol' : ''}" style="--v:${x.deel}" title="${esc(t)}" role="img" aria-label="${esc(t)}"></i></td>`; }).join('')}</tr>`).join('')}</tbody>
+      <tfoot><tr><th scope="row">Goed op weg of verder</th>${kop.map((_, i) => `<td>${rijen.filter((r) => r.v[i].deel >= 0.5).length || ''}</td>`).join('')}</tr></tfoot></table></div>
+      <p class="adm-muted">Een vakje loopt vol met sterren uit spellen, web-missies, Maaklab en films bij dat kerndoel. Twaalf sterren is vol. Het is een indruk van wat iemand heeft geoefend, geen cijfer.</p>`;
   };
 
   const draw = () => {
@@ -57,11 +67,12 @@ export async function renderVoortgang(root, sync) {
           <button type="button" class="chip" data-wat="lessen" aria-pressed="${wat === 'lessen'}">Lessen</button>
           <button type="button" class="chip" data-wat="spellen" aria-pressed="${wat === 'spellen'}">Spellen</button>
           <button type="button" class="chip" data-wat="ontdek" aria-pressed="${wat === 'ontdek'}">Ontdek en maken</button>
+          <button type="button" class="chip" data-wat="doelen" aria-pressed="${wat === 'doelen'}">Leerdoelen</button>
         </div>
         <button class="btn btn--ghost" data-act="refresh">${icon('rotate-ccw', { size: 16 })} Vernieuwen</button>
       </div>
       <section class="adm-card">
-        ${students.length ? `
+        ${students.length && wat === 'doelen' ? doelTabel(students) : students.length ? `
         <div class="vg-scroll"><table class="vg">
           <thead><tr><th>Schuilnaam</th><th title="Level">Lv</th>${kop}</tr></thead>
           <tbody>${students.map((s) => `

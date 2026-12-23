@@ -31,6 +31,16 @@
 //     clearVotes(classId | null)                 (docent)
 //     classStarsFor(classId)                     -> number   (docent)
 //
+//   Duels, dagmissies en het lesoverzicht
+//     duelStart(spel)                            -> duel | { error }   spel = puzzelsoort of 'alles'; wacht op of vindt een klasgenoot
+//     duelState({ id, score, klaar })            -> duel { id, spel, seed, status, nu, start, mijn, tegen: { naam, figuur, score, klaar } | null }
+//     duelStop()
+//     daily()                                    -> { missies: [{ id, n, doel, klaar }], verdiend, xp, coins } | null
+//     here({ plek, niveau, hulp? })              -> { volgt, hulp }   bewaart alleen iets als de docent de klas volgt
+//     follow(classId, minuten)                   (docent) 0 = stop en wis
+//     live(classId, lessonId)                    -> { nu, tot, leerlingen[] }   (docent)
+//     handDown(studentId)                        (docent)
+//
 //   Docent (Fase 2: beheerderspaneel)
 //     teacherLogin({ email, password })          -> { ok } | { ok: false, error }   error 'tweede_stap': vraag de code uit de app
 //     teacherVerify(code) / teacherLogout() / isTeacher()
@@ -42,6 +52,8 @@
 //     addStudents(classId, rows[{ pseudonym }])  -> [{ pseudonym, loginCode, loginSymbols }]  de backend kiest code en plaatjes
 //     setStudentStatus(studentId, status) / resetCode(studentId) -> nieuwe code
 //     deleteStudent(studentId) / deleteClass(classId)   definitief, inclusief voortgang en exit-tickets
+//     moveStudents({ ids, classId, nieuweCodes, wisTickets, wisLessen }) -> [{ pseudonym, loginCode, loginSymbols }]   nieuw schooljaar
+//     deleteStudents(ids[]) / updateClass(classId, { schoolYear })
 //     setClassroomState(classId | null, patch)   null = echt alle klassen, ook klassen met een eigen stand
 //     pausedClasses()                            -> classId[]  klassen die nu op pauze staan
 //     listExitTickets({ classId?, lessonId? })
@@ -89,6 +101,8 @@ export function mergeClassroomState(globalRow, classRow) {
     arcadeUntil: row.arcade_until ?? row.arcadeUntil ?? null,
     poll: row.poll ?? null,
     goal: row.goal ?? null,
+    followUntil: row.follow_until ?? row.followUntil ?? null,
+    duelsOpen: row.duels_open ?? row.duelsOpen ?? true,
     // Kent de database stelling en klasdoel al? Zo niet (schema.sql nog niet bijgewerkt), dan verbergt het beheerpaneel ze.
     samen: 'poll' in row || !('pause_message' in row),
   };

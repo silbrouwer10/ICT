@@ -312,6 +312,21 @@ export const MODULES = [
     status: 'live',
     icoon: 'download',
   },
+  {
+    id: 'datatoren',
+    titel: 'De Datatoren',
+    pitch: 'Elke etage een andere puzzel, en elke etage is moeilijker. Kraak codes, schakel stroom en vind fouten. Hoe hoog kom jij?',
+    type: 'puzzel',
+    jijLeert: ['Hoe een computer telt, denkt en gegevens bewaart', 'Stap voor stap een lastig probleem oplossen', 'Fouten vinden in code'],
+    leerdoelen: ['21A-1', '22A-6', '22B-3', '22B-4', '21C-2'],
+    hobbys: ['gamen', 'outdoor', 'muziek', 'mode', 'voetbal'],
+    wensen: ['hacken', 'programmeren', 'computer'],
+    niveaus: ['starter', 'pro', 'master', 'eindeloos'],
+    minuten: 15,
+    geluid: false,
+    status: 'live',
+    icoon: 'binary',
+  },
 ];
 
 export const moduleById = new Map(MODULES.map((m) => [m.id, m]));

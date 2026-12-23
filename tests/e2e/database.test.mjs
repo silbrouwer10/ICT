@@ -96,6 +96,26 @@ try {
   assert.equal(res[0].xp, 45); assert.equal(res[1].xp, 55); stap('voortgang, lesstap en exit-ticket komen aan');
   await l.goto(`${site.url}index.html?live#/privacy`); await l.click('[data-act=toon]'); await l.waitForSelector('.mijn-data dl'); assert.match(await l.textContent('.mijn-data'), /onerror/); stap('leerling ziet eigen gegevens, HTML wordt tekst');
 
+  // ---------- live lesoverzicht, hulp vragen en een echt duel
+  const foto = (p, n) => (process.env.SHOTS ? p.screenshot({ path: `${process.env.SHOTS}/${n}.png` }) : null);
+  const uc = await context(); const u = await nieuw(uc, 'index.html?live'); await u.waitForSelector('.pin-key');
+  const [code2, pl2] = sql("select login_code, login_symbols from public.students where pseudonym = 'PixelUil'").split('|');
+  for (const n of code2) await u.click(`[data-n="${n}"]`); for (const x of pl2.split('-')) await u.click(`[data-p="${x}"]`); await u.click('[data-act=ja]'); await u.waitForSelector('.home-hero');
+  assert.equal(await u.locator('.dag__m').count(), 3); stap('dagmissies staan op de startpagina');
+  assert.equal(sql('select count(*) from public.student_now'), '0'); stap('zonder volgen staat er geen plek in de database');
+  sql("insert into public.classroom_state (class_id, active_lesson, lesson_phase, sound_locked) select id, 'les-01', 'start', true from public.classes where code = 'H1A'");
+  await d.click('a[href="#les"]'); await d.click('[data-klas]:has-text("H1A")'); await d.waitForSelector('.lo-stappen'); await d.click('[data-act=volg]'); await d.waitForSelector('.lo-kpis');
+  await u.waitForSelector('[data-act=hand]', { timeout: 30000 }); await u.click('[data-act=hand]'); await d.waitForSelector('.lo-kaart.lo-hulp:has-text("PixelUil")', { timeout: 12000 }); await foto(d, 'les'); stap('hulp vragen komt binnen bij de docent');
+  await d.click('[data-hand]'); await d.waitForFunction(() => !document.querySelector('.lo-kaart.lo-hulp')); stap('hand weer omlaag');
+  await l.goto(`${site.url}index.html?live#/duel`); await u.goto(`${site.url}index.html?live#/duel`);
+  await l.click('.du-kies [data-spel=bits]'); await l.waitForSelector('.du-zoek'); await u.click('[data-spel=alles]'); await u.waitForSelector('.du-veld .pz--bits', { timeout: 15000 }); await l.waitForSelector('.du-veld .pz--bits', { timeout: 15000 });
+  assert.equal(await u.textContent('.pz-vraag'), await l.textContent('.pz-vraag')); assert.match(await l.textContent('.du-kop'), /PixelUil/); stap('twee leerlingen krijgen dezelfde puzzel');
+  const los = async (p) => { const v = await p.textContent('.pz-vraag'); const doel = Number(v.match(/\d+/)[0]); const b = await p.locator('.pz-bits button').count(); for (let i = 0; i < b; i += 1) if ((doel >> (b - 1 - i)) & 1) await p.click(`.pz-bits [data-i="${i}"]`); };
+  await los(l); await u.waitForFunction(() => document.querySelector('[data-ander]').textContent === '10', null, { timeout: 8000 }); await foto(u, 'duel'); stap('de score van de ander komt live binnen');
+  await l.waitForSelector('.du-vs--eind.is-win', { timeout: 75000 }); await u.waitForSelector('.du-vs--eind.is-verlies', { timeout: 15000 }); assert.equal(sql('select status, score_a, score_b from public.duels'), 'klaar|10|0'); stap('allebei zien dezelfde uitslag');
+  await d.click('[data-act=volg]'); await d.waitForFunction(() => /Volg deze les/.test(document.querySelector('[data-act=volg]').textContent)); assert.equal(sql('select count(*) from public.student_now'), '0'); stap('stoppen met volgen wist alles');
+  sql("update public.classroom_state set active_lesson = null, lesson_phase = null");
+
   // ---------- docent ziet het, en kan uitloggen
   await d.click('a[href="#inbox"]'); await d.selectOption('[data-f=cls]', { label: 'H1A' }); await d.waitForSelector('.adm-needs li b'); assert.equal(await d.locator('.adm-main img[src="x"]').count(), 0); stap('exit-ticket met HTML erin is onschadelijk bij de docent');
   await d.click('a[href="#beveiliging"]'); await d.waitForSelector('.bev-score'); await d.click('[data-act=uitloggen]'); await d.waitForFunction(() => /Leerlingen uitgelogd/.test(document.querySelector('.bev-log')?.textContent || '')); stap('leerlingen uitloggen staat in het logboek');
@@ -113,7 +133,13 @@ try {
   await d.click('label.switch:has([data-f=plaatjes])'); await d.waitForFunction(() => document.querySelector('[data-f=plaatjes]')?.checked === false && /Geheime plaatjes uitgezet/.test(document.querySelector('.bev-log')?.textContent || ''));
   await l.reload(); await l.waitForSelector('.pin-key'); for (const n of code) await l.click(`[data-n="${n}"]`); await l.waitForSelector('[data-act=ja]'); stap('plaatjes uit: code alleen is genoeg');
   assert.ok(!(await dc.storageState()).origins.some((o) => o.localStorage.some((x) => /docent-auth/.test(x.name)))); stap('docentsessie blijft niet achter op de computer');
-  assert.deepEqual([...d.fouten, ...l.fouten], []); stap('geen fouten en geen geblokkeerde onderdelen');
+  // ---------- schooljaar afsluiten
+  await d.click('a[href="#klassen"]'); await d.click('.adm-class:has-text("H1A")'); await d.waitForSelector('.adm-students h2:has-text("H1A")'); await d.click('[data-act=jaar]');
+  await d.fill('[data-f=nieuw]', 'H2A'); await d.click('[data-act=maak]'); await d.waitForSelector('[data-f=alles] option:has-text("H2A")', { state: 'attached' }); await d.selectOption('[data-f=alles]', { label: 'Naar H2A' });
+  await d.locator('tr:has-text("PixelUil") select').selectOption('weg'); assert.match(await d.textContent('[data-som]'), /1 naar H2A, 1 voorgoed verwijderen/); await foto(d, 'jaar');
+  await d.click('[data-act=doe]'); const csv = d.waitForEvent('download'); await d.click('[data-act=doe]'); assert.match((await csv).suggestedFilename(), /H2A/); await d.waitForSelector('.adm-students h2:has-text("H2A")');
+  assert.equal(sql("select s.pseudonym, c.code, s.xp > 0, (select school_year from public.classes where code = 'H1A') from public.students s join public.classes c on c.id = s.class_id"), 'NeonVos|H2A|t|2027-2028'); stap('schooljaar afsluiten: doorzetten met XP, nieuwe code, en verwijderen');
+  assert.deepEqual([...d.fouten, ...l.fouten, ...u.fouten], []); stap('geen fouten en geen geblokkeerde onderdelen');
 } catch (e) {
   if (!e.klaar) throw e;
 } finally {

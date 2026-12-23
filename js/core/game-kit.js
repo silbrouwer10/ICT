@@ -16,7 +16,7 @@
 import { esc } from './ui.js';
 
 const loaded = new Set();
-function loadCss(name) {
+export function loadCss(name) {
   if (loaded.has(name)) return;
   loaded.add(name);
   const link = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: new URL(`../../css/modules/${name}.css`, import.meta.url).href });

@@ -84,6 +84,11 @@ for (const p of ['index.html', 'beheer.html']) {
   const host = new URL(CONFIG.supabase.url).host;
   for (const nodig of [`https://${host}`, `wss://${host}`, "default-src 'none'", "script-src 'self';", "base-uri 'none'"]) if (!csp.includes(nodig)) errors.push(`${p}: Content-Security-Policy mist ${nodig}`);
 }
+// Dagmissies: zelfde lijsten in de browser en in de database.
+const { DAGPOEL, DAGMISSIES } = await import('../js/data/dagmissies.js');
+const dagSql = [...readFileSync(`${root}supabase/schema.sql`, 'utf8').matchAll(/poel_[abc] text\[\] := array\[([^\]]+)\]/g)].map((m) => m[1].replace(/[' ]/g, ''));
+if (dagSql.join('|') !== DAGPOEL.map((x) => x.join()).join('|')) errors.push('dagmissies.js en student_daily() in schema.sql zijn niet gelijk');
+DAGPOEL.flat().forEach((id) => DAGMISSIES[id] || errors.push(`dagmissie ${id} heeft geen tekst`));
 // De plaatjes in de browser en in de database moeten dezelfde zijn.
 const { PLAATJES } = await import('../js/core/plaatjes.js');
 const inSql = readFileSync(`${root}supabase/schema.sql`, 'utf8').match(/w text\[\] := array\[([^\]]+)\]/)?.[1].replace(/'/g, '').split(',') || [];

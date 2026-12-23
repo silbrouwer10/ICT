@@ -152,6 +152,11 @@ export async function createAdapter(config) {
       return rpc('student_arcade_round', { p_token: token() });
     },
     async vote({ pollId, value }) { return rpc('student_vote', { p_token: token(), p_poll: pollId, p_waarde: Math.round(value) }); },
+    async duelStart(spel) { try { return await rpc('student_duel_start', { p_token: token(), p_spel: spel }); } catch (e) { return { error: e.oud ? 'niet_beschikbaar' : 'netwerk' }; } },
+    async duelState({ id, score = 0, klaar = false }) { return rpc('student_duel_state', { p_token: token(), p_id: id, p_score: score, p_klaar: klaar }); },
+    async duelStop() { await rpc('student_duel_stop', { p_token: token() }).catch(() => {}); },
+    async daily() { try { return await rpc('student_daily', { p_token: token() }); } catch { return null; } },
+    async here({ plek, niveau = null, hulp = null }) { return rpc('student_here', { p_token: token(), p_plek: plek, p_niveau: niveau, p_hulp: hulp }); },
     async classStars() { return rpc('student_class_stars', { p_token: token() }); },
     async saveLessonStep({ lessonId, step, done = [] }) {
       return opslaan('student_lesson_step', { p_token: token(), p_lesson: lessonId, p_step: step, p_done: done });
@@ -267,6 +272,15 @@ export async function createAdapter(config) {
     },
     async setStudentStatus(studentId, status) { must(await sb.from('students').update({ status }).eq('id', studentId)); },
     async deleteStudent(studentId) { must(await sb.from('students').delete().eq('id', studentId)); },
+    async deleteStudents(ids) { for (let i = 0; i < ids.length; i += 50) must(await sb.from('students').delete().in('id', ids.slice(i, i + 50))); },
+    async updateClass(classId, { schoolYear }) { must(await sb.from('classes').update({ school_year: schoolYear }).eq('id', classId)); },
+    async moveStudents({ ids, classId, nieuweCodes = true, wisTickets = true, wisLessen = false }) {
+      const res = await rpc('teacher_move_students', { p_ids: ids, p_class_id: classId, p_nieuwe_codes: nieuweCodes, p_wis_tickets: wisTickets, p_wis_lessen: wisLessen });
+      return res.map((r) => ({ pseudonym: r.pseudonym, loginCode: r.login_code, loginSymbols: r.login_symbols }));
+    },
+    async follow(classId, minuten) { return rpc('teacher_follow', { p_class_id: classId, p_minutes: minuten }); },
+    async live(classId, lessonId) { return rpc('teacher_live', { p_class_id: classId, p_lesson: lessonId || null }); },
+    async handDown(studentId) { await rpc('teacher_hand_down', { p_student_id: studentId }); },
     async deleteClass(classId) { must(await sb.from('classes').delete().eq('id', classId)); },
     async resetCode(studentId) { return rpc('teacher_reset_code', { p_student_id: studentId }); },
     async setClassroomState(classId, patch) {
@@ -279,6 +293,7 @@ export async function createAdapter(config) {
         ...(patch.lessonPhase !== undefined && { lesson_phase: patch.lessonPhase }),
         ...(patch.arcadeUntil !== undefined && { arcade_until: patch.arcadeUntil }),
         ...(patch.poll !== undefined && { poll: patch.poll }),
+        ...(patch.duelsOpen !== undefined && { duels_open: patch.duelsOpen }),
         ...(patch.goal !== undefined && { goal: patch.goal }),
         updated_at: new Date().toISOString(),
       };
@@ -290,7 +305,7 @@ export async function createAdapter(config) {
       const eigen = must(await sb.from('classroom_state').update(row).eq('class_id', classId).select('id'));
       if (eigen.length) return;
       // Eerste keer iets voor deze klas: begin met wat er nu voor alle klassen geldt.
-      const [{ id: _id, goal: _doel, ...globaal } = {}] = must(await sb.from('classroom_state').select('*').is('class_id', null));
+      const [{ id: _id, goal: _doel, follow_until: _volg, ...globaal } = {}] = must(await sb.from('classroom_state').select('*').is('class_id', null));
       must(await sb.from('classroom_state').insert({ ...globaal, ...row, class_id: classId }));
     },
     async pollVotes(classId, pollId) {

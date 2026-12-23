@@ -5,6 +5,7 @@ export const BEROEPEN = {
   'pakketpost':        { naam: 'Netwerkbeheerder', wat: 'Zorgt dat wifi en internet het altijd doen.', dag: 'Kabels, routers en storingen. En net op tijd zien dat er iets misgaat.' },
   'mappen-mayhem':     { naam: 'Informatiebeheerder', wat: 'Zorgt dat iedereen in een ziekenhuis of bedrijf snel het goede bestand vindt.', dag: 'Slimme systemen bedenken voor duizenden documenten.' },
   'volgende-klaar':    { naam: 'Servicedeskmedewerker', wat: 'Helpt collega\'s als hun laptop vastloopt of besmet is.', dag: 'Rustig vragen stellen, de oorzaak vinden en uitleggen hoe je het voorkomt.' },
+  'datatoren':         { naam: 'Data-engineer', wat: 'Bouwt de systemen waarin gegevens veilig en snel hun weg vinden.', dag: 'Een lastig probleem opdelen in kleine puzzels, en die een voor een oplossen.' },
   'opmaak-atelier':    { naam: 'Vormgever', wat: 'Maakt boeken, tijdschriften en folders mooi en leesbaar.', dag: 'Schuiven met letters, wit en kleur tot het klopt.' },
   'dia-dokter':        { naam: 'Presentatieontwerper', wat: 'Helpt sprekers om hun verhaal in beeld te brengen.', dag: 'Een saai verhaal ombouwen tot iets dat blijft hangen.' },
   'clubsite-studio':   { naam: 'Webdeveloper', wat: 'Bouwt websites die op elk scherm werken.', dag: 'HTML en CSS schrijven, en samen met de klant verbeteren.' },

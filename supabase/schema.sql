@@ -1133,7 +1133,7 @@ returns json
 language plpgsql volatile security definer set search_path = ''
 as $$
 declare s public.students; dag integer := current_date - date '2026-01-01'; ids text[]; gedaan text[]; id text; n integer; doel integer; uit jsonb := '[]'::jsonb; nieuw integer := 0;
-  poel_a text[] := array['spellen2', 'nieuw1', 'sterren3']; poel_b text[] := array['lesstap2', 'ontdek1', 'pro1']; poel_c text[] := array['duel1', 'toren1', 'spellen3'];
+  poel_a text[] := array['spellen2', 'nieuw1', 'sterren3']; poel_b text[] := array['eindeloos1', 'ontdek1', 'pro1']; poel_c text[] := array['duel1', 'toren1', 'spellen3'];
 begin
   s := public._student_from_token(p_token);
   select * into s from public.students st where st.id = s.id for update;
@@ -1145,7 +1145,7 @@ begin
       when 'spellen' then (select count(distinct module_id) from public.progress p where p.student_id = s.id and p.updated_at >= current_date and p.module_id !~ '^(missie|maak|film|duel)-')
       when 'nieuw' then (select count(*) from public.progress p where p.student_id = s.id and p.completed_at >= current_date)
       when 'sterren' then (select coalesce(sum(p.stars), 0) from public.progress p where p.student_id = s.id and p.completed_at >= current_date)
-      when 'lesstap' then (select coalesce(sum(cardinality(l.done)), 0) from public.lesson_progress l where l.student_id = s.id and l.updated_at >= current_date)
+      when 'eindeloos' then (select count(*) from public.progress p where p.student_id = s.id and p.updated_at >= current_date and p.level = 'eindeloos' and p.module_id <> 'duel-oefen')
       when 'ontdek' then (select count(*) from public.progress p where p.student_id = s.id and p.updated_at >= current_date and p.module_id ~ '^(missie|maak|film)-')
       when 'pro' then (select count(*) from public.progress p where p.student_id = s.id and p.updated_at >= current_date and p.stars > 0 and p.level in ('pro', 'master'))
       when 'duel' then (select count(*) from public.duels d where (d.a = s.id or d.b = s.id) and d.status = 'klaar' and d.created_at >= current_date)

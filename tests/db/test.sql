@@ -163,7 +163,7 @@ set role anon;
 select t.ok(json_array_length(public.student_daily(uil) -> 'missies') = 3, 'drie dagmissies') from z;
 do $$ declare tok uuid := (select uil from z); v int; begin
   perform public.student_save_progress(tok, x, 'pro', 5, 3, 0) from unnest(array['pakketpost','datatoren','ritme-robot','missie-x','duel-oefen']) x;
-  perform public.student_lesson_step(tok, 'les-01', 1, array[0,1]);
+  perform public.student_save_progress(tok, 'pakketpost', 'eindeloos', 5, 1, 0);
   v := (public.student_daily(tok) ->> 'verdiend')::int; perform t.ok(v between 90 and 115, 'alle missies gehaald geeft 115 XP');
   perform t.ok((public.student_daily(tok) ->> 'verdiend')::int = 0, 'een missie levert maar een keer iets op'); end $$;
 reset role;
