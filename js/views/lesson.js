@@ -163,6 +163,9 @@ export async function renderLesson(root, lessonId) {
         ${games.length ? `<h3>Of oefen verder met een game uit de les</h3>
         <div class="les-finish__games">${games.map((m) => `
           <a class="les-game" href="#/module/${m.id}">${coverSVG(m.id)}<span>${esc(m.titel)}</span></a>`).join('')}</div>` : ''}
+        <h3>Zin in een uitdaging?</h3>
+        <div class="les-extra">${(lesson.extra || [{ titel: 'De Datatoren', tekst: 'Elke etage een andere puzzel, en elke etage is moeilijker. Hoe hoog kom jij?', naar: '#/module/datatoren' }]).map((x) => `
+          <a class="les-extra__item" href="${esc(x.naar)}"><b>${esc(x.titel)}</b><span>${esc(x.tekst)}</span>${icon('arrow-right', { size: 18 })}</a>`).join('')}</div>
       </div>`;
     feedback.burst(stepEl.querySelector('.les-finish__badge'), { count: 40 });
     audio.play('levelup');

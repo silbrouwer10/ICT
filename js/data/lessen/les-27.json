@@ -1,0 +1,137 @@
+{
+  "id": "les-27",
+  "titel": "Ontwerpen dat opvalt",
+  "periode": "Periode 4 · Maken en de wereld van morgen",
+  "kleur": "--c-amber",
+  "minuten": 45,
+  "leerdoelen": [
+    "22A-1",
+    "22A-2",
+    "22A-4",
+    "23C-1"
+  ],
+  "doelen": [
+    "een poster maken die in drie seconden duidelijk is",
+    "kleur en contrast slim gebruiken",
+    "mijn ontwerp verbeteren na een test"
+  ],
+  "stappen": [
+    {
+      "type": "bakjes",
+      "fase": "start",
+      "titel": "Opwarmen: drie seconden",
+      "minuten": 5,
+      "opdracht": "Mensen lopen langs je poster en kijken drie seconden. Wat helpt en wat stoort?",
+      "bakken": [
+        "Helpt",
+        "Stoort"
+      ],
+      "items": [
+        {
+          "tekst": "Eén grote kop van vijf woorden",
+          "bak": 0,
+          "uitleg": "In drie seconden lees je niet meer."
+        },
+        {
+          "tekst": "Zes verschillende lettertypes",
+          "bak": 1,
+          "uitleg": "Kies er twee. Anders weet het oog niet waar het moet kijken."
+        },
+        {
+          "tekst": "Donkere letters op een lichte achtergrond",
+          "bak": 0,
+          "uitleg": "Veel contrast leest makkelijk, ook van ver."
+        },
+        {
+          "tekst": "Gele letters op wit",
+          "bak": 1,
+          "uitleg": "Bijna onzichtbaar. Zeker voor mensen die minder goed zien."
+        },
+        {
+          "tekst": "Lege ruimte rond het belangrijkste",
+          "bak": 0,
+          "uitleg": "Rust maakt juist dat het opvalt."
+        },
+        {
+          "tekst": "Alle informatie even groot",
+          "bak": 1,
+          "uitleg": "Dan is niets belangrijk. Maak verschil."
+        }
+      ],
+      "afsluiter": "Een goed ontwerp voelt simpel. Dat is het lastigste wat er is."
+    },
+    {
+      "type": "uitleg",
+      "fase": "ontdekken",
+      "titel": "Vier knoppen van een ontwerper",
+      "minuten": 4,
+      "kaarten": [
+        {
+          "kop": "Contrast",
+          "tekst": "Maak verschil: groot en klein, licht en donker. Wat het belangrijkst is, krijgt het meeste verschil."
+        },
+        {
+          "kop": "Uitlijnen",
+          "tekst": "Zet dingen op één lijn. Een poster met alles schots en scheef voelt rommelig, ook als je niet weet waarom."
+        },
+        {
+          "kop": "Testen",
+          "tekst": "Laat iemand drie seconden kijken en haal je ontwerp weg. Wat weet diegene nog? Dat is wat je poster echt zegt."
+        }
+      ]
+    },
+    {
+      "type": "module",
+      "fase": "doen",
+      "titel": "Campagne voor een goed doel",
+      "minuten": 12,
+      "module": "campagne-lab",
+      "niveau": "starter",
+      "opdracht": "Maak een poster en kijk of er iemand blijft staan. Verander daarna één ding en test opnieuw."
+    },
+    {
+      "type": "doe",
+      "fase": "doen",
+      "titel": "Jouw poster",
+      "minuten": 16,
+      "opdracht": "Maak in Word of PowerPoint een poster van één pagina voor iets wat jij belangrijk vindt. Bijvoorbeeld een actie, een sport of een dier.",
+      "checklist": [
+        "Mijn poster heeft één kop van hooguit zes woorden.",
+        "Ik gebruik hooguit twee lettertypes en drie kleuren.",
+        "Ik heb beeld gebruikt dat vrij te gebruiken is, met de maker erbij.",
+        "Ik heb de test van drie seconden gedaan met een klasgenoot.",
+        "Ik heb daarna één ding verbeterd."
+      ],
+      "tip": "Knijp je ogen dicht tot spleetjes. Wat je dan nog ziet, is wat opvalt.",
+      "klaar": "Mooi. Hang hem op."
+    },
+    {
+      "type": "zelfcheck",
+      "fase": "afsluiten",
+      "titel": "Even terugkijken",
+      "minuten": 2,
+      "opdracht": "Hoe goed kun je dit nu? Wees eerlijk, dit telt niet mee voor een cijfer."
+    }
+  ],
+  "exit": {
+    "leerkeuzes": [
+      "Ik kan contrast gebruiken",
+      "Ik heb een poster gemaakt",
+      "Ik heb mijn ontwerp getest en verbeterd",
+      "Ik weet nog niet goed wat mooi werkt"
+    ],
+    "vraagVolgendeLes": "Waar wil je volgende les meer uitleg over?"
+  },
+  "extra": [
+    {
+      "titel": "Campagne Lab op Master",
+      "tekst": "Drie doelgroepen, één poster.",
+      "naar": "#/module/campagne-lab"
+    },
+    {
+      "titel": "Maak muziek bij je campagne",
+      "tekst": "Klik een herkenbaar geluid in elkaar in het Beatlab.",
+      "naar": "#/maken/beats"
+    }
+  ]
+}

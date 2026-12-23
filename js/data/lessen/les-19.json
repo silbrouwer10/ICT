@@ -1,0 +1,139 @@
+{
+  "id": "les-19",
+  "titel": "Zo leert een computer",
+  "periode": "Periode 3 · Media, data en AI",
+  "kleur": "--c-violet",
+  "minuten": 45,
+  "leerdoelen": [
+    "21D-1",
+    "21D-3",
+    "21D-5",
+    "21C-5"
+  ],
+  "doelen": [
+    "het verschil uitleggen tussen een regel en een getrainde AI",
+    "zelf een AI trainen met voorbeelden",
+    "vertellen waarom slechte voorbeelden een slechte AI geven"
+  ],
+  "stappen": [
+    {
+      "type": "bakjes",
+      "fase": "start",
+      "titel": "Opwarmen: regel of geleerd?",
+      "minuten": 5,
+      "opdracht": "Sommige apparaten volgen een vaste regel. Andere hebben geleerd van heel veel voorbeelden.",
+      "bakken": [
+        "Vaste regel",
+        "Geleerd van voorbeelden"
+      ],
+      "items": [
+        {
+          "tekst": "Een thermostaat die aangaat onder de 19 graden",
+          "bak": 0,
+          "uitleg": "Als kouder dan 19, dan aan. Eén regel is genoeg."
+        },
+        {
+          "tekst": "Je telefoon die jouw gezicht herkent",
+          "bak": 1,
+          "uitleg": "Niemand kan in regels opschrijven hoe een gezicht eruitziet. Het systeem leerde van voorbeelden."
+        },
+        {
+          "tekst": "Een rekenmachine",
+          "bak": 0,
+          "uitleg": "Rekenregels zijn altijd hetzelfde."
+        },
+        {
+          "tekst": "Spraak omzetten in tekst",
+          "bak": 1,
+          "uitleg": "Iedereen praat anders. Daarom leerde de computer van duizenden uren spraak."
+        },
+        {
+          "tekst": "Een lift die naar jouw verdieping gaat",
+          "bak": 0,
+          "uitleg": "Knop 3 is verdieping 3."
+        },
+        {
+          "tekst": "Een spamfilter dat steeds beter wordt",
+          "bak": 1,
+          "uitleg": "Elke mail die mensen als spam aanklikken, is een nieuw voorbeeld."
+        }
+      ],
+      "afsluiter": "Regels zijn makkelijk te controleren. Een getrainde AI kan meer, maar is lastiger te begrijpen."
+    },
+    {
+      "type": "uitleg",
+      "fase": "ontdekken",
+      "titel": "Trainen met voorbeelden",
+      "minuten": 4,
+      "kaarten": [
+        {
+          "kop": "Voorbeelden met een label",
+          "tekst": "Je laat de computer honderden plaatjes zien en zegt erbij wat het is: kat, hond, kat. De computer zoekt zelf patronen die bij elk label passen."
+        },
+        {
+          "kop": "Hij snapt het niet echt",
+          "tekst": "Zaten alle honden op de foto's in het gras? Dan leert de AI misschien dat gras een hond is. Een AI ziet patronen, geen betekenis."
+        },
+        {
+          "kop": "Eerlijke voorbeelden",
+          "tekst": "Mist er een groep in de voorbeelden, dan maakt de AI juist bij die groep fouten. Dat heet bias. Bij een appel is dat grappig, bij een sollicitatie niet."
+        }
+      ]
+    },
+    {
+      "type": "module",
+      "fase": "doen",
+      "titel": "Train een mini-AI",
+      "minuten": 12,
+      "module": "train-je-model",
+      "niveau": "starter",
+      "opdracht": "Geef voorbeelden en test je model. Snapt hij ook een groene appel?"
+    },
+    {
+      "type": "doe",
+      "fase": "doen",
+      "titel": "Leer de computer kijken",
+      "minuten": 12,
+      "opdracht": "Train nu een echte AI met je eigen camera, of met plaatjes als je geen camera wilt gebruiken.",
+      "checklist": [
+        "Ik heb twee dingen gekozen die de AI uit elkaar moet houden, bijvoorbeeld een pen en een gum. Geen gezichten.",
+        "Ik heb het model getraind met weinig voorbeelden en getest.",
+        "Ik heb het nog een keer gedaan met veel meer voorbeelden.",
+        "Ik heb de uitkomsten ingevuld in de missie."
+      ],
+      "link": {
+        "url": "#/missie/leer-computer",
+        "label": "Web-missie: Leer de computer kijken"
+      },
+      "tip": "Draai het voorwerp rond en verander de achtergrond. Dan leert de AI het ding zelf en niet je tafel."
+    },
+    {
+      "type": "zelfcheck",
+      "fase": "afsluiten",
+      "titel": "Even terugkijken",
+      "minuten": 2,
+      "opdracht": "Hoe goed kun je dit nu? Wees eerlijk, dit telt niet mee voor een cijfer."
+    }
+  ],
+  "exit": {
+    "leerkeuzes": [
+      "Ik weet wat trainen met voorbeelden is",
+      "Ik heb zelf een AI getraind",
+      "Ik kan uitleggen wat bias is",
+      "Ik snap AI nog niet zo goed"
+    ],
+    "vraagVolgendeLes": "Waar wil je volgende les meer uitleg over?"
+  },
+  "extra": [
+    {
+      "titel": "Train je Model op Master",
+      "tekst": "Kun jij een model eerlijk maken met weinig voorbeelden?",
+      "naar": "#/module/train-je-model"
+    },
+    {
+      "titel": "Tekenduel met een AI",
+      "tekst": "Teken sneller dan de computer kan raden.",
+      "naar": "#/missie/tekenduel"
+    }
+  ]
+}

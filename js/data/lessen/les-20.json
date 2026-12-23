@@ -1,0 +1,141 @@
+{
+  "id": "les-20",
+  "titel": "Praten met een chatbot",
+  "periode": "Periode 3 · Media, data en AI",
+  "kleur": "--c-violet",
+  "minuten": 45,
+  "leerdoelen": [
+    "21D-2",
+    "21D-4",
+    "21D-7"
+  ],
+  "doelen": [
+    "een duidelijke opdracht schrijven voor een chatbot",
+    "een verzonnen antwoord herkennen",
+    "uitleggen wanneer ik AI beter niet gebruik"
+  ],
+  "stappen": [
+    {
+      "type": "bakjes",
+      "fase": "start",
+      "titel": "Opwarmen: slim of niet slim?",
+      "minuten": 5,
+      "opdracht": "Je maakt een opdracht voor school. Waar helpt een chatbot je echt bij?",
+      "bakken": [
+        "Slim gebruik",
+        "Niet slim"
+      ],
+      "items": [
+        {
+          "tekst": "Vragen of hij iets in makkelijke woorden uitlegt",
+          "bak": 0,
+          "uitleg": "Handig als het boek te lastig is. Check het daarna met je boek."
+        },
+        {
+          "tekst": "Je hele verslag laten schrijven en inleveren",
+          "bak": 1,
+          "uitleg": "Je leert niets en het is niet jouw werk."
+        },
+        {
+          "tekst": "Tien overhoorvragen laten maken over een hoofdstuk",
+          "bak": 0,
+          "uitleg": "Zo oefen je zelf. De bot is dan je overhoorder."
+        },
+        {
+          "tekst": "Je adres en wachtwoord typen zodat hij je helpt",
+          "bak": 1,
+          "uitleg": "Zet nooit persoonlijke gegevens in een chatbot."
+        },
+        {
+          "tekst": "Ideeën vragen voor een onderwerp",
+          "bak": 0,
+          "uitleg": "Prima om op gang te komen. Jij kiest en jij maakt."
+        },
+        {
+          "tekst": "Het antwoord overnemen zonder te checken",
+          "bak": 1,
+          "uitleg": "Een chatbot kan heel zeker klinken en toch fout zitten."
+        }
+      ],
+      "afsluiter": "Vuistregel: laat AI je helpen denken, niet voor je denken. En volg altijd de regels van je docent."
+    },
+    {
+      "type": "uitleg",
+      "fase": "ontdekken",
+      "titel": "Wat gebeurt er in een chatbot?",
+      "minuten": 4,
+      "kaarten": [
+        {
+          "kop": "Hij voorspelt woorden",
+          "tekst": "Een chatbot voorspelt steeds welk stukje tekst waarschijnlijk volgt. Hij heeft geleerd van enorm veel tekst. Daardoor klinkt het logisch, ook als het niet waar is."
+        },
+        {
+          "kop": "Hallucineren",
+          "tekst": "Weet een chatbot iets niet, dan verzint hij soms een antwoord. Een boek dat niet bestaat, een datum die niet klopt. Dat heet hallucineren."
+        },
+        {
+          "kop": "Een goede opdracht",
+          "tekst": "Zeg wat je wilt, voor wie het is, hoe lang het moet zijn en welke informatie hij moet gebruiken. Hoe preciezer jij bent, hoe minder hij hoeft te verzinnen."
+        }
+      ]
+    },
+    {
+      "type": "module",
+      "fase": "doen",
+      "titel": "Neem de bot een verhoor af",
+      "minuten": 12,
+      "module": "bot-verhoor",
+      "niveau": "starter",
+      "opdracht": "Betrap de bot op verzinsels en schrijf een opdracht waar hij niet onderuit kan."
+    },
+    {
+      "type": "sorteer",
+      "fase": "doen",
+      "titel": "Verbeter de opdracht",
+      "minuten": 4,
+      "opdracht": "Zet deze opdrachten op volgorde. Begin met de vaagste en eindig met de beste.",
+      "stappen": [
+        "Schrijf een vrolijke tekst van 40 woorden voor een poster. Doel: mensen op zaterdag naar het asiel laten komen.",
+        "Schrijf een tekst over honden voor een poster.",
+        "Schrijf iets over honden.",
+        "Schrijf een korte tekst over honden voor een poster van het asiel."
+      ],
+      "juisteVolgorde": [
+        2,
+        1,
+        3,
+        0
+      ],
+      "feedbackGoed": "Mooi. In de laatste staat voor wie, waarom, hoe lang en welke toon. Dan hoeft de bot bijna niets te raden.",
+      "feedbackHint": "Kijk hoeveel de bot nog zelf moet verzinnen: voor wie is het, hoe lang en waarom?"
+    },
+    {
+      "type": "zelfcheck",
+      "fase": "afsluiten",
+      "titel": "Even terugkijken",
+      "minuten": 2,
+      "opdracht": "Hoe goed kun je dit nu? Wees eerlijk, dit telt niet mee voor een cijfer."
+    }
+  ],
+  "exit": {
+    "leerkeuzes": [
+      "Ik kan een goede opdracht schrijven",
+      "Ik weet wat hallucineren is",
+      "Ik weet wanneer ik AI beter niet gebruik",
+      "Ik wil meer oefenen met AI"
+    ],
+    "vraagVolgendeLes": "Waar wil je volgende les meer uitleg over?"
+  },
+  "extra": [
+    {
+      "titel": "Bot Verhoor op Master",
+      "tekst": "De bot liegt nu veel slimmer.",
+      "naar": "#/module/bot-verhoor"
+    },
+    {
+      "titel": "Duel in slimme opdrachten",
+      "tekst": "Daag een klasgenoot uit voor 60 seconden puzzels.",
+      "naar": "#/duel"
+    }
+  ]
+}

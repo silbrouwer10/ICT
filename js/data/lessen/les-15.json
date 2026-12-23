@@ -1,0 +1,163 @@
+{
+  "id": "les-15",
+  "titel": "Wie kiest jouw filmpjes?",
+  "periode": "Periode 3 · Media, data en AI",
+  "kleur": "--c-cyan",
+  "minuten": 45,
+  "leerdoelen": [
+    "21B-4",
+    "21B-5",
+    "23B-2"
+  ],
+  "doelen": [
+    "uitleggen hoe een feed kiest wat ik zie",
+    "vertellen wat een filterbubbel is",
+    "iets doen waardoor mijn feed verandert"
+  ],
+  "stappen": [
+    {
+      "type": "bakjes",
+      "fase": "start",
+      "titel": "Opwarmen: wat verraadt jou?",
+      "minuten": 5,
+      "opdracht": "Een app kijkt mee met wat je doet. Wat is een sterk signaal voor het algoritme en wat zegt weinig?",
+      "bakken": [
+        "Sterk signaal",
+        "Zegt weinig"
+      ],
+      "items": [
+        {
+          "tekst": "Je kijkt een filmpje drie keer achter elkaar",
+          "bak": 0,
+          "uitleg": "Kijktijd is vaak het sterkste signaal. Je hoeft niet eens op een hartje te klikken."
+        },
+        {
+          "tekst": "Je veegt na één seconde door",
+          "bak": 0,
+          "uitleg": "Ook dat is een signaal. De app leert wat jou niet boeit."
+        },
+        {
+          "tekst": "Je stuurt een filmpje door naar een vriend",
+          "bak": 0,
+          "uitleg": "Delen kost moeite. Dus denkt de app dat je het echt goed vond."
+        },
+        {
+          "tekst": "Je zet je telefoon in een ander hoesje",
+          "bak": 1,
+          "uitleg": "Daar merkt een app niets van."
+        },
+        {
+          "tekst": "Je zoekt op \"schildpad verzorgen\"",
+          "bak": 0,
+          "uitleg": "Je vertelt precies wat je wilt weten. Verwacht dus schildpadden."
+        },
+        {
+          "tekst": "Je praat met iemand in de gang",
+          "bak": 1,
+          "uitleg": "Een feed kijkt vooral naar wat je in de app doet. Dat is al genoeg om je te leren kennen."
+        }
+      ],
+      "afsluiter": "Je hoeft niets in te vullen. Kijken is al antwoord geven."
+    },
+    {
+      "type": "uitleg",
+      "fase": "ontdekken",
+      "titel": "Het algoritme is een gok",
+      "minuten": 4,
+      "kaarten": [
+        {
+          "kop": "Een feed is een voorspelling",
+          "tekst": "De app heeft miljoenen filmpjes en jij hebt één scherm. Een algoritme voorspelt bij elk filmpje: hoe lang blijft deze persoon kijken? De hoogste voorspelling komt bovenaan."
+        },
+        {
+          "kop": "De filterbubbel",
+          "tekst": "Kijk je veel van hetzelfde, dan krijg je meer van hetzelfde. Andere meningen en onderwerpen verdwijnen langzaam. Je merkt het niet, want wat je niet ziet, mis je niet."
+        },
+        {
+          "kop": "Waarom doen apps dit?",
+          "tekst": "Hoe langer je kijkt, hoe meer advertenties je ziet. Zo verdient de app geld. Het algoritme zoekt dus niet wat goed voor je is, maar wat je vasthoudt."
+        }
+      ]
+    },
+    {
+      "type": "module",
+      "fase": "doen",
+      "titel": "Nu ben jij het algoritme",
+      "minuten": 12,
+      "module": "feed-fabriek",
+      "niveau": "starter",
+      "opdracht": "Stel de feed af. Let op wat er met de tevredenheid en met de bubbel gebeurt als je alleen op kijktijd stuurt."
+    },
+    {
+      "type": "koppel",
+      "fase": "doen",
+      "titel": "Knoppen van een feed",
+      "minuten": 5,
+      "opdracht": "Tik op een begrip en daarna op de uitleg die erbij hoort.",
+      "paren": [
+        {
+          "begrip": "Kijktijd",
+          "uitleg": "Hoeveel seconden je bij een filmpje blijft."
+        },
+        {
+          "begrip": "Filterbubbel",
+          "uitleg": "Je ziet bijna alleen nog dingen die lijken op wat je al keek."
+        },
+        {
+          "begrip": "Aanbeveling",
+          "uitleg": "Een filmpje dat de app voor jou voorspelt."
+        },
+        {
+          "begrip": "Niet geïnteresseerd",
+          "uitleg": "De knop waarmee je de app zelf bijstuurt."
+        },
+        {
+          "begrip": "Advertentie",
+          "uitleg": "Hiermee verdient een gratis app zijn geld."
+        }
+      ]
+    },
+    {
+      "type": "doe",
+      "fase": "doen",
+      "titel": "Schud je feed door elkaar",
+      "minuten": 6,
+      "opdracht": "Verander thuis of in de pauze je eigen feed. Bedenk nu alvast je plan.",
+      "checklist": [
+        "Ik heb één onderwerp gekozen dat ik nooit zie, maar wel leuk zou vinden.",
+        "Ik weet waar de knop Niet geïnteresseerd zit in de app die ik het meest gebruik. (Vaak: lang drukken of drie puntjes.)",
+        "Ik heb opgezocht hoe je in die app je kijkgeschiedenis wist.",
+        "Ik heb opgeschreven wat ik denk dat er na drie dagen verandert."
+      ],
+      "tip": "Gebruik je geen sociale media? Doe het dan met de startpagina van YouTube."
+    },
+    {
+      "type": "zelfcheck",
+      "fase": "afsluiten",
+      "titel": "Even terugkijken",
+      "minuten": 2,
+      "opdracht": "Hoe goed kun je dit nu? Wees eerlijk, dit telt niet mee voor een cijfer."
+    }
+  ],
+  "exit": {
+    "leerkeuzes": [
+      "Ik weet hoe een feed kiest",
+      "Ik weet wat een filterbubbel is",
+      "Ik kan mijn feed bijsturen",
+      "Ik vind algoritmes nog lastig"
+    ],
+    "vraagVolgendeLes": "Waar wil je volgende les meer uitleg over?"
+  },
+  "extra": [
+    {
+      "titel": "Feed Fabriek op Master",
+      "tekst": "Houd 90 gebruikers blij zonder dat iemand in een bubbel belandt.",
+      "naar": "#/module/feed-fabriek"
+    },
+    {
+      "titel": "Beklim de Datatoren",
+      "tekst": "Elke etage een andere puzzel. Hoe hoog kom jij?",
+      "naar": "#/module/datatoren"
+    }
+  ]
+}

@@ -1,0 +1,138 @@
+{
+  "id": "les-29",
+  "titel": "De cloud staat gewoon ergens",
+  "periode": "Periode 4 · Maken en de wereld van morgen",
+  "kleur": "--c-volt",
+  "minuten": 45,
+  "leerdoelen": [
+    "23C-3",
+    "23C-4",
+    "21A-4",
+    "21C-4"
+  ],
+  "doelen": [
+    "uitleggen wat een datacenter is",
+    "opnoemen wat internet kost aan stroom, water en ruimte",
+    "kiezen hoe ik zelf zuiniger online ben"
+  ],
+  "stappen": [
+    {
+      "type": "bakjes",
+      "fase": "start",
+      "titel": "Opwarmen: wat verstuurt veel data?",
+      "minuten": 5,
+      "opdracht": "Wat stuurt veel data over het internet en wat maar een klein beetje?",
+      "bakken": [
+        "Veel data",
+        "Weinig data"
+      ],
+      "items": [
+        {
+          "tekst": "Een uur video kijken in hoge kwaliteit",
+          "bak": 0,
+          "uitleg": "Video is verreweg het zwaarst. Een uur is al snel een paar gigabyte."
+        },
+        {
+          "tekst": "Een appje zonder foto",
+          "bak": 1,
+          "uitleg": "Een paar honderd tekens. Bijna niets."
+        },
+        {
+          "tekst": "Een nieuwe game van 80 gigabyte downloaden",
+          "bak": 0,
+          "uitleg": "Zoveel als weken muziek luisteren."
+        },
+        {
+          "tekst": "Je rooster openen",
+          "bak": 1,
+          "uitleg": "Vooral tekst, dus licht."
+        },
+        {
+          "tekst": "Al je foto's in de cloud zetten",
+          "bak": 0,
+          "uitleg": "Elke foto is een paar megabyte, en het blijft daar staan."
+        },
+        {
+          "tekst": "Een mail zonder bijlage",
+          "bak": 1,
+          "uitleg": "Tekst weegt bijna niets."
+        }
+      ],
+      "afsluiter": "De cloud is de computer van een ander. En die computer staat ergens."
+    },
+    {
+      "type": "uitleg",
+      "fase": "ontdekken",
+      "titel": "Een gebouw vol computers",
+      "minuten": 4,
+      "kaarten": [
+        {
+          "kop": "Datacenter",
+          "tekst": "Een datacenter is een grote hal vol servers die dag en nacht aanstaan. Alles wat je online doet, komt daar langs."
+        },
+        {
+          "kop": "Stroom en koeling",
+          "tekst": "Servers worden heet. Ze gebruiken stroom om te rekenen en vaak ook stroom of water om te koelen. Sommige datacenters verwarmen er huizen mee."
+        },
+        {
+          "kop": "Afhankelijk",
+          "tekst": "Veel sites draaien bij een paar grote bedrijven. Heeft één daarvan een storing, dan ligt opeens van alles plat. Handig en kwetsbaar tegelijk."
+        }
+      ]
+    },
+    {
+      "type": "module",
+      "fase": "doen",
+      "titel": "Bouw een serverpark",
+      "minuten": 12,
+      "module": "serverpark",
+      "niveau": "starter",
+      "opdracht": "Houd iedereen online en let op de stroom, de buren en de natuur."
+    },
+    {
+      "type": "doe",
+      "fase": "doen",
+      "titel": "Weeg een website",
+      "minuten": 10,
+      "opdracht": "Meet hoeveel CO2 een bezoek aan twee websites ongeveer kost. Het is een schatting, maar vergelijken kan wel.",
+      "checklist": [
+        "Ik heb een zware en een lichte website gekozen.",
+        "Ik heb beide gemeten en de getallen ingevuld.",
+        "Ik kan uitleggen waarom de ene zwaarder is.",
+        "Ik heb één ding gekozen dat ik zelf zuiniger kan doen."
+      ],
+      "link": {
+        "url": "#/missie/website-co2",
+        "label": "Web-missie: De uitstoot van een website"
+      }
+    },
+    {
+      "type": "zelfcheck",
+      "fase": "afsluiten",
+      "titel": "Even terugkijken",
+      "minuten": 2,
+      "opdracht": "Hoe goed kun je dit nu? Wees eerlijk, dit telt niet mee voor een cijfer."
+    }
+  ],
+  "exit": {
+    "leerkeuzes": [
+      "Ik weet wat een datacenter is",
+      "Ik weet wat internet kost",
+      "Ik weet hoe ik zuiniger online kan zijn",
+      "Ik wil hier meer over weten"
+    ],
+    "vraagVolgendeLes": "Waar wil je volgende les meer uitleg over?"
+  },
+  "extra": [
+    {
+      "titel": "Serverpark op Master",
+      "tekst": "Een hittegolf, een storing en boze buren.",
+      "naar": "#/module/serverpark"
+    },
+    {
+      "titel": "Volg een zeekabel",
+      "tekst": "Zoek uit waar het internet Nederland binnenkomt.",
+      "naar": "#/missie/kabeljacht"
+    }
+  ]
+}

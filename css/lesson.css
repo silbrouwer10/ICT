@@ -227,3 +227,10 @@
 
 /* Eén knop tegelijk: 'Volgende stap' verschijnt pas als de stap klaar is. */
 .les-step__foot [data-act='next']:disabled { visibility: hidden; }
+
+/* Extra uitdagingen na de les */
+.les-extra { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 320px)); gap: var(--s-3); justify-content: center; width: 100%; }
+.les-extra__item { position: relative; display: grid; gap: 4px; align-content: start; padding: var(--s-4) 44px var(--s-4) var(--s-4); text-align: left; text-decoration: none; color: var(--text); border-radius: var(--r-md); background: var(--surface-2); border: 1px solid var(--line-strong); }
+.les-extra__item:hover { border-color: var(--c-violet); }
+.les-extra__item span { color: var(--text-dim); font-size: var(--fs-sm); }
+.les-extra__item svg { position: absolute; right: 14px; top: 50%; translate: 0 -50%; color: var(--c-volt); }

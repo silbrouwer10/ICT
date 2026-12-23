@@ -1,0 +1,139 @@
+{
+  "id": "les-26",
+  "titel": "Bouw je eigen webpagina",
+  "periode": "Periode 4 · Maken en de wereld van morgen",
+  "kleur": "--c-cyan",
+  "minuten": 45,
+  "leerdoelen": [
+    "22A-2",
+    "22A-4",
+    "22A-5",
+    "22B-1"
+  ],
+  "doelen": [
+    "uitleggen wat HTML en CSS doen",
+    "een eigen webpagina maken met kop, tekst en kleur",
+    "beeld gebruiken dat ik mag gebruiken"
+  ],
+  "stappen": [
+    {
+      "type": "bakjes",
+      "fase": "start",
+      "titel": "Opwarmen: bot of kleding?",
+      "minuten": 5,
+      "opdracht": "HTML is het skelet van een pagina, CSS is de kleding. Wat hoort waar?",
+      "bakken": [
+        "HTML: wat er staat",
+        "CSS: hoe het eruitziet"
+      ],
+      "items": [
+        {
+          "tekst": "Een kop met de naam van je club",
+          "bak": 0,
+          "uitleg": "De tekst en dat het een kop is, staat in de HTML."
+        },
+        {
+          "tekst": "De kop is paars",
+          "bak": 1,
+          "uitleg": "Kleur is uiterlijk, dus CSS."
+        },
+        {
+          "tekst": "Een lijst met trainingstijden",
+          "bak": 0,
+          "uitleg": "Een lijst is inhoud. In HTML gebruik je daarvoor ul en li."
+        },
+        {
+          "tekst": "Ronde hoeken aan een foto",
+          "bak": 1,
+          "uitleg": "Vorm is uiterlijk. In CSS heet dat border-radius."
+        },
+        {
+          "tekst": "Een link naar de inschrijfpagina",
+          "bak": 0,
+          "uitleg": "Een link maak je in HTML met de letter a."
+        },
+        {
+          "tekst": "Meer ruimte tussen de regels",
+          "bak": 1,
+          "uitleg": "Ruimte regel je met CSS."
+        }
+      ],
+      "afsluiter": "Elke website die je bezoekt bestaat hieruit. Druk maar eens op Ctrl + U."
+    },
+    {
+      "type": "uitleg",
+      "fase": "ontdekken",
+      "titel": "Wat elke website heeft",
+      "minuten": 4,
+      "kaarten": [
+        {
+          "kop": "Tags",
+          "tekst": "HTML zet tekst tussen tags. <h1>Welkom</h1> maakt een grote kop. De tag met een schuine streep zegt: hier stopt het."
+        },
+        {
+          "kop": "CSS is een regel",
+          "tekst": "h1 { color: purple; } betekent: maak alle grote koppen paars. Links wat je bedoelt, tussen de haken hoe het eruitziet."
+        },
+        {
+          "kop": "Mag je die foto gebruiken?",
+          "tekst": "Een foto van internet is van de maker, ook als er geen naam bij staat. Zoek beeld met een vrije licentie, zoals op Pixabay of met Creative Commons, of maak het zelf."
+        }
+      ]
+    },
+    {
+      "type": "module",
+      "fase": "doen",
+      "titel": "Website voor een club",
+      "minuten": 12,
+      "module": "clubsite-studio",
+      "niveau": "starter",
+      "opdracht": "Typ echte HTML en CSS. Je ziet meteen wat er verandert."
+    },
+    {
+      "type": "doe",
+      "fase": "doen",
+      "titel": "Maak iets van jezelf",
+      "minuten": 14,
+      "opdracht": "Maak in de Webstudio een pagina over iets wat jij leuk vindt. Zet er geen echte naam, foto of adres op.",
+      "checklist": [
+        "Mijn pagina heeft een kop, een stuk tekst en een lijst.",
+        "Ik heb minstens drie dingen veranderd met CSS.",
+        "De tekst is goed leesbaar op de achtergrond.",
+        "Ik heb mijn pagina gedownload."
+      ],
+      "link": {
+        "url": "#/maken/website",
+        "label": "Maaklab: Webstudio"
+      },
+      "tip": "Verander steeds één ding en kijk wat er gebeurt. Zo leer je het snelst."
+    },
+    {
+      "type": "zelfcheck",
+      "fase": "afsluiten",
+      "titel": "Even terugkijken",
+      "minuten": 2,
+      "opdracht": "Hoe goed kun je dit nu? Wees eerlijk, dit telt niet mee voor een cijfer."
+    }
+  ],
+  "exit": {
+    "leerkeuzes": [
+      "Ik weet wat HTML en CSS doen",
+      "Ik heb een eigen pagina gemaakt",
+      "Ik weet welk beeld ik mag gebruiken",
+      "Ik vind code typen nog lastig"
+    ],
+    "vraagVolgendeLes": "Waar wil je volgende les meer uitleg over?"
+  },
+  "extra": [
+    {
+      "titel": "Clubsite Studio op Master",
+      "tekst": "Bouw een pagina na zonder voorbeeldcode.",
+      "naar": "#/module/clubsite-studio"
+    },
+    {
+      "titel": "Kleurenkeurder",
+      "tekst": "Test of jouw kleuren voor iedereen leesbaar zijn.",
+      "naar": "#/missie/kleurenkeurder"
+    }
+  ]
+}

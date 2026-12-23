@@ -56,6 +56,13 @@ for (const l of LESSEN) {
       else if (st.niveau && !m.niveaus.includes(st.niveau)) e(`stap ${i + 1}: niveau "${st.niveau}" bestaat niet in ${st.module}`);
     }
   });
+  // Links binnen het platform (web-missies, maaklab, extra uitdagingen) moeten ergens uitkomen.
+  for (const naar of [...les.stappen.map((st) => st.link?.url), ...(les.extra || []).map((x) => x.naar)].filter((u) => u?.startsWith('#'))) {
+    const [, soort, id] = naar.match(/^#\/([a-z]+)(?:\/([a-z0-9-]+))?$/) || [];
+    const lijst = { module: MODULES, missie: MISSIES, maken: MAKERS, film: VIDEOS }[soort];
+    if (!soort || (id ? !lijst?.some((x) => x.id === id) : !['duel', 'ik', 'spellen', 'ontdek', 'maken'].includes(soort))) e(`link ${naar} bestaat niet`);
+  }
+  les.stappen.forEach((st, i) => { if (st.type === 'sorteer' && new Set(st.juisteVolgorde).size !== st.stappen.length) e(`stap ${i + 1}: juisteVolgorde klopt niet`); if (st.type === 'bakjes' && st.items.some((x) => !st.bakken[x.bak])) e(`stap ${i + 1}: kaartje in een vak dat niet bestaat`); });
   if (!les.exit?.leerkeuzes?.length) e('exit.leerkeuzes ontbreekt');
 }
 

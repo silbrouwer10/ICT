@@ -1,7 +1,7 @@
 // Opent in demo-modus elk scherm en elk spel op elk niveau, en speelt "Volgende, Volgende, Klaar?" uit.
 // Faalt bij een JavaScript-fout, een geblokkeerd onderdeel (Content-Security-Policy), een ontbrekend bestand of een emoji.
 //
-//   node tests/e2e/site.test.mjs [laptop|telefoon|spellen|uitspelen|beheer|prettig|voorlezen]   (zonder deel: alles)
+//   node tests/e2e/site.test.mjs [laptop|telefoon|spellen|uitspelen|beheer|lessen|prettig|voorlezen]   (zonder deel: alles)
 //   SHOTS=/map/ bewaart schermafbeeldingen.
 import { createRequire } from 'node:module';
 import assert from 'node:assert/strict';
@@ -38,6 +38,17 @@ try {
     for (const r of routes) { waar = `#/${r} (${w})`; await p.goto(`${site.url}#/${r}`); await p.waitForTimeout(90); assert.ok((await p.textContent('main')).trim().length > 20, `${waar} is leeg`); await emoji(p); await breed(p); if (['', 'ik', 'duel'].includes(r)) { await p.waitForTimeout(500); await foto(p, `scherm-${r || 'start'}-${w}`); } }
   }
   await p.setViewportSize({ width: 1280, height: 850 }); if (doe('laptop') || doe('telefoon')) stap(`${routes.length} schermen`);
+
+  // ---------- elke stap van elke les, en het einde met extra uitdagingen
+  if (doe('lessen')) {
+    let stappen = 0;
+    for (const l of LESSEN) {
+      waar = l.id; await p.evaluate(async ([id, n]) => { const { getSync } = await import('./js/core/sync-adapter.js'); const { refresh } = await import('./js/core/session.js'); await (await getSync()).saveLessonStep({ lessonId: id, step: n - 1, done: [...Array(n).keys()] }); await refresh(); }, [l.id, l.stappen]);
+      await p.goto(`${site.url}#/${l.id.replace('-', '/les-')}`); await p.waitForSelector('.les-node');
+      for (let i = 0; i <= l.stappen; i += 1) { waar = `${l.id} stap ${i + 1}`; await p.click(`.les-node [data-i="${i}"]`); await p.waitForFunction((x) => document.querySelector(x ? '.les-extra__item' : '.les-step__body')?.childElementCount > 0, i === l.stappen); await emoji(p); await breed(p); stappen += 1; if (l.id === 'les-26') await foto(p, `les26-${i}`); }
+    }
+    stap(`${LESSEN.length} lessen, ${stappen} stappen`);
+  }
 
   // ---------- prettig lezen: alles groter, meer contrast, rustig, voorlezen, en openen zonder wifi
   if (doe('prettig')) {
