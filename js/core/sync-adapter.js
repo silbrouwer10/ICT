@@ -5,7 +5,9 @@
 //
 //   Leerling
 //     publicClasses()                            -> string[]  actieve klascodes
-//     login({ code })                            -> { ok: true, student } | { ok: false, error }   code = 3 cijfers
+//     loginConfig()                              -> { plaatjes: boolean }   moeten er na de code twee plaatjes komen?
+//     login({ code, plaatjes })                  -> { ok: true, student } | { ok: false, error }   code = 3 cijfers, plaatjes = 'kat-raket'
+//     myData()                                   -> alles wat er over deze leerling is opgeslagen (recht op inzage)
 //     openLootbox()                              -> { item, rarity, coins, inventory } | { duplicate, refund, coins } | { error }
 //     me()                                       -> student | null   (null = sessie verlopen of geblokkeerd; gooit bij geen verbinding)
 //     logout()
@@ -30,10 +32,14 @@
 //     classStarsFor(classId)                     -> number   (docent)
 //
 //   Docent (Fase 2: beheerderspaneel)
-//     teacherLogin({ email, password }) / teacherLogout() / isTeacher()
+//     teacherLogin({ email, password })          -> { ok } | { ok: false, error }   error 'tweede_stap': vraag de code uit de app
+//     teacherVerify(code) / teacherLogout() / isTeacher()
+//     mfaStatus() / mfaStart() -> { factorId, qr, geheim } / mfaConfirm(factorId, code) / mfaStop() / changePassword(nieuw)
+//     securityStatus()                           -> { plaatjes, foutenUur, sessies, gearchiveerd } | null (database nog niet bijgewerkt)
+//     setPlaatjes(aan) / auditLog() / logoutStudents(classId?) / clearWaits() / log('export' | 'codes')
 //     listClasses() / createClass({ code, name, schoolYear }) / setClassStatus(classId, status)
 //     listStudents(classId)                      -> rijen incl. loginCode/login_code
-//     addStudents(classId, rows[{ pseudonym }])  -> [{ pseudonym, loginCode }]  de code kiest de backend
+//     addStudents(classId, rows[{ pseudonym }])  -> [{ pseudonym, loginCode, loginSymbols }]  de backend kiest code en plaatjes
 //     setStudentStatus(studentId, status) / resetCode(studentId) -> nieuwe code
 //     deleteStudent(studentId) / deleteClass(classId)   definitief, inclusief voortgang en exit-tickets
 //     setClassroomState(classId | null, patch)   null = echt alle klassen, ook klassen met een eigen stand

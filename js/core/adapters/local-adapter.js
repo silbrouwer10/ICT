@@ -7,6 +7,7 @@ import { store } from '../store.js';
 import { mergeClassroomState, arcadeFreeNow } from '../sync-adapter.js';
 import { LOOTBOX_PRIJS, ARCADE_PRIJS, rollLootbox, itemById, isUnlocked } from '../catalog.js';
 import { levelInfo } from '../xp.js';
+import { nieuwPaar } from '../plaatjes.js';
 
 const DB = 'demo-db';
 const SESSION = 'demo-session';
@@ -16,15 +17,15 @@ const DEMO_TEACHER_PASSWORD = 'demo'; // alleen voor modus A; in modus B logt de
 const uid = () => crypto.randomUUID();
 const DEMO_NAMES = ['NeonVos', 'PixelUil', 'TurboLynx', 'GlitchPanda', 'SonarHaai', 'KomeetKat'];
 
-const newStudent = (classId, pseudonym, loginCode) => ({
-  id: uid(), classId, pseudonym, loginCode, status: 'active', avatar: {}, xp: 0, coins: 0, inventory: [],
+const newStudent = (classId, pseudonym, loginCode, loginSymbols = nieuwPaar()) => ({
+  id: uid(), classId, pseudonym, loginCode, loginSymbols, status: 'active', avatar: {}, xp: 0, coins: 0, inventory: [],
   badges: [], streakDays: 0, lastActive: null,
 });
 
 function seed() {
   const classes = ['A1A', 'A1B+G1A', 'H1A', 'H1B'].map((code) => ({ id: uid(), code, name: code, status: 'active', schoolYear: '2026-2027' }));
   // Demo-codes 101 t/m 106, zodat je ze makkelijk onthoudt bij het uitproberen.
-  const students = DEMO_NAMES.map((n, i) => newStudent(classes[2].id, n, String(101 + i)));
+  const students = DEMO_NAMES.map((n, i) => newStudent(classes[2].id, n, String(101 + i), 'kat-raket'));
   return {
     classes, students, progress: [], exitTickets: [], loginFailures: [],
     state: { global: { paused: false, pauseMessage: '', soundLocked: true, homeModeAllowed: false } },
@@ -38,6 +39,7 @@ function migrate(db) {
     delete s.pinHash; delete s.failedLogins; delete s.lockedUntil; delete s.i;
     s.coins ??= 0;
     s.inventory ??= [];
+    s.loginSymbols ||= DEMO_NAMES.includes(s.pseudonym) ? 'kat-raket' : nieuwPaar();
     if (!s.loginCode) {
       const demo = DEMO_NAMES.indexOf(s.pseudonym);
       s.loginCode = demo >= 0 && !db.students.some((o) => o.loginCode === String(101 + demo)) ? String(101 + demo) : freeCode(db);
@@ -101,12 +103,13 @@ export async function createAdapter() {
       save();
       return s.badges;
     },
-    async login({ code }) {
+    async loginConfig() { load(); return { plaatjes: db.plaatjes !== false }; },
+    async login({ code, plaatjes }) {
       load();
       const now = Date.now();
       db.loginFailures = db.loginFailures.filter((t) => t > now - 10 * 60 * 1000);
       if (db.loginFailures.length >= 40) return { ok: false, error: 'even_wachten' };
-      const s = /^\d{3}$/.test(String(code).trim()) && db.students.find((x) => x.loginCode === String(code).trim() && x.status !== 'archived');
+      const s = /^\d{3}$/.test(String(code).trim()) && db.students.find((x) => x.loginCode === String(code).trim() && x.status !== 'archived' && (db.plaatjes === false || x.loginSymbols === plaatjes));
       if (!s) { db.loginFailures.push(now); save(); return { ok: false, error: 'onjuiste_code' }; }
       if (s.status !== 'active') return { ok: false, error: 'geblokkeerd' };
       if (db.classes.find((x) => x.id === s.classId)?.status !== 'active') return { ok: false, error: 'klas_niet_actief' };
@@ -138,6 +141,16 @@ export async function createAdapter() {
       s.badges = [...new Set([...s.badges, ...badges])];
       save();
       return { xp: s.xp, coins: s.coins, badges: s.badges };
+    },
+    async myData() {
+      const s = currentStudent();
+      if (!s) throw new Error('sessie_ongeldig');
+      const p = publicStudent(s);
+      return { schuilnaam: s.pseudonym, klas: p.classCode, laatst_actief: s.lastActive, dagen_op_rij: s.streakDays, xp: s.xp, munten: s.coins, badges: s.badges, figuur: s.avatar, items: s.inventory,
+        spellen: p.progress.map((x) => ({ id: x.moduleId, niveau: x.level, beste_score: x.bestScore, sterren: x.stars, pogingen: x.attempts })),
+        lessen: p.lessons.map((l) => ({ les: l.lessonId, stappen_klaar: l.done.length })),
+        exit_tickets: db.exitTickets.filter((t) => t.studentId === s.id).map((t) => ({ les: t.lessonId, gevoel: t.mood, geleerd: t.learned, vraag: t.needs, ingeleverd: t.createdAt })),
+        ingelogde_apparaten: 1 };
     },
     async saveAvatar(avatar) {
       const s = currentStudent();
@@ -225,6 +238,15 @@ export async function createAdapter() {
     },
     async teacherLogout() { store.remove(TEACHER); },
     async isTeacher() { return Boolean(store.get(TEACHER)); },
+    async teacherVerify() { return { ok: true }; },
+    // Beveiliging: in de oefenmodus is er geen echt account. Alleen de plaatjes en het logboek werken.
+    async mfaStatus() { return { aan: false, demo: true }; },
+    async securityStatus() { requireTeacher(); load(); return { plaatjes: db.plaatjes !== false, foutenUur: db.loginFailures.length, sessies: store.get(SESSION) ? 1 : 0, gearchiveerd: db.classes.filter((c) => c.status === 'archived').length }; },
+    async setPlaatjes(aan) { requireTeacher(); load(); db.plaatjes = Boolean(aan); save(); this.log(`Geheime plaatjes ${aan ? 'aangezet' : 'uitgezet'}`); },
+    async auditLog() { requireTeacher(); load(); return db.log || []; },
+    async logoutStudents() { requireTeacher(); store.remove(SESSION); this.log('Leerlingen uitgelogd'); return 1; },
+    async clearWaits() { requireTeacher(); load(); db.loginFailures = []; save(); return 0; },
+    log(event) { load(); db.log = [{ at: new Date().toISOString(), action: { login: 'Ingelogd in beheer', export: 'Gegevens geëxporteerd', codes: 'Codes gedownload of geprint' }[event] || event }, ...(db.log || [])].slice(0, 60); save(); },
     async listClasses() { requireTeacher(); load(); return db.classes; },
     async createClass({ code, name, schoolYear }) {
       requireTeacher(); load();
@@ -247,7 +269,7 @@ export async function createAdapter() {
         if (name.length < 2 || name.length > 24 || db.students.some((s) => s.classId === classId && s.pseudonym === name)) continue;
         const st = newStudent(classId, name, freeCode(db));
         db.students.push(st);
-        added.push({ pseudonym: name, loginCode: st.loginCode });
+        added.push({ pseudonym: name, loginCode: st.loginCode, loginSymbols: st.loginSymbols });
       }
       save(); return added;
     },
@@ -265,7 +287,7 @@ export async function createAdapter() {
       requireTeacher(); load();
       const s = db.students.find((x) => x.id === studentId);
       if (!s) return null;
-      s.loginCode = freeCode(db); save();
+      s.loginCode = freeCode(db); s.loginSymbols = nieuwPaar(); save();
       return s.loginCode;
     },
     async setClassroomState(classId, patch) {
@@ -305,7 +327,7 @@ export async function createAdapter() {
       requireTeacher(); load();
       return {
         classes: db.classes,
-        students: db.students.map(({ loginCode, ...rest }) => rest),
+        students: db.students.map(({ loginCode, loginSymbols, ...rest }) => rest),
         progress: db.progress,
         exitTickets: db.exitTickets,
         lessonProgress: db.lessonProgress,

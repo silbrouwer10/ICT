@@ -4,6 +4,7 @@ import { esc, guard, download } from '../core/ui.js';
 import { genereerSchuilnamen, parseSchuilnamen } from './schuilnamen.js';
 import { f, toCSV } from './util.js';
 import { avatarSVG } from '../core/avatar.js';
+import { plaatjeSVG, splits, paarNaam } from '../core/plaatjes.js';
 
 const STATUS = { active: 'Actief', blocked: 'Geblokkeerd', archived: 'Gearchiveerd' };
 
@@ -11,6 +12,8 @@ export async function renderKlassen(root, sync, toast) {
   let classes = await sync.listClasses();
   let selected = classes.find((c) => c.status !== 'archived')?.id || classes[0]?.id || null;
   let showArchived = false;
+
+  const { plaatjes: metPlaatjes } = await sync.loginConfig();
 
   const draw = async () => {
     classes = await sync.listClasses();
@@ -48,7 +51,7 @@ export async function renderKlassen(root, sync, toast) {
               <thead><tr><th>Code</th><th>Schuilnaam</th><th>XP</th><th>Munten</th><th>Laatst actief</th><th>Status</th><th></th></tr></thead>
               <tbody>${students.map((s) => `
                 <tr class="${s.status !== 'active' ? 'is-dim' : ''}">
-                  <td><code class="adm-code">${esc(f(s, 'loginCode') || '—')}</code></td>
+                  <td><code class="adm-code">${esc(f(s, 'loginCode') || '—')}</code>${metPlaatjes ? `<span class="adm-plaatjes" role="img" aria-label="${esc(paarNaam(f(s, 'loginSymbols')))}" title="${esc(paarNaam(f(s, 'loginSymbols')))}">${splits(f(s, 'loginSymbols')).map((p) => plaatjeSVG(p, { size: 26 })).join('')}</span>` : ''}</td>
                   <td><span class="adm-who">${avatarSVG(s.avatar, { size: 28 })}<b>${esc(s.pseudonym)}</b></span></td>
                   <td>${f(s, 'xp') || 0}</td>
                   <td>${f(s, 'coins') || 0}</td>
@@ -68,7 +71,7 @@ export async function renderKlassen(root, sync, toast) {
             </table>
             <details class="adm-bulk" ${students.length ? '' : 'open'}>
               <summary>${icon('user-round', { size: 16 })} Schuilnamen toevoegen</summary>
-              <p class="adm-muted">Plak één schuilnaam per regel, of laat ze genereren. Elke leerling krijgt automatisch een eigen code van 3 cijfers. Daarmee logt de leerling in één stap in.</p>
+              <p class="adm-muted">Plak één schuilnaam per regel, of laat ze genereren. Elke leerling krijgt automatisch een eigen code van 3 cijfers${metPlaatjes ? ' en twee geheime plaatjes' : ''}. Die staan op het inlogkaartje.</p>
               <div class="adm-row">
                 <input class="field field--sm" type="number" min="1" max="40" value="26" data-field="count" aria-label="Aantal">
                 <button class="btn" data-act="generate">${icon('sparkles', { size: 16 })} Genereer schuilnamen</button>
@@ -115,12 +118,12 @@ export async function renderKlassen(root, sync, toast) {
     root.querySelectorAll('[data-newcode]').forEach((b) => guard(b, async () => {
       if (!confirmInline(b, 'Klik nog een keer: de oude code werkt dan niet meer.')) return;
       const code = await sync.resetCode(b.dataset.newcode);
-      toast(`Nieuwe code voor ${b.dataset.name}: ${code}`, 15000);
+      toast(`Nieuwe code voor ${b.dataset.name}: ${code}.${metPlaatjes ? ' De plaatjes zijn ook nieuw. Print het kaartje opnieuw.' : ''}`, 15000);
       draw();
     }));
     const active = students.filter((s) => s.status === 'active');
-    root.querySelector('[data-act="print"]')?.addEventListener('click', () => printCards(cls, active));
-    root.querySelector('[data-act="csv"]')?.addEventListener('click', () => download(`codes-${cls.code}.csv`, codesCSV(cls, active), 'text/csv'));
+    root.querySelector('[data-act="print"]')?.addEventListener('click', () => { sync.log('codes'); printCards(cls, active, metPlaatjes); });
+    root.querySelector('[data-act="csv"]')?.addEventListener('click', () => { sync.log('codes'); download(`codes-${cls.code}.csv`, codesCSV(cls, active), 'text/csv'); });
     const bulk = root.querySelector('[data-field="bulk"]');
     root.querySelector('[data-act="generate"]')?.addEventListener('click', () => {
       const n = Math.max(1, Math.min(40, Number(root.querySelector('[data-field="count"]').value) || 1));
@@ -147,12 +150,12 @@ export async function renderKlassen(root, sync, toast) {
 function codesCSV(cls, rows) {
   return toCSV(rows, [
     { label: 'klas', get: () => cls.code }, { label: 'schuilnaam', get: (r) => r.pseudonym },
-    { label: 'code', get: (r) => f(r, 'loginCode') }, { label: 'echte naam (alleen lokaal invullen)', get: () => '' },
+    { label: 'code', get: (r) => f(r, 'loginCode') }, { label: 'plaatjes', get: (r) => paarNaam(f(r, 'loginSymbols')) }, { label: 'echte naam (alleen lokaal invullen)', get: () => '' },
   ]);
 }
 
 /** Kaartjes om uit te knippen: code groot, schuilnaam en figuur erbij. Geen echte namen. */
-function printCards(cls, students) {
+function printCards(cls, students, metPlaatjes) {
   document.querySelector('.print-cards')?.remove();
   const url = location.href.replace(/beheer\.html.*$/, '');
   const wrap = document.createElement('div');
@@ -169,9 +172,10 @@ function printCards(cls, students) {
         <div class="login-card__main">
           <span class="login-card__label">Jouw code</span>
           <b class="login-card__code">${esc(f(s, 'loginCode'))}</b>
+          ${metPlaatjes ? `<span class="login-card__plaatjes">${splits(f(s, 'loginSymbols')).map((p) => plaatjeSVG(p, { size: 44 })).join('<i>dan</i>')}</span>` : ''}
           <span class="login-card__name">${esc(s.pseudonym)} · ${esc(cls.code)}</span>
         </div>
-        <p class="login-card__url">Ga naar ${esc(url)} en tik je code in. Deel je code niet.</p>
+        <p class="login-card__url">Ga naar ${esc(url)} en tik je code in${metPlaatjes ? ', daarna je twee plaatjes' : ''}. Laat dit kaartje aan niemand zien.</p>
       </article>`).join('')}
     </div>`;
   document.body.append(wrap);

@@ -177,3 +177,24 @@
 @keyframes sam-val { from { transform: translateY(-40vh); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .sam-bord__stippen i { animation: none; } }
 .sam-bord__as { width: 100%; display: flex; justify-content: space-between; font: 700 clamp(1.2rem, 2.4vw, 2.2rem) var(--font-display); }
+
+/* geheime plaatjes bij de code */
+.adm-plaatjes { display: inline-flex; gap: 4px; margin-left: 10px; vertical-align: middle; }
+.plaatje { display: block; border-radius: 24%; }
+.login-card__plaatjes { display: flex; align-items: center; gap: 2.5mm; margin: 1mm 0 2mm; } .login-card__plaatjes i { font: 500 9pt var(--font-body); color: #5b5f7a; }
+@media print { .login-card__plaatjes .plaatje, .login-card__fig svg { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
+
+/* beveiliging */
+.bev-score { display: flex; align-items: center; gap: var(--s-4); padding: var(--s-5); border-radius: var(--r-lg); margin-bottom: var(--s-4); border: 1px solid var(--line); background: var(--surface-1); }
+.bev-score > svg { flex: none; color: var(--c-amber); } .bev-score.is-ok > svg { color: var(--c-volt); }
+.bev-score h2 { font-size: var(--fs-xl); } .bev-score p { color: var(--text-dim); }
+.bev-form { display: grid; gap: var(--s-3); } .bev-form label { display: grid; gap: 6px; font-size: var(--fs-sm); font-weight: 500; }
+.bev-qr { display: grid; grid-template-columns: auto 1fr; gap: var(--s-5); align-items: start; } .bev-qr img { width: 190px; height: 190px; background: #fff; padding: 10px; border-radius: var(--r-md); }
+.bev-qr ol { margin: 0; padding-left: 1.2em; display: grid; gap: var(--s-2); } .bev-qr code { overflow-wrap: anywhere; }
+@media (max-width: 600px) { .bev-qr { grid-template-columns: 1fr; } }
+.bev-code { max-width: 200px; font: 700 var(--fs-lg) var(--font-mono); letter-spacing: 0.2em; }
+.bev-log { list-style: none; margin: 0; padding: 0; max-height: 340px; overflow: auto; font-size: var(--fs-sm); }
+.bev-log li { display: grid; grid-template-columns: 120px 1fr auto; gap: var(--s-3); padding: 9px 0; border-top: 1px solid var(--line); } .bev-log time, .bev-log span { color: var(--text-dim); }
+.bev-kop h2 { font-size: var(--fs-lg); }
+@media (min-width: 900px) { .bev-grid { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 1400px) { .adm-top { gap: var(--s-3); } .adm-tab { padding: 0 10px; gap: 6px; font-size: var(--fs-sm); } }

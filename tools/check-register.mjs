@@ -77,6 +77,18 @@ for (const [soort, lijst] of [['missie', MISSIES], ['maker', MAKERS], ['film', V
   }
 }
 
+// De Content-Security-Policy in de pagina's moet bij het Supabase-project uit config.js horen, anders werkt de site niet.
+const { CONFIG } = await (async () => { globalThis.location ??= { hostname: 'test', search: '' }; return import('../js/core/config.js'); })();
+for (const p of ['index.html', 'beheer.html']) {
+  const csp = readFileSync(`${root}${p}`, 'utf8').match(/Content-Security-Policy" content="([^"]+)"/)?.[1] || '';
+  const host = new URL(CONFIG.supabase.url).host;
+  for (const nodig of [`https://${host}`, `wss://${host}`, "default-src 'none'", "script-src 'self';", "base-uri 'none'"]) if (!csp.includes(nodig)) errors.push(`${p}: Content-Security-Policy mist ${nodig}`);
+}
+// De plaatjes in de browser en in de database moeten dezelfde zijn.
+const { PLAATJES } = await import('../js/core/plaatjes.js');
+const inSql = readFileSync(`${root}supabase/schema.sql`, 'utf8').match(/w text\[\] := array\[([^\]]+)\]/)?.[1].replace(/'/g, '').split(',') || [];
+if (inSql.join() !== PLAATJES.map((p) => p.id).join()) errors.push('plaatjes.js en _new_symbols() in schema.sql zijn niet gelijk');
+
 if (errors.length) {
   console.error(`Module-register: ${errors.length} fout(en)\n - ${errors.join('\n - ')}`);
   process.exit(1);

@@ -6,8 +6,8 @@ export function toCSV(rows, columns) {
   const cell = (v) => {
     const s = v == null ? '' : Array.isArray(v) ? v.join(' ') : typeof v === 'object' ? JSON.stringify(v) : String(v);
     // Voorkom formule-injectie in Excel en escape aanhalingstekens.
-    const safe = /^[=+\-@]/.test(s) ? `'${s}` : s;
-    return /[",\n;]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
+    const safe = /^[\s]*[=+\-@\t\r]/.test(s) ? `'${s}` : s;
+    return /[",\n\r;]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
   };
   return [columns.map((c) => c.label).join(';'), ...rows.map((r) => columns.map((c) => cell(c.get(r))).join(';'))].join('\n');
 }
