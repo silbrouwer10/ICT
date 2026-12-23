@@ -22,18 +22,20 @@ function region() {
 }
 
 export const feedback = {
-  coach(text, { type = 'info', ms = 4500 } = {}) {
+  coach(text, { type = 'info', ms = 4500, spel = false } = {}) {
     const t = TYPES[type] || TYPES.info;
     const node = document.createElement('div');
     node.className = 'coach';
     node.style.setProperty('--accent', `var(${t.kleur})`);
     node.innerHTML = `<span class="coach__icon">${icon(t.icoon, { size: 18 })}</span><span>${esc(text)}</span>`;
     const r = region();
+    // Een spel toont één melding tegelijk. Anders verdwijnt het speelveld achter oude tips.
+    if (spel) { node.dataset.spel = ''; r.querySelectorAll('[data-spel]').forEach((n) => n.remove()); }
     r.append(node);
     while (r.children.length > 3) r.firstElementChild.remove();
     setTimeout(() => { node.classList.add('coach--out'); setTimeout(() => node.remove(), 300); }, ms);
   },
-  hint(text) { this.coach(text, { type: 'hint', ms: 6000 }); },
+  hint(text, opts = {}) { this.coach(text, { type: 'hint', ms: 6000, ...opts }); },
 
   /** Partikels vanaf een punt op het scherm (of het midden van een element). */
   burst(x, y, { count = 28, colors = ['--c-volt', '--c-violet', '--c-cyan', '--c-amber'] } = {}) {
