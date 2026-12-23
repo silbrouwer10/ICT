@@ -2,15 +2,14 @@
 // Geen mensen, geen huidskleur: alleen figuren en skins, voor iedereen even vet.
 
 import { avatarSVG, itemPreview, normalizeAvatar } from '../core/avatar.js';
-import { SLOTS, ITEMS, ZELDZAAMHEID, LOOTBOX_PRIJS, isUnlocked, unlockHint, itemById } from '../core/catalog.js';
+import { SLOTS, ITEMS, ZELDZAAMHEID, isUnlocked, unlockHint, itemById } from '../core/catalog.js';
 import { getSync } from '../core/sync-adapter.js';
 import { currentStudent } from '../core/session.js';
 import { settleBadges } from '../core/rewards.js';
 import { levelInfo } from '../core/xp.js';
 import { feedback } from '../core/feedback.js';
 import { icon } from '../core/icons.js';
-import { esc, guard } from '../core/ui.js';
-import { go } from '../core/router.js';
+import { esc } from '../core/ui.js';
 
 export function renderKluis(root) {
   const student = currentStudent();
@@ -24,10 +23,8 @@ export function renderKluis(root) {
       <div class="studio__preview">
         <div class="studio__avatar"></div>
         <p class="studio__name">${esc(student.pseudonym)} · level ${owner.level}</p>
-        <p class="coins-pill">${icon('coins', { size: 18 })} <b>${student.coins || 0}</b> munten</p>
         <div class="studio__actions">
-          <button type="button" class="btn btn--primary" data-act="save">${icon('check', { size: 18 })} Opslaan</button>
-          <a class="btn" href="#/lootbox">${icon('gift', { size: 18 })} Lootbox · ${LOOTBOX_PRIJS}</a>
+          <a class="btn btn--primary" href="#/lootbox">${icon('gift', { size: 18 })} Lootbox</a>
           <a class="btn" href="#/stijl">${icon('palette', { size: 18 })} Mijn stijl</a>
         </div>
       </div>
@@ -82,20 +79,28 @@ export function renderKluis(root) {
         : `${it.naam} zit in de lootbox. Munten verdien je met missies en exit-tickets.`);
       return;
     }
-    draft = { ...draft, [tab]: it.id }; paint();
+    if (draft[tab] === it.id) return;
+    draft = { ...draft, [tab]: it.id }; paint(); queueSave();
+    preview.classList.remove('pop'); void preview.offsetWidth; preview.classList.add('pop');
   });
-  guard(root.querySelector('[data-act="save"]'), async (e, btn) => {
-    const sync = await getSync();
+  // Wat je kiest is meteen van jou: geen opslaan-knop. We wachten heel even, zodat snel
+  // doorklikken niet elke tussenstap naar de server stuurt.
+  let timer = 0; let last = JSON.stringify(saved);
+  const save = async () => {
+    clearTimeout(timer); timer = 0;
+    const now = JSON.stringify(draft);
+    if (now === last) return;
+    const prev = last; last = now;
     try {
+      const sync = await getSync();
       await sync.saveAvatar(draft);
+      await settleBadges(currentStudent(), { avatarChanged: true });
     } catch {
-      feedback.coach('Opslaan lukte niet. Check je wifi en probeer het nog eens.', { type: 'fout' });
-      return;
+      last = prev;
+      feedback.coach('Opslaan lukte niet. Check je wifi en kies het nog een keer.', { type: 'fout' });
     }
-    feedback.burst(btn);
-    feedback.coach('Opgeslagen. Zo ziet iedereen je nu.', { type: 'goed' });
-    await settleBadges(student, { avatarChanged: JSON.stringify(draft) !== JSON.stringify(saved) });
-    go('/');
-  });
+  };
+  const queueSave = () => { clearTimeout(timer); timer = setTimeout(save, 700); };
   paint();
+  return () => (timer ? save() : undefined);
 }

@@ -73,8 +73,8 @@ export async function renderLive(root, sync, toast) {
     $('[data-field="home"]').disabled = Boolean(state.soundLocked);
     $('[data-field="lesson"]').value = state.activeLesson || '';
     paintArcade();
+    $('.adm-phases').hidden = !state.activeLesson;
     root.querySelectorAll('.adm-phase').forEach((b) => {
-      b.disabled = !state.activeLesson;
       b.setAttribute('aria-pressed', String(state.lessonPhase === b.dataset.phase));
     });
   };
@@ -85,7 +85,7 @@ export async function renderLive(root, sync, toast) {
     const pill = $('[data-pill="arcade"]');
     pill.textContent = free ? `Speeltijd: nog ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}` : state.activeLesson ? 'Dicht tot les af is' : 'Open (kost munten)';
     pill.classList.toggle('is-live', free);
-    $('[data-arcade="0"]').disabled = !free;
+    $('[data-arcade="0"]').hidden = !free;
   }
   const arcadeTick = setInterval(() => { if (root.isConnected) paintArcade(); }, 1000);
 

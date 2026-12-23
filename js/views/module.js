@@ -2,7 +2,6 @@
 // via de module-loader en verwerkt het resultaat.
 
 import { moduleById, NIVEAUS } from '../data/module-register.js';
-import { leerdoelById, kerndoelByCode } from '../data/leerdoelen.js';
 import { coverSVG } from '../core/covers.js';
 import { query } from '../core/router.js';
 import { mountModule, unmountActive } from '../core/module-loader.js';
@@ -64,14 +63,6 @@ export function renderModule(root, id) {
       <ul class="learn-list">
         ${(m.jijLeert || []).map((t) => `<li>${icon('check', { size: 18 })}<span>${esc(t)}</span></li>`).join('')}
       </ul>
-      <details class="for-teacher"><summary>Voor je docent: kerndoelen</summary>
-        <ul class="goals">
-          ${m.leerdoelen.map((lid) => {
-            const d = leerdoelById.get(lid);
-            return `<li><span class="tag">${esc(d.kerndoel)}</span><span>${esc(d.omschrijving.charAt(0).toUpperCase() + d.omschrijving.slice(1))}</span><small>${esc(kerndoelByCode.get(d.kerndoel)?.naam || '')}</small></li>`;
-          }).join('')}
-        </ul>
-      </details>
     </section>
     <section class="stage" hidden>
       <div class="stage__bar">

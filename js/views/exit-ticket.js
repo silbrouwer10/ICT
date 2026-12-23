@@ -29,7 +29,6 @@ export async function renderExitTicket(root, lessonId) {
     <section class="exit">
       <span class="eyebrow">Exit-ticket · ${esc(lesson?.titel || lessonId)}</span>
       <h1>Hoe ging het vandaag?</h1>
-      <div class="exit__timer" aria-hidden="true"><i></i></div>
       <div class="moods" role="radiogroup" aria-label="Hoe ging het">
         ${MOODS.map((m) => `<button type="button" role="radio" aria-checked="false" class="mood" data-v="${m.v}">${face(m.face)}<span>${m.label}</span></button>`).join('')}
       </div>
