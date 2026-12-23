@@ -14,7 +14,7 @@ python3 -m http.server 8000
 # open http://localhost:8000
 ```
 
-Standaard draait de site in **demo-modus** (alles in `localStorage`). Demo-leerlingen loggen in met code `101` tot en met `106`. Het beheerderspaneel staat op `/beheer.html`, demo-wachtwoord `demo`.
+De site draait **live op Supabase**. Op `http://localhost` staat hij in een oefenmodus (alles in `localStorage`): leerlingcode `101` tot en met `106`, docentwachtwoord `demo` op `/beheer.html`.
 
 ## Wat er nu werkt
 
@@ -28,7 +28,7 @@ Standaard draait de site in **demo-modus** (alles in `localStorage`). Demo-leerl
 | Exit-ticket in 60 seconden | Exit-ticket inbox: wie leverde in, gevoel, wat ze nodig hebben, wie vastloopt |
 | Privacy-uitleg voor leerlingen | Export als CSV of JSON (zonder codes) |
 
-In **demo-modus** staat alles in de browser van één apparaat. Dat is handig om te proberen (open de leerlingsite en `beheer.html` in twee tabbladen), maar voor echte lessen met meerdere laptops is **Supabase** nodig (zie hieronder).
+In de **oefenmodus** op localhost staat alles in de browser van één apparaat. Zo kun je bouwen en testen zonder de echte klassen te raken. Met `?live` achter het adres gebruik je op localhost toch de echte database.
 
 > Stap-voor-stap met schermnamen: [docs/handleiding-online-zetten.md](docs/handleiding-online-zetten.md)
 

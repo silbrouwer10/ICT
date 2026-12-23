@@ -1,6 +1,6 @@
 # Handleiding: ICTassen gratis online zetten
 
-Twee delen. Deel A zet de website online (GitHub Pages). Deel B koppelt de gratis database (Supabase), zodat pauzeknop, geluidsslot, blokkeren en exit-tickets werken op alle laptops tegelijk. 
+Twee delen. Deel A zet de website online (GitHub Pages). Deel B koppelt de gratis database (Supabase), zodat pauzeknop, geluidsslot, blokkeren en exit-tickets werken op alle laptops tegelijk.
 > **Stand december 2026: de site staat live en is gekoppeld aan de database.** Je hebt deel A en B alleen nog nodig als je opnieuw begint, bijvoorbeeld op een andere school. Ga voor het gebruik naar B5.
 
 Reken op 15 minuten voor A en 20 minuten voor B.
