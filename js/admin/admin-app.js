@@ -55,9 +55,12 @@ async function showLogin() {
     const res = await sync.teacherLogin({ email: form.email?.value, password: form.password.value });
     btn.removeAttribute('aria-busy');
     if (res.ok) return showPanel();
-    form.querySelector('.form-error').textContent = res.error === 'geen_docent'
-      ? 'Dit account is geen docent-account. Voeg het toe aan de tabel teachers (zie README).'
-      : 'E-mail of wachtwoord klopt niet.';
+    form.querySelector('.form-error').textContent = {
+      geen_docent: 'Dit account is geen docent-account. Voeg het toe aan de tabel teachers (zie de handleiding).',
+      inloggen_uit: 'Inloggen met e-mail staat uit in Supabase. Zet onder Authentication > Sign In / Providers > Email de provider aan.',
+      even_wachten: 'Te vaak geprobeerd. Wacht een paar minuten.',
+      netwerk: 'Geen verbinding. Check je internet en probeer het opnieuw.',
+    }[res.error] || 'E-mail of wachtwoord klopt niet.';
   });
 }
 

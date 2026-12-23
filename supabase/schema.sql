@@ -91,7 +91,8 @@ create table if not exists public.student_sessions (
 );
 create index if not exists student_sessions_student_idx on public.student_sessions (student_id);
 
--- Eén rij met class_id NULL = globale stand voor alle klassen; één rij per klas mag de globale overrulen.
+-- Eén rij met class_id NULL = stand voor alle klassen. Heeft een klas een eigen rij, dan geldt die helemaal.
+-- Zet de docent iets voor "Alle klassen", dan past de site ook alle klasrijen aan.
 create table if not exists public.classroom_state (
   id                bigint generated always as identity primary key,
   class_id          uuid unique references public.classes (id) on delete cascade,
@@ -234,7 +235,7 @@ drop function if exists public.teacher_add_students(uuid, jsonb);
 -- Level uit XP, gelijk aan js/core/xp.js: level n kost 25*(n-1)*(n+2) XP.
 create or replace function public.level_for_xp(p_xp integer)
 returns integer
-language plpgsql immutable
+language plpgsql immutable set search_path = public
 as $$
 declare n integer := 1;
 begin
@@ -281,6 +282,7 @@ end $$;
 drop trigger if exists students_code_guard on public.students;
 create trigger students_code_guard before insert or update of status, login_code on public.students
 for each row execute function public._students_code_guard();
+revoke all on function public._students_code_guard() from public, anon, authenticated;
 
 -- Inloggen met alleen de code. Geeft {token, student} of {error: onjuiste_code | geblokkeerd |
 -- klas_niet_actief | even_wachten}. Na 40 foute codes in 10 minuten vanaf hetzelfde netwerk volgt
@@ -491,8 +493,10 @@ declare s public.students; vrij boolean;
 begin
   s := public._student_from_token(p_token);
   select * into s from public.students where id = s.id for update;   -- tegen dubbel klikken
-  select exists (select 1 from public.classroom_state
-                  where (class_id is null or class_id = s.class_id) and arcade_until > now()) into vrij;
+  -- Heeft de klas een eigen stand, dan telt die. Anders de stand voor alle klassen.
+  select coalesce((select arcade_until > now() from public.classroom_state
+                    where class_id is null or class_id = s.class_id
+                    order by class_id nulls last limit 1), false) into vrij;
   if vrij then return json_build_object('free', true, 'coins', s.coins); end if;
   if s.coins < 15 then return json_build_object('error', 'te_weinig_munten', 'coins', s.coins); end if;
   update public.students set coins = coins - 15 where id = s.id returning * into s;
@@ -530,7 +534,8 @@ begin
   return out;
 end $$;
 
--- Nieuwe code voor één leerling (bijv. als een code is uitgelekt). Oude sessies blijven geldig.
+-- Nieuwe code voor één leerling (bijv. als een code is uitgelekt). Wie nog met de oude code is
+-- ingelogd, wordt uitgelogd.
 create or replace function public.teacher_reset_code(p_student_id uuid)
 returns text
 language plpgsql volatile security definer set search_path = public
@@ -539,6 +544,7 @@ declare c text;
 begin
   if not public.is_teacher() then raise exception 'geen_docent' using errcode = '42501'; end if;
   update public.students set login_code = public._new_login_code() where id = p_student_id returning login_code into c;
+  delete from public.student_sessions where student_id = p_student_id;
   return c;
 end $$;
 

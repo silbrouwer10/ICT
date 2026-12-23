@@ -35,7 +35,8 @@ export async function startClassroomLive(classId = null) {
     if (!state.paused && wasPaused) activeModule()?.resume?.();
     listeners.forEach((cb) => cb(state));
   };
-  apply(await sync.getClassroomState(classId));
+  // Geen verbinding bij het openen? Dan haalt het abonnement hieronder de stand op zodra het kan.
+  await sync.getClassroomState(classId).then(apply, () => {});
   return sync.subscribeClassroomState(classId, apply);
 }
 

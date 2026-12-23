@@ -1,6 +1,7 @@
 # Handleiding: ICTassen gratis online zetten
 
-Twee delen. Deel A zet de website online (GitHub Pages). Deel B koppelt de gratis database (Supabase), zodat pauzeknop, geluidsslot, blokkeren en exit-tickets werken op alle laptops tegelijk. Zonder deel B draait de site in demo-modus: dan bewaart elke laptop alleen zijn eigen gegevens.
+Twee delen. Deel A zet de website online (GitHub Pages). Deel B koppelt de gratis database (Supabase), zodat pauzeknop, geluidsslot, blokkeren en exit-tickets werken op alle laptops tegelijk. 
+> **Stand december 2026: de site staat live en is gekoppeld aan de database.** Je hebt deel A en B alleen nog nodig als je opnieuw begint, bijvoorbeeld op een andere school. Ga voor het gebruik naar B5.
 
 Reken op 15 minuten voor A en 20 minuten voor B.
 
@@ -30,7 +31,6 @@ Reken op 15 minuten voor A en 20 minuten voor B.
 2. Plak de volledige inhoud van [`supabase/schema.sql`](../supabase/schema.sql) en klik op *Run*.
 3. Je ziet "Success". Het script kun je later opnieuw draaien bij een update; bestaande gegevens blijven staan.
 
-> **Update december 2026 (inloggen met alleen een code, munten en lootboxes):** draai `supabase/schema.sql` opnieuw. Bestaande leerlingen krijgen automatisch een eigen code van 3 cijfers. De oude pincodes vervallen. Print daarna onder **Klassen** per klas de *Inlogkaartjes*.
 
 ### 3. Jezelf docent maken
 1. Ga naar *Authentication → Users → Add user → Create new user*. Vul je e-mail en een sterk wachtwoord in en vink *Auto Confirm User* aan.
@@ -39,21 +39,14 @@ Reken op 15 minuten voor A en 20 minuten voor B.
    insert into public.teachers (user_id, display_name)
    select id, 'Docent' from auth.users where email = 'jouw@school.nl';
    ```
-3. Ga naar *Authentication → Sign In / Providers → Email* en zet **Allow new users to sign up** uit. Dan kan niemand anders een account maken.
+3. Ga naar *Authentication → Sign In / Providers → Email* en zet **Enable Email provider** aan (anders kun jij niet inloggen) en **Allow new users to sign up** uit. Dan kan niemand anders een account maken.
 
 ### 4. De website koppelen
-1. Ga naar *Project Settings → API* (of *Data API*). Kopieer de **Project URL** en de **anon public** key.
-2. Open in GitHub het bestand `js/core/config.js` en pas aan:
-   ```js
-   mode: 'supabase',
-   supabase: {
-     url: 'https://<jouw-project>.supabase.co',
-     anonKey: '<anon public key>',
-   },
-   ```
+1. Ga naar *Project Settings → API Keys*. Kopieer de **Project URL** (zonder `/rest/v1/` erachter) en de **publishable key**.
+2. Zet ze in GitHub in `js/core/config.js` bij `supabase: { url, anonKey }`.
 3. Commit naar `main`. Na een minuut staat de gekoppelde versie online.
 
-> De anon key mag openbaar zijn: de beveiliging zit in de database (Row Level Security). Zet **nooit** de `service_role` key in de website.
+> De publishable key mag openbaar zijn: de beveiliging zit in de database (Row Level Security). Zet **nooit** de `service_role` of secret key in de website.
 
 ### 5. Klassen en leerlingen
 1. Open `…/beheer.html` en log in met je docentaccount.
@@ -74,5 +67,9 @@ Reken op 15 minuten voor A en 20 minuten voor B.
 | --- | --- |
 | Nieuwe game of les | Nieuw bestand in `js/modules/` of `js/data/lessen/`, regel in het register; merge naar `main` |
 | Einde schooljaar | *Export → Alles (JSON)* als back-up, daarna klassen archiveren |
-| Na de afgesproken bewaartermijn | Gearchiveerde klassen verwijderen in Supabase (*Table Editor → classes*) |
-| Supabase-project gepauzeerd | Gratis projecten pauzeren na een week zonder gebruik. Klik in het dashboard op *Restore*. |
+| Na de afgesproken bewaartermijn | Onder *Klassen*: zet *Toon gearchiveerd* aan en klik *Klas verwijderen*. Alles van die klas is dan weg |
+| Vakantie | Gratis projecten gaan na een week zonder gebruik op pauze. De taak *Database wakker houden* (GitHub Actions) voorkomt dat. Toch gepauzeerd? Klik in Supabase op *Restore* |
+
+## Zelf bouwen en testen
+
+Op `http://localhost` draait de site in een oefenmodus: alles staat dan in je eigen browser en je raakt de echte klassen niet aan. Leerlingcodes 101 t/m 106, docentwachtwoord `demo`. Met `?live` achter het adres test je op localhost met de echte database.

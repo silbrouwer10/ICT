@@ -4,12 +4,15 @@
 //   sessietoken dat in localStorage van hun eigen apparaat staat.
 // * De docent logt in met Supabase Auth (e-mail + wachtwoord) en werkt via RLS direct op de tabellen.
 // * Klasstatus komt binnen via Supabase Realtime; als dat wegvalt, pollt de adapter elke paar seconden.
+// * Valt de wifi weg terwijl een leerling een spel of lesstap afrondt, dan gaat het resultaat in een
+//   wachtrij op dit apparaat. Zodra er weer verbinding is, wordt het alsnog verstuurd.
 
 import { store } from '../store.js';
 import { mergeClassroomState } from '../sync-adapter.js';
+import { createClient } from '../../vendor/supabase-js.js';
 
-const SUPABASE_ESM = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 const TOKEN = 'session-token';
+const WACHTRIJ = 'wachtrij';
 
 const toStudent = (s) => s && ({
   id: s.id, pseudonym: s.pseudonym, classId: s.class_id, classCode: s.class_code,
@@ -22,16 +25,54 @@ const toStudent = (s) => s && ({
 });
 
 export async function createAdapter(config) {
-  const { createClient } = await import(SUPABASE_ESM);
-  const sb = createClient(config.supabase.url, config.supabase.anonKey, {
+  const sb = createClient(config.supabase.url.replace(/\/(rest\/v1\/?)?$/, ''), config.supabase.anonKey, {
     auth: { persistSession: true, storageKey: 'ictassen:docent-auth' },
   });
   const token = () => store.get(TOKEN);
   const rpc = async (fn, args) => {
-    const { data, error } = await sb.rpc(fn, args);
-    if (error) throw new Error(error.message || 'netwerk');
+    const { data, error, status } = await sb.rpc(fn, args);
+    if (error) {
+      const err = new Error(error.message || 'netwerk');
+      err.offline = !status || status >= 500 || status === 429; // geen antwoord of server druk: later opnieuw
+      throw err;
+    }
     return data;
   };
+
+  // ---------------------------------------------------------------- wachtrij bij slechte wifi
+  let bezig = null;
+  const wachtrij = () => store.get(WACHTRIJ, []);
+  const verstuurWachtrij = () => {
+    bezig ||= (async () => {
+      while (wachtrij().length) {
+        const [eerste] = wachtrij();
+        try {
+          await rpc(eerste.fn, eerste.args);
+        } catch (e) {
+          if (e.offline) return; // straks nog een keer
+          // Sessie verlopen of ongeldige invoer: opnieuw proberen helpt niet.
+          console.warn('[sync] niet opgeslagen:', e.message);
+        }
+        store.set(WACHTRIJ, wachtrij().slice(1));
+      }
+    })().finally(() => { bezig = null; });
+    return bezig;
+  };
+  /** Stuurt op, of bewaart het voor later als er geen verbinding is. */
+  const opslaan = async (fn, args) => {
+    await verstuurWachtrij(); // volgorde bewaren
+    try {
+      if (wachtrij().length) throw Object.assign(new Error('netwerk'), { offline: true });
+      return await rpc(fn, args);
+    } catch (e) {
+      if (!e.offline) throw e;
+      store.set(WACHTRIJ, [...wachtrij(), { fn, args }].slice(-50));
+      return { queued: true };
+    }
+  };
+  addEventListener('online', verstuurWachtrij);
+  setInterval(() => { if (wachtrij().length) verstuurWachtrij(); }, 10000);
+  if (wachtrij().length) verstuurWachtrij();
   const must = ({ data, error }) => { if (error) throw new Error(error.message); return data; };
 
   async function stateRows(classId) {
@@ -63,20 +104,23 @@ export async function createAdapter(config) {
     },
     async me() {
       if (!token()) return null;
+      if (wachtrij().length) await verstuurWachtrij(); // eerst wat er nog lag, dan klopt de stand
       try {
         return toStudent(await rpc('student_me', { p_token: token() }));
       } catch (e) {
-        if (String(e.message).includes('sessie_ongeldig')) store.remove(TOKEN);
+        if (!String(e.message).includes('sessie_ongeldig')) throw e; // geen verbinding is iets anders dan uitgelogd
+        store.remove(TOKEN);
         return null;
       }
     },
     async logout() {
       const t = token();
+      await verstuurWachtrij();
       store.remove(TOKEN);
       if (t) await rpc('student_logout', { p_token: t }).catch(() => {});
     },
     async saveProgress({ moduleId, level, score = 0, stars = 0, xp = 0, badges = [] }) {
-      return rpc('student_save_progress', {
+      return opslaan('student_save_progress', {
         p_token: token(), p_module: moduleId, p_level: level, p_score: score, p_stars: stars, p_xp_gain: xp, p_badges: badges,
       });
     },
@@ -93,24 +137,45 @@ export async function createAdapter(config) {
       return rpc('student_arcade_round', { p_token: token() });
     },
     async saveLessonStep({ lessonId, step, done = [] }) {
-      return rpc('student_lesson_step', { p_token: token(), p_lesson: lessonId, p_step: step, p_done: done });
+      return opslaan('student_lesson_step', { p_token: token(), p_lesson: lessonId, p_step: step, p_done: done });
     },
 
     // ---------------------------------------------------------------- live klasstatus
     getClassroomState: stateRows,
     subscribeClassroomState(classId, cb) {
-      const push = async () => { const s = await stateRows(classId).catch(() => null); if (s) cb(s); };
-      const channel = sb.channel(`classroom-${classId || 'global'}`)
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'classroom_state' }, push)
-        .subscribe();
-      const poll = setInterval(push, config.pollIntervalMs);
-      return () => { clearInterval(poll); sb.removeChannel(channel); };
+      let gestopt = false; let straks = null; let poll = null; let nr = 0;
+      const push = async () => {
+        const mijn = ++nr;
+        const s = await stateRows(classId).catch(() => null);
+        if (s && !gestopt && mijn === nr) cb(s); // een traag, ouder antwoord telt niet meer
+      };
+      const plan = (live) => { clearInterval(poll); poll = setInterval(push, live ? config.pollBackupMs : config.pollIntervalMs); };
+      plan(false);
+      const channel = sb.channel(`classroom-${classId || 'global'}-${Math.random().toString(36).slice(2, 8)}`)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'classroom_state' }, (e) => {
+          const van = (e.new?.class_id ?? e.old?.class_id) || null;
+          if (classId && van && van !== classId) return; // wijziging voor een andere klas
+          clearTimeout(straks); straks = setTimeout(push, 60);
+        })
+        .subscribe((status) => { if (gestopt) return; plan(status === 'SUBSCRIBED'); if (status === 'SUBSCRIBED') push(); });
+      // Laptop weer open of tabblad weer in beeld: meteen de laatste stand ophalen.
+      const terug = () => { if (!document.hidden) push(); };
+      document.addEventListener('visibilitychange', terug);
+      addEventListener('online', terug);
+      return () => {
+        gestopt = true; clearInterval(poll); clearTimeout(straks);
+        document.removeEventListener('visibilitychange', terug); removeEventListener('online', terug);
+        sb.removeChannel(channel);
+      };
     },
 
     // ---------------------------------------------------------------- docent
     async teacherLogin({ email, password }) {
       const { error } = await sb.auth.signInWithPassword({ email, password });
-      if (error) return { ok: false, error: 'onjuist' };
+      if (error) {
+        const code = error.code || '';
+        return { ok: false, error: code === 'email_provider_disabled' ? 'inloggen_uit' : code === 'invalid_credentials' ? 'onjuist' : error.status === 429 ? 'even_wachten' : code ? 'onjuist' : 'netwerk' };
+      }
       const { data } = await sb.from('teachers').select('user_id').maybeSingle();
       if (!data) { await sb.auth.signOut(); return { ok: false, error: 'geen_docent' }; }
       return { ok: true };
@@ -137,6 +202,8 @@ export async function createAdapter(config) {
       return (res || []).map((r) => ({ pseudonym: r.pseudonym, loginCode: r.login_code }));
     },
     async setStudentStatus(studentId, status) { must(await sb.from('students').update({ status }).eq('id', studentId)); },
+    async deleteStudent(studentId) { must(await sb.from('students').delete().eq('id', studentId)); },
+    async deleteClass(classId) { must(await sb.from('classes').delete().eq('id', classId)); },
     async resetCode(studentId) { return rpc('teacher_reset_code', { p_student_id: studentId }); },
     async setClassroomState(classId, patch) {
       const row = {
@@ -149,10 +216,21 @@ export async function createAdapter(config) {
         ...(patch.arcadeUntil !== undefined && { arcade_until: patch.arcadeUntil }),
         updated_at: new Date().toISOString(),
       };
-      const q = sb.from('classroom_state');
-      const existing = must(await (classId ? q.select('id').eq('class_id', classId) : q.select('id').is('class_id', null)));
-      if (existing.length) must(await sb.from('classroom_state').update(row).eq('id', existing[0].id));
-      else must(await sb.from('classroom_state').insert({ class_id: classId, ...row }));
+      if (!classId) { // alle klassen: ook de klassen met een eigen stand
+        const geraakt = must(await sb.from('classroom_state').update(row).gt('id', 0).select('class_id'));
+        if (!geraakt.some((r) => r.class_id === null)) must(await sb.from('classroom_state').insert({ class_id: null, ...row }));
+        return;
+      }
+      const eigen = must(await sb.from('classroom_state').update(row).eq('class_id', classId).select('id'));
+      if (eigen.length) return;
+      // Eerste keer iets voor deze klas: begin met wat er nu voor alle klassen geldt.
+      const [globaal] = must(await sb.from('classroom_state').select('paused, pause_message, sound_locked, home_mode_allowed, active_lesson, lesson_phase, arcade_until').is('class_id', null));
+      must(await sb.from('classroom_state').insert({ ...globaal, ...row, class_id: classId }));
+    },
+    async pausedClasses() {
+      const [rows, klassen] = await Promise.all([sb.from('classroom_state').select('class_id, paused'), sb.from('classes').select('id')]);
+      const stand = new Map(must(rows).map((r) => [r.class_id, r.paused]));
+      return must(klassen).filter((c) => stand.get(c.id) ?? stand.get(null)).map((c) => c.id);
     },
     async listExitTickets({ classId, lessonId } = {}) {
       let q = sb.from('exit_tickets').select('id, lesson_id, mood, learned, needs, created_at, class_id, students(pseudonym)').order('created_at', { ascending: false });
@@ -161,14 +239,25 @@ export async function createAdapter(config) {
       return must(await q);
     },
     async exportAll() {
+      // Supabase geeft maximaal 1000 rijen per keer. Met vier klassen zit je daar zo overheen.
+      const alles = async (tabel, kolommen, ...volgorde) => {
+        const uit = [];
+        for (let van = 0; ; van += 1000) {
+          let q = sb.from(tabel).select(kolommen);
+          for (const k of volgorde) q = q.order(k);
+          const deel = must(await q.range(van, van + 999));
+          uit.push(...deel);
+          if (deel.length < 1000) return uit;
+        }
+      };
       const [classes, students, progress, exitTickets, lessonProgress] = await Promise.all([
-        sb.from('classes').select('*'),
-        sb.from('students').select('id, class_id, pseudonym, status, avatar, xp, coins, inventory, badges, streak_days, last_active, created_at'),
-        sb.from('progress').select('*'),
-        sb.from('exit_tickets').select('*'),
-        sb.from('lesson_progress').select('*'),
+        alles('classes', '*', 'code'),
+        alles('students', 'id, class_id, pseudonym, status, avatar, xp, coins, inventory, badges, streak_days, last_active, created_at', 'id'),
+        alles('progress', '*', 'student_id', 'module_id', 'level'),
+        alles('exit_tickets', '*', 'id'),
+        alles('lesson_progress', '*', 'student_id', 'lesson_id'),
       ]);
-      return { classes: must(classes), students: must(students), progress: must(progress), exitTickets: must(exitTickets), lessonProgress: must(lessonProgress) };
+      return { classes, students, progress, exitTickets, lessonProgress };
     },
   };
 }

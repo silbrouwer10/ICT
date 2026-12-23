@@ -15,6 +15,7 @@ export async function renderKlassen(root, sync, toast) {
   const draw = async () => {
     classes = await sync.listClasses();
     const visible = classes.filter((c) => showArchived || c.status !== 'archived');
+    if (!classes.some((c) => c.id === selected)) selected = visible[0]?.id || null;
     const cls = classes.find((c) => c.id === selected);
     const students = cls ? await sync.listStudents(cls.id) : [];
     root.innerHTML = `
@@ -40,7 +41,7 @@ export async function renderKlassen(root, sync, toast) {
                 <button class="btn btn--ghost" data-act="csv">Codes als CSV</button>` : ''}
                 ${cls.status !== 'active' ? `<button class="btn" data-class-status="active">${icon('check', { size: 16 })} Activeren</button>` : ''}
                 ${cls.status === 'active' ? `<button class="btn" data-class-status="blocked">${icon('lock', { size: 16 })} Hele klas blokkeren</button>` : ''}
-                ${cls.status !== 'archived' ? `<button class="btn btn--ghost" data-class-status="archived">Archiveren</button>` : ''}
+                ${cls.status !== 'archived' ? `<button class="btn btn--ghost" data-class-status="archived">Archiveren</button>` : `<button class="btn btn--ghost" data-act="del-class">${icon('trash-2', { size: 16 })} Klas verwijderen</button>`}
               </div>
             </div>
             <table class="adm-table">
@@ -57,7 +58,10 @@ export async function renderKlassen(root, sync, toast) {
                     ${s.status === 'active'
                       ? `<button class="btn btn--small" data-student="${esc(s.id)}" data-status="blocked">Blokkeren</button>`
                       : `<button class="btn btn--small" data-student="${esc(s.id)}" data-status="active">Heractiveren</button>`}
-                    <button class="btn btn--small btn--ghost" data-newcode="${esc(s.id)}" data-name="${esc(s.pseudonym)}">${icon('rotate-ccw', { size: 14 })} Nieuwe code</button>
+                    ${s.status === 'archived'
+                      ? `<button class="btn btn--small btn--ghost" data-del="${esc(s.id)}" data-name="${esc(s.pseudonym)}">${icon('trash-2', { size: 14 })} Verwijderen</button>`
+                      : `<button class="btn btn--small btn--ghost" data-newcode="${esc(s.id)}" data-name="${esc(s.pseudonym)}">${icon('rotate-ccw', { size: 14 })} Nieuwe code</button>
+                    ${s.status === 'blocked' ? `<button class="btn btn--small btn--ghost" data-student="${esc(s.id)}" data-status="archived">Archiveren</button>` : ''}`}
                   </td>
                 </tr>`).join('') || '<tr><td colspan="7" class="adm-muted">Nog geen schuilnamen in deze klas.</td></tr>'}
               </tbody>
@@ -99,6 +103,15 @@ export async function renderKlassen(root, sync, toast) {
     root.querySelectorAll('[data-student]').forEach((b) => guard(b, async () => {
       await sync.setStudentStatus(b.dataset.student, b.dataset.status); draw();
     }));
+    root.querySelectorAll('[data-del]').forEach((b) => guard(b, async () => {
+      if (!confirmInline(b, 'Klik nog een keer: alles van deze schuilnaam gaat voorgoed weg.')) return;
+      await sync.deleteStudent(b.dataset.del); toast(`${b.dataset.name} is verwijderd.`); draw();
+    }));
+    const delClass = root.querySelector('[data-act="del-class"]');
+    if (delClass) guard(delClass, async () => {
+      if (!confirmInline(delClass, `Klik nog een keer: ${cls.code} en alle voortgang gaan voorgoed weg.`)) return;
+      await sync.deleteClass(cls.id); toast(`${cls.code} is verwijderd.`); selected = null; draw();
+    });
     root.querySelectorAll('[data-newcode]').forEach((b) => guard(b, async () => {
       if (!confirmInline(b, 'Klik nog een keer: de oude code werkt dan niet meer.')) return;
       const code = await sync.resetCode(b.dataset.newcode);

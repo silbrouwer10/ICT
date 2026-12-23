@@ -251,9 +251,26 @@ export async function createAdapter() {
     },
     async setClassroomState(classId, patch) {
       requireTeacher(); load();
-      const key = classId || 'global';
-      db.state[key] = { ...(db.state[key] || {}), ...patch, updatedAt: Date.now() };
+      if (classId) db.state[classId] = { ...(db.state[classId] || db.state.global), ...patch };
+      else for (const key of Object.keys(db.state)) db.state[key] = { ...db.state[key], ...patch };
       save();
+    },
+    async pausedClasses() {
+      requireTeacher(); load();
+      return db.classes.filter((c) => mergeClassroomState(db.state.global, db.state[c.id]).paused).map((c) => c.id);
+    },
+    async deleteStudent(studentId) {
+      requireTeacher(); load();
+      for (const k of ['progress', 'exitTickets', 'lessonProgress']) db[k] = db[k].filter((r) => r.studentId !== studentId);
+      db.students = db.students.filter((s) => s.id !== studentId); save();
+    },
+    async deleteClass(classId) {
+      requireTeacher(); load();
+      const weg = new Set(db.students.filter((s) => s.classId === classId).map((s) => s.id));
+      for (const k of ['progress', 'exitTickets', 'lessonProgress']) db[k] = db[k].filter((r) => !weg.has(r.studentId));
+      db.students = db.students.filter((s) => s.classId !== classId);
+      db.classes = db.classes.filter((c) => c.id !== classId);
+      delete db.state[classId]; save();
     },
     async listExitTickets({ classId, lessonId } = {}) {
       requireTeacher(); load();

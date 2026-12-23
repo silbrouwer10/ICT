@@ -10,7 +10,11 @@ export async function recordResult(moduleId, level, result) {
   const before = currentStudent();
   if (!before) return null;
   const sync = await getSync();
-  await sync.saveProgress({ moduleId, level, score: result.score || 0, stars: result.stars || 0, xp: result.xp || 0, badges: result.badges || [] });
+  const saved = await sync.saveProgress({ moduleId, level, score: result.score || 0, stars: result.stars || 0, xp: result.xp || 0, badges: result.badges || [] });
+  if (saved?.queued) {
+    feedback.coach('Even geen verbinding. Je resultaat is bewaard en wordt straks vanzelf verstuurd.', { type: 'info', ms: 7000 });
+    return null;
+  }
   const res = await settleBadges(before);
   const coins = (res?.after?.coins ?? 0) - (before.coins ?? 0);
   if (coins > 0) {
