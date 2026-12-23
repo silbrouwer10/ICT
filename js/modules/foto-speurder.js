@@ -43,7 +43,7 @@ const VAKKEN = [['dorp', 'In welk dorp woont ze?'], ['straat', 'In welke straat?
 function selfie(g) {
   const gevonden = new Set(); const vast = {}; let kies = null; let fouten = 0; let klaar = false;
   g.root.innerHTML = `<div class="gk-head"><div><h3>Eén selfie van Roos</h3><p>Roos bestaat niet, maar dit soort foto's staat overal. Klik op alles wat iets over haar verraadt. Leg elke aanwijzing daarna bij de goede vraag.</p></div></div>
-    <div class="fs"><article class="fs-post"><header><i></i><b>roos.rijdt</b><button type="button" class="fs-tag" data-tag>${icon('compass', { size: 14 })} Zonnedorp</button></header>${scene()}<footer><b>roos.rijdt</b> Eindelijk weekend! Nieuwe trui, wat vinden jullie?</footer><div class="fs-loep" hidden></div></article>
+    <div class="fs"><article class="fs-post"><header><i></i><b>roos.rijdt</b><button type="button" class="fs-tag" data-tag>${icon('compass', { size: 14 })} Zonnedorp</button></header>${scene()}<footer><b>roos.rijdt</b> Eindelijk weekend! Nieuwe trui, wat vinden jullie?</footer><div class="fs-loep"><p>Klik op iets in de foto om in te zoomen.</p></div></article>
     <div class="fs-kant"><div class="gk-panel"><span class="gk-label">Aanwijzingen <b data-n></b></span><div class="fs-chips" aria-live="polite"></div></div><div class="fs-vakken">${VAKKEN.map(([k, t]) => `<button type="button" data-vak="${k}"><small>${t}</small><b>?</b></button>`).join('')}</div></div></div>`;
   const $ = (s) => g.root.querySelector(s); const loep = $('.fs-loep');
   const paint = () => {
@@ -52,7 +52,7 @@ function selfie(g) {
     VAKKEN.forEach(([k]) => { const b = $(`[data-vak="${k}"]`); b.classList.toggle('is-vol', Boolean(vast[k])); b.querySelector('b').textContent = vast[k] || '?'; });
   };
   const bekijk = (k, el) => {
-    if (klaar) return; const s = SPOOR[k]; g.audio.play('click'); el?.classList.add('is-gezien'); loep.hidden = false;
+    if (klaar) return; const s = SPOOR[k]; g.audio.play('click'); el?.classList.add('is-gezien'); 
     const d = DING[k]; loep.innerHTML = `${d ? `<svg viewBox="-8 -8 ${d[2] + 16} ${d[3] + 16}" aria-hidden="true">${d[5]}</svg>` : ''}<p>${esc(s ? s[2] : ONSCHULDIG[k])}</p>`; loep.classList.toggle('is-spoor', Boolean(s)); loep.classList.remove('gk-pop'); void loep.offsetWidth; loep.classList.add('gk-pop');
     if (s && !gevonden.has(k)) { gevonden.add(k); kies = k; if (gevonden.size === VAKKEN.length) g.say('Je hebt alle aanwijzingen. Leg ze nu bij de goede vraag.'); }
     paint();
@@ -112,11 +112,11 @@ function dorp(g, aantal) {
     $('.fs-kaart').innerHTML = `<svg viewBox="0 0 ${BR * W} ${HO * W}" role="group" aria-label="Kaart van het dorp">${Array.from({ length: BR * HO }, (_, i) => `<rect x="${(i % BR) * W + 2}" y="${Math.floor(i / BR) * W + 2}" width="${W - 4}" height="${W - 4}" rx="9" fill="${(i + Math.floor(i / BR)) % 2 ? '#3f8f5f' : '#469a68'}"/>`).join('')}
       <g transform="translate(0 ${k.spoor * W + W / 2})"><path d="M0 0h${BR * W}" stroke="#4a3a2a" stroke-width="26" stroke-dasharray="6 9"/><path d="M0-8h${BR * W}M0 8h${BR * W}" stroke="#d6dae8" stroke-width="4"/></g>
       ${Object.keys(GEBOUW).map((b) => `<g transform="translate(${k[b].x * W} ${k[b].y * W})"><title>${NAAM[b]}</title>${GEBOUW[b]}</g>`).join('')}
-      ${huizen.map((h, i) => `<g class="fs-huis" data-i="${i}" role="button" tabindex="0" transform="translate(${h.x * W} ${h.y * W})"><rect x="2" y="2" width="66" height="66" rx="9" fill="transparent"/><path d="M14 34h42v26H14z" fill="#fdf4e3"/><path d="M8 36 35 12l27 24z" fill="#b8443f"/><rect x="30" y="44" width="11" height="16" fill="#6b3a1e"/><path class="fs-kruis" d="M14 14l42 42M56 14 14 56" stroke="#16182e" stroke-width="8" stroke-linecap="round"/></g>`).join('')}
-      <g transform="translate(${BR * W - 34} 34)"><circle r="25" fill="#0b0d1c" opacity=".8"/><path d="m0-17 7 17h-14z" fill="#ff6b6b"/><path d="m0 17 7-17h-14z" fill="#fff"/><text y="-7" font-size="0">N</text></g></svg><p>Noord is boven. Oost is rechts, west is links.</p>`;
+      ${huizen.map((h, i) => `<g class="fs-huis" data-i="${i}" role="button" tabindex="0" transform="translate(${h.x * W} ${h.y * W})"><rect x="2" y="2" width="66" height="66" rx="9" fill="transparent"/><path d="M14 34h42v26H14z" fill="#fdf4e3"/><path d="M8 36 35 12l27 24z" fill="#b8443f"/><rect x="30" y="44" width="11" height="16" fill="#6b3a1e"/><path class="fs-kruis" d="M14 14l42 42M56 14 14 56" stroke="#16182e" stroke-width="8" stroke-linecap="round"/></g>`).join('')}</svg><p class="fs-kompas"><svg viewBox="-26 -26 52 52" aria-hidden="true"><circle r="25" fill="#0b0d1c"/><path d="m0-19 7 19h-14z" fill="#ff6b6b"/><path d="m0 19 7-19h-14z" fill="#fff"/></svg> Noord is boven, oost is rechts, west is links.</p>`;
     $('.fs-posts').innerHTML = s.posts.map((p, i) => `<article data-p="${i}"><i></i><p>${esc(POSTS[p][0])}</p></article>`).join('');
-    klik(g, $('.fs-kaart'), (i) => { if (bezig) return; i = Number(i); if (weg.has(i)) weg.delete(i); else weg.add(i); g.audio.play('click'); paint(); }); paint();
+    paint();
   };
+  klik(g, $('.fs-kaart'), (i) => { if (bezig) return; i = Number(i); if (weg.has(i)) weg.delete(i); else weg.add(i); g.audio.play('click'); paint(); });
   g.on($('[data-act="ok"]'), 'click', () => {
     if (bezig) return; const over = s.huizen.map((_, i) => i).filter((i) => !weg.has(i));
     if (over.length !== 1) { g.hint(over.length ? `Er zijn nog ${over.length} huizen over. Kijk per post welke huizen niet kunnen.` : 'Je hebt alles weggestreept. Klik op een huis om het terug te zetten.'); return; }
