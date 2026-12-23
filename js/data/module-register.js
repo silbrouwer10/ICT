@@ -297,6 +297,21 @@ export const MODULES = [
     status: 'live',
     icoon: 'palette',
   },
+  {
+    id: 'volgende-klaar',
+    titel: 'Volgende, Volgende, Klaar?',
+    pitch: 'Eén klik te snel en je laptop zit vol rommel. Installeer slim, herken nepknoppen en red een besmette laptop.',
+    type: 'simulatie',
+    jijLeert: ['Programma\'s installeren zonder extra rommel', 'Nepknoppen en nepbestanden herkennen', 'Wat je doet als een laptop besmet is'],
+    leerdoelen: ['23A-2', '23A-3', '23A-6', '23A-1', '21A-3'],
+    hobbys: ['gamen', 'creatief', 'muziek', 'paarden', 'dans'],
+    wensen: ['hacken', 'computer', 'apps'],
+    niveaus: ['starter', 'pro', 'master', 'eindeloos'],
+    minuten: 15,
+    geluid: false,
+    status: 'live',
+    icoon: 'download',
+  },
 ];
 
 export const moduleById = new Map(MODULES.map((m) => [m.id, m]));

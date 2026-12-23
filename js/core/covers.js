@@ -21,6 +21,7 @@ const PALET = {
   'data-detective':    ['#1f9c74', '#08262b', '#ffd76a'],
   'bot-verhoor':       ['#c2571a', '#2a1020', '#ffd76a'],
   'campagne-lab':      ['#d99a14', '#3a1330', '#ff5fa8'],
+  'volgende-klaar':    ['#2b6fd6', '#0c1236', '#c6f432'],
   'pakketpost':        ['#1279b8', '#061826', '#3ddcff'],
 };
 
@@ -77,6 +78,10 @@ const SCENES = {
     ${[68, 84, 100].map((y) => `<circle cx="86" cy="${y + 4}" r="4" fill="${a}"/><rect x="96" y="${y}" width="58" height="8" rx="4" fill="#c4c9de"/>`).join('')}<rect x="178" y="66" width="60" height="50" rx="6" fill="#bfe8e2"/><path d="m178 116 22-26 14 14 10-8 14 20z" fill="#0f9b8e"/>
     <path d="M160 138v18M130 160h60" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".7"/>
     <g class="cv-float"><circle cx="258" cy="130" r="28" fill="${a}"/><path d="M258 114v32M242 130h32" stroke="#fff" stroke-width="9" stroke-linecap="round"/></g>`,
+  'volgende-klaar': (a) => `
+    <rect x="58" y="30" width="176" height="112" rx="12" fill="#fff"/><path d="M58 42a12 12 0 0 1 12-12h152a12 12 0 0 1 12 12v12H58z" fill="#7c5cff"/>
+    ${[70, 90, 110].map((y, i) => `<rect x="76" y="${y}" width="14" height="14" rx="4" fill="${i === 1 ? '#fff' : a}" stroke="#2c1f8f" stroke-width="2.5"/>${i === 1 ? '' : `<path d="m79 ${y + 7} 3 3 6-6" stroke="#2c1f8f" stroke-width="2.5" fill="none" stroke-linecap="round"/>`}<rect x="100" y="${y + 3}" width="${[96, 70, 84][i]}" height="8" rx="4" fill="#c4c9de"/>`).join('')}
+    <g class="cv-float"><path d="M262 66l30 11v24c0 20-13 32-30 39-17-7-30-19-30-39V77z" fill="${a}"/><path d="m249 101 10 10 18-20" stroke="#0c1236" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>`,
   'pakketpost': (a) => `
     <path d="M30 140C90 60 140 160 200 90S290 60 300 40" stroke="#fff" stroke-opacity=".25" stroke-width="4" fill="none" stroke-dasharray="2 10" stroke-linecap="round"/>
     ${[[30, 140], [118, 112], [200, 90], [300, 40]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="10" fill="#0b2a3f" stroke="${a}" stroke-width="3"/>`).join('')}
