@@ -9,6 +9,8 @@ sql() { PGOPTIONS='--client-min-messages=warning' psql -X -q -v ON_ERROR_STOP=1 
 sql -f tests/db/stub.sql
 if [ -n "${OUD_SCHEMA:-}" ]; then sql -f "$OUD_SCHEMA"; echo "Vorige versie van het schema geladen"; fi
 sql -f supabase/schema.sql
+sql -f supabase/feedback.sql
+sql -f supabase/feedback.sql # ook die mag vaker
 sql -f supabase/schema.sql   # moet zonder schade nog een keer kunnen
 psql -X -q -d "$db" -f tests/db/test.sql 2>&1 >/dev/null | sed -E 's/^psql:[^ ]+ (NOTICE|ERROR): +/\1 /; s/^NOTICE //' | tee "/tmp/$db.log"
 ! grep -q 'ERROR\|FATAL' "/tmp/$db.log"

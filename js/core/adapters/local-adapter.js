@@ -152,7 +152,16 @@ export async function createAdapter() {
         spellen: p.progress.map((x) => ({ id: x.moduleId, niveau: x.level, beste_score: x.bestScore, sterren: x.stars, pogingen: x.attempts })),
         lessen: p.lessons.map((l) => ({ les: l.lessonId, stappen_klaar: l.done.length })),
         exit_tickets: db.exitTickets.filter((t) => t.studentId === s.id).map((t) => ({ les: t.lessonId, gevoel: t.mood, geleerd: t.learned, vraag: t.needs, ingeleverd: t.createdAt })),
+        feedback: (db.feedback || []).filter((x) => x.studentId === s.id).map((x) => ({ soort: x.soort, tekst: x.tekst, pagina: x.pagina, apparaat: x.apparaat, verstuurd: x.createdAt })),
         ingelogde_apparaten: 1 };
+    },
+    async sendFeedback({ soort, tekst, pagina, apparaat, docent = false }) {
+      const s = docent ? null : currentStudent(); load(); db.feedback ||= [];
+      const schoon = String(tekst || '').replace(/[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+/g, '[e-mail weggehaald]').replace(/(\+|\b0)[\s().-]{0,2}\d([\s().-]{0,2}\d){7,13}/g, '[nummer weggehaald]').trim().slice(0, 500);
+      if (schoon.length < 3) return { error: 'te_kort' };
+      if (s && db.feedback.filter((x) => x.studentId === s.id && Date.now() - new Date(x.createdAt) < 864e5).length >= 10) return { error: 'te_veel' };
+      db.feedback.push({ id: uid(), studentId: s?.id || null, bron: s ? 'leerling' : docent ? 'docent' : 'bezoeker', soort, tekst: schoon, pagina, apparaat, klaar: false, createdAt: new Date().toISOString() });
+      save(); return { ok: true };
     },
     async saveAvatar(avatar) {
       const s = currentStudent();
@@ -345,7 +354,7 @@ export async function createAdapter() {
     },
     async deleteStudent(studentId) {
       requireTeacher(); load();
-      for (const k of ['progress', 'exitTickets', 'lessonProgress', 'votes']) db[k] = (db[k] || []).filter((r) => r.studentId !== studentId);
+      for (const k of ['progress', 'exitTickets', 'lessonProgress', 'votes', 'feedback']) db[k] = (db[k] || []).filter((r) => r.studentId !== studentId);
       db.students = db.students.filter((s) => s.id !== studentId); save();
     },
     async deleteStudents(ids) { for (const id of ids) await this.deleteStudent(id); this.log(`Leerlingen verwijderd: ${ids.length}`); },
@@ -387,7 +396,7 @@ export async function createAdapter() {
     async deleteClass(classId) {
       requireTeacher(); load();
       const weg = new Set(db.students.filter((s) => s.classId === classId).map((s) => s.id));
-      for (const k of ['progress', 'exitTickets', 'lessonProgress', 'votes']) db[k] = (db[k] || []).filter((r) => !weg.has(r.studentId));
+      for (const k of ['progress', 'exitTickets', 'lessonProgress', 'votes', 'feedback']) db[k] = (db[k] || []).filter((r) => !weg.has(r.studentId));
       db.students = db.students.filter((s) => s.classId !== classId);
       db.classes = db.classes.filter((c) => c.id !== classId);
       delete db.state[classId]; save();
@@ -396,6 +405,16 @@ export async function createAdapter() {
       requireTeacher(); load();
       return db.exitTickets.filter((t) => (!classId || t.classId === classId) && (!lessonId || t.lessonId === lessonId));
     },
+    async listFeedback() {
+      requireTeacher(); load();
+      return (db.feedback || []).map(({ studentId, ...r }) => {
+        const s = db.students.find((x) => x.id === studentId);
+        return { ...r, pseudonym: s?.pseudonym || null, classCode: db.classes.find((c) => c.id === s?.classId)?.code || null };
+      }).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    },
+    async countFeedback() { requireTeacher(); load(); return (db.feedback || []).filter((x) => !x.klaar).length; },
+    async setFeedbackDone(id, klaar) { requireTeacher(); load(); const r = (db.feedback || []).find((x) => x.id === id); if (r) { r.klaar = klaar; save(); } },
+    async deleteFeedback(id) { requireTeacher(); load(); db.feedback = (db.feedback || []).filter((x) => x.id !== id); save(); },
     async exportAll() {
       requireTeacher(); load();
       return {

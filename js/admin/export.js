@@ -19,7 +19,7 @@ export function renderExport(root, sync, toast) {
       </section>
       <section class="adm-card">
         <h2>Alles (JSON)</h2>
-        <p class="adm-muted">Klassen, schuilnamen, voortgang en exit-tickets. Handig als back-up aan het eind van het schooljaar.</p>
+        <p class="adm-muted">Klassen, schuilnamen, voortgang, exit-tickets en feedback. Handig als back-up aan het eind van het schooljaar.</p>
         <button class="btn" data-x="json">${icon('layout-grid', { size: 18 })} Download JSON</button>
       </section>
     </div>
@@ -62,7 +62,7 @@ export function renderExport(root, sync, toast) {
     toast(`${d.progress.length} regels voortgang geëxporteerd.`);
   });
   guard(root.querySelector('[data-x="json"]'), async () => {
-    const { d } = await prep();
-    download(`export-ictassen-${stamp()}.json`, JSON.stringify({ geexporteerd: new Date().toISOString(), ...d }, null, 2), 'application/json');
+    const { d } = await prep(); const feedback = (await sync.listFeedback().catch(() => null)) || [];
+    download(`export-ictassen-${stamp()}.json`, JSON.stringify({ geexporteerd: new Date().toISOString(), ...d, feedback }, null, 2), 'application/json');
   });
 }

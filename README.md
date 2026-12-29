@@ -48,7 +48,7 @@ In de **oefenmodus** op localhost staat alles in de browser van één apparaat. 
 ## Supabase koppelen (gratis, voor live klasbeheer)
 
 1. Maak een project op [supabase.com](https://supabase.com) in een **EU-regio**.
-2. Open **SQL Editor**, plak de inhoud van `supabase/schema.sql` en voer uit. Na een update van de site draai je het opnieuw; bestaande gegevens blijven staan.
+2. Open **SQL Editor**, plak de inhoud van `supabase/schema.sql` en voer uit. Na een update van de site draai je het opnieuw; bestaande gegevens blijven staan. Voer daarna ook `supabase/feedback.sql` uit (feedbackknop).
 3. Maak onder **Authentication → Users** een account voor jezelf aan (e-mail + wachtwoord) en voer daarna in de SQL Editor uit:
    ```sql
    insert into public.teachers (user_id, display_name)

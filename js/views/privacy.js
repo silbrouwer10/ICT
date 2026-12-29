@@ -3,6 +3,7 @@ import { icon } from '../core/icons.js';
 import { esc, guard, download } from '../core/ui.js';
 import { getSync } from '../core/sync-adapter.js';
 import { currentStudent } from '../core/session.js';
+import { paginaNaam } from '../core/paginanaam.js';
 
 export function renderPrivacy(root) {
   const items = [
@@ -12,6 +13,7 @@ export function renderPrivacy(root) {
     ['globe', 'Naar een andere site', 'Een web-missie opent een andere site in een nieuw tabblad. Die site heeft eigen regels. Je hebt er geen account nodig. Typ er nooit je naam, adres of wachtwoord. Je bewijs en alles uit het Maaklab blijft op je eigen apparaat. Je keuzes bij Voor jou ook.'],
     ['hand', 'Jouw mening telt, zonder naam', 'Doet je docent een live stelling? Dan komt er een stip op het bord zonder naam. Stopt de stelling, dan wissen we de antwoorden.'],
     ['eye', 'Meekijken in de les', 'Je docent kan in de les zien bij welke stap of welk spel je bent. Dan staat bovenin de knop Hulp vragen. Je docent ziet niet wat je typt en niet wat je op andere sites doet. Na de les wissen we het.'],
+    ['message-square-plus', 'Feedback over de site', 'Stuur je feedback, dan ziet je docent je tekst, je schuilnaam en op welke pagina je was. Typ er geen namen in. Een e-mailadres of telefoonnummer halen we eruit. Na een jaar wissen we je feedback.'],
     ['gamepad-2', 'Samen spelen', 'In een duel ziet de ander alleen je schuilnaam en je figuur. Je kunt elkaar geen berichten sturen. Na een dag wissen we de uitslag.'],
     ['lock', 'Je code en plaatjes zijn van jou', 'Daarmee kom je bij jouw spullen. Laat je kaartje aan niemand zien. Kaartje kwijt? Vraag je docent om een nieuw.'],
     ['volume-x', 'Geluid en video', 'In de les zet je docent geluid en video uit. Thuis kun je ze aanzetten met de Thuis-modus, als je docent dat toestaat.'],
@@ -45,6 +47,7 @@ export function renderPrivacy(root) {
     uit.innerHTML = `<dl>${vakjes.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
       <h3 class="section-title">Je exit-tickets</h3>
       ${data.exit_tickets.length ? `<ul>${data.exit_tickets.map((t) => `<li>Les ${Number(String(t.les).replace(/\D/g, ''))}: gevoel ${esc(t.gevoel)} van 5.${t.geleerd ? ` Geleerd: ${esc(t.geleerd)}.` : ''}${t.vraag ? ` Jouw vraag: ${esc(t.vraag)}` : ''}</li>`).join('')}</ul>` : '<p>Nog geen.</p>'}
+      ${data.feedback?.length ? `<h3 class="section-title">Je feedback</h3><ul>${data.feedback.map((x) => `<li>${esc(paginaNaam(x.pagina))}: ${esc(x.tekst)}</li>`).join('')}</ul>` : ''}
       <p>In het bestand staat ook elke score apart.</p>`;
     bewaar.hidden = false;
   });
