@@ -1,0 +1,115 @@
+{
+  "id": "les-23",
+  "titel": "Programmeren: herhalen en kiezen",
+  "periode": "Periode 4 · Maken en de wereld van morgen",
+  "kleur": "--c-violet",
+  "minuten": 45,
+  "leerdoelen": [
+    "22B-1",
+    "22B-3",
+    "22B-4"
+  ],
+  "doelen": [
+    "een herhaling gebruiken in plaats van dezelfde opdracht tien keer",
+    "uitleggen wat als en anders doen",
+    "code van een ander lezen"
+  ],
+  "stappen": [
+    {
+      "type": "sorteer",
+      "fase": "start",
+      "titel": "Opwarmen: ochtendprogramma",
+      "minuten": 4,
+      "opdracht": "Dit programma maakt een robot klaar voor school. Zet het in een volgorde die werkt.",
+      "stappen": [
+        "Herhaal tot je aangekleed bent: trek het volgende kledingstuk aan",
+        "Loop naar buiten en doe de deur dicht",
+        "Als de wekker gaat: word wakker",
+        "Als het regent: pak een jas. Anders: laat de jas hangen"
+      ],
+      "juisteVolgorde": [
+        2,
+        0,
+        3,
+        1
+      ],
+      "feedbackGoed": "Klopt. Je ziet hier de drie bouwstenen al: een start, een herhaling en een keuze.",
+      "feedbackHint": "Je kunt pas naar buiten als je weet of je een jas nodig hebt."
+    },
+    {
+      "type": "uitleg",
+      "fase": "ontdekken",
+      "titel": "Drie bouwstenen",
+      "minuten": 4,
+      "kaarten": [
+        {
+          "kop": "Volgorde",
+          "tekst": "Een computer doet precies wat er staat, van boven naar beneden. Staat er iets verkeerd, dan gaat het ook precies verkeerd."
+        },
+        {
+          "kop": "Herhaling",
+          "tekst": "Schrijf niet tien keer stap vooruit. Schrijf: herhaal 10 keer, stap vooruit. Korter, en je hoeft maar op één plek iets te veranderen. Dat heet een lus."
+        },
+        {
+          "kop": "Keuze",
+          "tekst": "Met als en anders laat je het programma kiezen. Als de bal binnen is, tel een punt. Anders, probeer opnieuw."
+        }
+      ]
+    },
+    {
+      "type": "module",
+      "fase": "doen",
+      "titel": "Laat de robot dansen",
+      "minuten": 12,
+      "module": "ritme-robot",
+      "niveau": "starter",
+      "opdracht": "Maak de show met zo weinig mogelijk blokken. Zie je iets twee keer? Maak er een lus van."
+    },
+    {
+      "type": "doe",
+      "fase": "doen",
+      "titel": "Doolhofpiloot",
+      "minuten": 12,
+      "opdracht": "Stuur een figuurtje door een doolhof met blokken. Vanaf een paar levels heb je lussen en keuzes nodig.",
+      "checklist": [
+        "Ik heb minstens vier levels gehaald.",
+        "Ik heb minstens één keer een herhaling gebruikt.",
+        "Ik heb na een level gekeken naar de echte JavaScript-code die dan verschijnt.",
+        "Ik heb ingevuld tot welk level ik kwam."
+      ],
+      "link": {
+        "url": "#/missie/doolhof",
+        "label": "Web-missie: Doolhofpiloot"
+      },
+      "tip": "Loop je vast? Loop de route met je vinger en zeg hardop wat je doet. Dat is je code."
+    },
+    {
+      "type": "zelfcheck",
+      "fase": "afsluiten",
+      "titel": "Even terugkijken",
+      "minuten": 2,
+      "opdracht": "Hoe goed kun je dit nu? Wees eerlijk, dit telt niet mee voor een cijfer."
+    }
+  ],
+  "exit": {
+    "leerkeuzes": [
+      "Ik kan een lus gebruiken",
+      "Ik snap als en anders",
+      "Ik kan code van een ander lezen",
+      "Ik vind programmeren nog lastig"
+    ],
+    "vraagVolgendeLes": "Waar wil je volgende les meer uitleg over?"
+  },
+  "extra": [
+    {
+      "titel": "Ritme Robot op Master",
+      "tekst": "Lussen in lussen. Hoe kort wordt jouw code?",
+      "naar": "#/module/ritme-robot"
+    },
+    {
+      "titel": "Strafschop Script op Pro",
+      "tekst": "De keeper leert mee. Jouw code moet dus slimmer.",
+      "naar": "#/module/strafschop-script"
+    }
+  ]
+}

@@ -1,0 +1,140 @@
+{
+  "id": "les-30",
+  "titel": "Wie beslist over morgen?",
+  "periode": "Periode 4 · Maken en de wereld van morgen",
+  "kleur": "--c-volt",
+  "minuten": 45,
+  "leerdoelen": [
+    "23C-2",
+    "23C-5",
+    "21D-2",
+    "23B-5"
+  ],
+  "doelen": [
+    "voor- en nadelen van nieuwe techniek afwegen",
+    "een regel bedenken die mensen beschermt",
+    "vertellen wat ik dit jaar heb geleerd"
+  ],
+  "stappen": [
+    {
+      "type": "bakjes",
+      "fase": "start",
+      "titel": "Opwarmen: mens of machine?",
+      "minuten": 5,
+      "opdracht": "Wat mag een computer van jou alleen beslissen en waar moet een mens bij zijn? Er is een advies, maar je mag het er straks mee oneens zijn.",
+      "bakken": [
+        "Mag de computer",
+        "Een mens erbij"
+      ],
+      "items": [
+        {
+          "tekst": "Welk liedje er nu komt",
+          "bak": 0,
+          "uitleg": "Gaat het mis, dan druk je op volgende. Weinig risico."
+        },
+        {
+          "tekst": "Of iemand een lening krijgt",
+          "bak": 1,
+          "uitleg": "Dit heeft grote gevolgen. Je wilt kunnen vragen waarom."
+        },
+        {
+          "tekst": "De snelste route naar het strand",
+          "bak": 0,
+          "uitleg": "Een foutje kost je tien minuten."
+        },
+        {
+          "tekst": "Of een drone mag schieten",
+          "bak": 1,
+          "uitleg": "Over leven en dood. Veel landen vinden dat een mens dit moet beslissen."
+        },
+        {
+          "tekst": "Of een mail spam is",
+          "bak": 0,
+          "uitleg": "Handig, zolang je zelf nog in de map kunt kijken."
+        },
+        {
+          "tekst": "Of je blijft zitten",
+          "bak": 1,
+          "uitleg": "Een docent kent je verhaal. Een computer kent alleen cijfers."
+        }
+      ],
+      "afsluiter": "Vraag je steeds af: hoe erg is het als het misgaat, en kan iemand het herstellen?"
+    },
+    {
+      "type": "uitleg",
+      "fase": "ontdekken",
+      "titel": "Regels voor techniek",
+      "minuten": 4,
+      "kaarten": [
+        {
+          "kop": "Techniek is niet neutraal",
+          "tekst": "Iemand heeft gekozen wat een app doet, wat er gemeten wordt en wie eraan verdient. Dat zijn keuzes, en keuzes kun je veranderen."
+        },
+        {
+          "kop": "Wie maakt de regels?",
+          "tekst": "In Europa gelden regels voor privacy en voor AI. Hoe groter het risico, hoe strenger de regels. Sommige dingen zijn verboden, zoals AI die mensen stiekem misleidt met schade als gevolg."
+        },
+        {
+          "kop": "Jij doet mee",
+          "tekst": "Straks stem je, werk je en kies je welke apps je gebruikt. Misschien bouw je ze zelf. Kijk bij de spellen eens op de beroepenkaart."
+        }
+      ]
+    },
+    {
+      "type": "module",
+      "fase": "doen",
+      "titel": "Zit in de Toekomstraad",
+      "minuten": 12,
+      "module": "toekomstraad",
+      "niveau": "starter",
+      "opdracht": "Schrijf regels waar de bewoners mee kunnen leven. Iedereen blij krijgen lukt bijna nooit."
+    },
+    {
+      "type": "doe",
+      "fase": "doen",
+      "titel": "Terugblik op je jaar",
+      "minuten": 10,
+      "opdracht": "Kijk wat je allemaal kunt. Je begon ooit met een achtergrond instellen.",
+      "checklist": [
+        "Ik heb op mijn pagina Prestaties mijn vaardighedenkaart bekeken.",
+        "Ik weet in welke vaardigheid ik het sterkst ben.",
+        "Ik heb één spel gekozen dat ik nog een niveau hoger wil spelen.",
+        "Ik heb het beste wat ik dit jaar maakte op mijn laptop bewaard.",
+        "Ik heb een klasgenoot verteld wat ik het leukst vond."
+      ],
+      "link": {
+        "url": "#/ik",
+        "label": "Jouw prestaties"
+      },
+      "tip": "Volgend schooljaar kun je je figuur, XP en badges meenemen, als je docent dat zo instelt."
+    },
+    {
+      "type": "zelfcheck",
+      "fase": "afsluiten",
+      "titel": "Even terugkijken",
+      "minuten": 2,
+      "opdracht": "Hoe goed kun je dit nu? Wees eerlijk, dit telt niet mee voor een cijfer."
+    }
+  ],
+  "exit": {
+    "leerkeuzes": [
+      "Ik kan voor- en nadelen afwegen",
+      "Ik heb een eigen regel bedacht",
+      "Ik weet waar ik goed in ben",
+      "Ik wil later iets met ICT doen"
+    ],
+    "vraagVolgendeLes": "Waar wil je volgende les meer uitleg over?"
+  },
+  "extra": [
+    {
+      "titel": "Toekomstraad op Master",
+      "tekst": "Vijf bewoners, vijf meningen en weinig tijd.",
+      "naar": "#/module/toekomstraad"
+    },
+    {
+      "titel": "Haal alles uit de Datatoren",
+      "tekst": "Hoe hoog kom jij voor de zomervakantie?",
+      "naar": "#/module/datatoren"
+    }
+  ]
+}

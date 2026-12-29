@@ -1,4 +1,5 @@
 // Eén web-missie of film: links de opdracht, rechts het bewijs. Alles wordt op het apparaat nagekeken.
+import { rustig } from '../core/rust.js';
 import { missieById, missieKey } from '../data/missies.js';
 import { videoById, filmKey, embedUrl } from '../data/videos.js';
 import { coverSVG } from '../core/covers.js';
@@ -77,7 +78,7 @@ function bewijs(vak, velden, key, klaar) {
     });
     if (alles) { await klaar(form); return; }
     audio.play('fout');
-    eersteFout.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    eersteFout.scrollIntoView({ block: 'center', behavior: rustig() ? 'auto' : 'smooth' });
   });
 }
 

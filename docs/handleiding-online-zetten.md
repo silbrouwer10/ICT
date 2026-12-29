@@ -52,9 +52,16 @@ Reken op 15 minuten voor A en 20 minuten voor B.
 1. Open `…/beheer.html` en log in met je docentaccount.
 2. Onder **Klassen** staan A1A, A1B+G1A, H1A en H1B al klaar. Kies een klas, klik *Genereer schuilnamen* (of plak je eigen lijst, één naam per regel) en *Toevoegen*. Elke leerling krijgt automatisch een eigen code van 3 cijfers.
 3. Er wordt meteen een CSV gedownload met schuilnamen en codes. **Vul daar lokaal de echte namen in en bewaar het bestand alleen op een beveiligde schoolschijf.** De codes blijven in het beheerpaneel zichtbaar; met *Nieuwe code* vervang je er één.
-4. Klik *Inlogkaartjes* en dan *Printen*. Knip de kaartjes uit en geef elke leerling het eigen kaartje. Leerlingen tikken alleen hun code in en klikken op *Ja, dat ben ik*.
+4. Klik *Inlogkaartjes* en dan *Printen*. Knip de kaartjes uit en geef elke leerling het eigen kaartje. Leerlingen tikken hun code en twee plaatjes in en klikken op *Ja, dat ben ik*.
 
-### 6. Testen in de les
+### 6. Je account extra beveiligen
+1. Ga in het beheerpaneel naar **Beveiliging** en klik op *Zet de tweede stap aan*.
+2. Scan de QR-code met een app zoals Google Authenticator, Microsoft Authenticator of je wachtwoordmanager.
+3. Vul de code van 6 cijfers in. Voortaan vraagt het paneel die code na je wachtwoord.
+
+Telefoon kwijt? Verwijder de tweede stap in Supabase onder *Authentication → Users → jouw account* en stel hem opnieuw in.
+
+### 7. Testen in de les
 - Open de site op twee apparaten: één als leerling, één als docent.
 - Druk in **Live** op *Zet alles op pauze*. Binnen een paar seconden staat het leerlingscherm op pauze.
 - Blokkeer een testleerling onder **Klassen**: binnen 30 seconden is die uitgelogd.
@@ -66,7 +73,9 @@ Reken op 15 minuten voor A en 20 minuten voor B.
 | Wanneer | Wat |
 | --- | --- |
 | Nieuwe game of les | Nieuw bestand in `js/modules/` of `js/data/lessen/`, regel in het register; merge naar `main` |
-| Einde schooljaar | *Export → Alles (JSON)* als back-up, daarna klassen archiveren |
+| Elke les | *In de les → Volg deze les* voor het live overzicht. Het stopt vanzelf |
+| Update van de site met een nieuw `schema.sql` | Eerst het schema draaien in de SQL Editor, daarna pas mergen |
+| Einde schooljaar | *Export → Alles (JSON)* als back-up. Daarna *Klassen → Schooljaar afsluiten*: per leerling doorzetten naar een nieuwe klas of verwijderen. Print nieuwe kaartjes |
 | Na de afgesproken bewaartermijn | Onder *Klassen*: zet *Toon gearchiveerd* aan en klik *Klas verwijderen*. Alles van die klas is dan weg |
 | Vakantie | Gratis projecten gaan na een week zonder gebruik op pauze. De taak *Database wakker houden* (GitHub Actions) voorkomt dat. Toch gepauzeerd? Klik in Supabase op *Restore* |
 

@@ -28,6 +28,7 @@ export function renderExport(root, sync, toast) {
   const stamp = () => new Date().toISOString().slice(0, 10);
   const prep = async () => {
     const d = await sync.exportAll();
+    sync.log('export');
     const cls = new Map(d.classes.map((c) => [c.id, c.code]));
     const stu = new Map(d.students.map((s) => [s.id, s]));
     return { d, cls, stu };

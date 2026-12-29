@@ -1,12 +1,13 @@
 // Beloningsmomenten: munten die naar je muntenteller vliegen en een level-up-kaart.
 // Kort, duidelijk en altijd weg te klikken. Bij "minder beweging" alleen de tekst.
 
+import { rustig } from './rust.js';
 import { ITEMS } from './catalog.js';
 import { itemPreview } from './avatar.js';
 import { icon } from './icons.js';
 import { esc } from './ui.js';
 
-const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const calm = rustig;
 
 /** Laat munten vanaf een punt naar de muntenteller bovenin vliegen en tel daar op. */
 export function flyCoins(amount, total, from = { x: innerWidth / 2, y: innerHeight / 2 }) {

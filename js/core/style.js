@@ -29,14 +29,33 @@ export const STIJL = {
     { id: 'tech', label: 'Tech', font: "'Space Grotesk'" },
     { id: 'rond', label: 'Rond', font: "'Nunito'" },
     { id: 'strak', label: 'Strak', font: "'Inter'" },
+    { id: 'duidelijk', label: 'Duidelijk', font: "'Atkinson Hyperlegible'" },
   ],
   vorm: [
     { id: 'strak', label: 'Strak' },
     { id: 'rond', label: 'Rond' },
     { id: 'zacht', label: 'Zacht' },
   ],
+  // Prettig lezen en kijken. Voor wie dat fijn vindt, zonder dat iemand hoeft te zeggen waarom.
+  grootte: [
+    { id: 'gewoon', label: 'Gewoon' },
+    { id: 'groot', label: 'Groot' },
+    { id: 'extra', label: 'Extra groot' },
+  ],
+  beweging: [
+    { id: 'gewoon', label: 'Gewoon' },
+    { id: 'rustig', label: 'Rustig' },
+  ],
+  contrast: [
+    { id: 'gewoon', label: 'Gewoon' },
+    { id: 'hoog', label: 'Extra duidelijk' },
+  ],
+  voorlezen: [
+    { id: 'uit', label: 'Uit' },
+    { id: 'aan', label: 'Aan' },
+  ],
 };
-export const STANDAARD = { kleur: 'nacht', patroon: 'lichtjes', letters: 'tech', vorm: 'rond' };
+export const STANDAARD = { kleur: 'nacht', patroon: 'lichtjes', letters: 'tech', vorm: 'rond', grootte: 'gewoon', beweging: 'gewoon', contrast: 'gewoon', voorlezen: 'uit' };
 
 const key = (sid) => `stijl:${sid || 'gast'}`;
 
@@ -49,10 +68,7 @@ export function hasChosenStyle(sid) { return Boolean(store.get(key(sid))); }
 export function applyStyle(s = STANDAARD) {
   const root = document.documentElement;
   const set = (attr, val, std) => { if (val && val !== std) root.dataset[attr] = val; else delete root.dataset[attr]; };
-  set('kleur', s.kleur, 'nacht');
-  set('patroon', s.patroon, 'lichtjes');
-  set('letters', s.letters, 'tech');
-  set('vorm', s.vorm, 'rond');
+  for (const k of Object.keys(STANDAARD)) set(k, s[k], STANDAARD[k]);
 }
 
 export function saveStyle(sid, patch) {

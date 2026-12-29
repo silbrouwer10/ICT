@@ -7,6 +7,8 @@
 //
 // Leerdoelen: 21A-1 (netwerk), 21A-2 (werking internet), 23A-3 (firewall, proxy).
 
+import { rustig } from '../core/rust.js';
+
 const SVGNS = 'http://www.w3.org/2000/svg';
 
 const STATIONS = {
@@ -94,7 +96,7 @@ function createPakketpost() {
   let alive = true; let paused = false;
   const timers = new Set();
   const wait = (ms) => new Promise((r) => { const t = setTimeout(() => { timers.delete(t); r(); }, ms); timers.add(t); });
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reduced = rustig();
 
   // ---------- gedeelde kaart
   function drawMap(holder, { slots = ROUTE, onNode } = {}) {

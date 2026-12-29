@@ -1,0 +1,132 @@
+{
+  "id": "les-25",
+  "titel": "Maak je eigen game in Scratch",
+  "periode": "Periode 4 · Maken en de wereld van morgen",
+  "kleur": "--c-amber",
+  "minuten": 45,
+  "leerdoelen": [
+    "22B-3",
+    "22B-5",
+    "22A-4"
+  ],
+  "doelen": [
+    "een eigen spel bouwen met events, lussen en punten",
+    "mijn spel laten testen en verbeteren",
+    "mijn project opslaan als bestand"
+  ],
+  "stappen": [
+    {
+      "type": "koppel",
+      "fase": "start",
+      "titel": "Opwarmen: taal van Scratch",
+      "minuten": 5,
+      "opdracht": "Tik op een begrip en daarna op de uitleg die erbij hoort.",
+      "paren": [
+        {
+          "begrip": "Sprite",
+          "uitleg": "Een figuur in je spel dat je kunt programmeren."
+        },
+        {
+          "begrip": "Event",
+          "uitleg": "Iets waardoor je code start, zoals de groene vlag of een toets."
+        },
+        {
+          "begrip": "Variabele",
+          "uitleg": "Een doosje met een naam waarin je iets bewaart, zoals je score."
+        },
+        {
+          "begrip": "Lus",
+          "uitleg": "Code die steeds opnieuw wordt uitgevoerd."
+        },
+        {
+          "begrip": "Voorwaarde",
+          "uitleg": "Een vraag met ja of nee, zoals: raak ik de rand?"
+        }
+      ]
+    },
+    {
+      "type": "uitleg",
+      "fase": "ontdekken",
+      "titel": "Van idee naar spel",
+      "minuten": 4,
+      "kaarten": [
+        {
+          "kop": "Klein beginnen",
+          "tekst": "Maak eerst iets dat werkt, hoe simpel ook. Een figuur dat beweegt. Daarna iets om te vangen. Daarna pas punten, geluid en levels."
+        },
+        {
+          "kop": "Wat maakt een spel leuk?",
+          "tekst": "Een duidelijk doel, een kans dat het misgaat en steeds een beetje moeilijker. Probeer het uit op een ander. Kijk waar die vastloopt en zeg niets voor."
+        },
+        {
+          "kop": "Je werk bewaren",
+          "tekst": "Je hebt geen account nodig. Kies in het menu Bestand voor opslaan op je computer. Je krijgt een .sb3-bestand dat je later weer kunt openen."
+        }
+      ]
+    },
+    {
+      "type": "doe",
+      "fase": "doen",
+      "titel": "Bouw je vangspel",
+      "minuten": 22,
+      "opdracht": "Bouw een spel waarin je iets vangt of juist ontwijkt. Kies zelf het thema: voetbal, dieren, ruimte, mode, eten.",
+      "checklist": [
+        "Ik heb een figuur dat beweegt met de pijltjestoetsen.",
+        "Er valt of beweegt iets vanzelf, met een lus.",
+        "Er is een variabele Score die omhooggaat als ik iets vang.",
+        "Het spel eindigt: na 30 seconden, bij drie missers of bij 10 punten.",
+        "Ik heb het opgeslagen op mijn computer als .sb3-bestand."
+      ],
+      "link": {
+        "url": "https://scratch.mit.edu/projects/editor/",
+        "label": "Scratch (geen account nodig)"
+      },
+      "tip": "Zit je vast? Maak eerst alleen het bewegen af en test dat.",
+      "klaar": "Je hebt een eigen game gemaakt."
+    },
+    {
+      "type": "doe",
+      "fase": "doen",
+      "titel": "Laat je spel keuren",
+      "minuten": 8,
+      "opdracht": "Het platform kijkt in je bestand welke bouwstenen je hebt gebruikt. Het bestand blijft op je eigen laptop.",
+      "checklist": [
+        "Ik heb mijn .sb3-bestand laten keuren in de missie.",
+        "Een klasgenoot heeft mijn spel gespeeld en één tip gegeven.",
+        "Ik heb die tip verwerkt, of ik kan uitleggen waarom niet."
+      ],
+      "link": {
+        "url": "#/missie/scratch-keuring",
+        "label": "Web-missie: Scratch-keuring"
+      }
+    },
+    {
+      "type": "zelfcheck",
+      "fase": "afsluiten",
+      "titel": "Even terugkijken",
+      "minuten": 2,
+      "opdracht": "Hoe goed kun je dit nu? Wees eerlijk, dit telt niet mee voor een cijfer."
+    }
+  ],
+  "exit": {
+    "leerkeuzes": [
+      "Ik heb een eigen spel gemaakt",
+      "Ik kan een score bijhouden met een variabele",
+      "Ik heb een tip van een ander verwerkt",
+      "Ik wil mijn spel nog afmaken"
+    ],
+    "vraagVolgendeLes": "Waar wil je volgende les meer uitleg over?"
+  },
+  "extra": [
+    {
+      "titel": "Voeg een level 2 toe",
+      "tekst": "Laat je spel sneller worden bij 10 punten en laat het opnieuw keuren.",
+      "naar": "#/missie/scratch-keuring"
+    },
+    {
+      "titel": "Teken je eigen figuur",
+      "tekst": "Maak een bewegend figuurtje in de Pixelstudio en gebruik het in je spel.",
+      "naar": "#/maken/pixels"
+    }
+  ]
+}

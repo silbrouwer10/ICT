@@ -1,8 +1,10 @@
 // Kleine gereedschapskist voor arcade-games: een pauzeerbare game-loop, een klok,
 // een canvas dat scherp blijft op elk scherm en een simpel partikelsysteem.
 
+import { rustig } from '../core/rust.js';
+
 export const RONDE_SECONDEN = 60;
-export const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+export const reducedMotion = rustig;
 export const rand = (a, b) => a + Math.random() * (b - a);
 export const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
 export const shuffle = (a) => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };

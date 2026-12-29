@@ -28,6 +28,19 @@
   font-display: swap;
 }
 
+@font-face {
+  font-family: 'Atkinson Hyperlegible';
+  src: url('../assets/fonts/atkinson-hyperlegible-latin-400-normal.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Atkinson Hyperlegible';
+  src: url('../assets/fonts/atkinson-hyperlegible-latin-700-normal.woff2') format('woff2');
+  font-weight: 600 800;
+  font-display: swap;
+}
+
 :root {
   /* Merk-accenten (gelijk in beide thema's) */
   --c-violet: #7c5cff;   /* primair: knoppen, focus, voortgang */
@@ -113,6 +126,18 @@
 /* Letters */
 :root[data-letters='rond'] { --font-display: 'Nunito', ui-rounded, system-ui, sans-serif; --font-body: 'Nunito', ui-rounded, system-ui, sans-serif; }
 :root[data-letters='strak'] { --font-display: 'Inter', ui-sans-serif, system-ui, sans-serif; }
+
+/* Duidelijk: letters die weinig op elkaar lijken (b/d, l/1), met meer lucht ertussen. */
+:root[data-letters='duidelijk'] { --font-display: 'Atkinson Hyperlegible', system-ui, sans-serif; --font-body: 'Atkinson Hyperlegible', system-ui, sans-serif; }
+:root[data-letters='duidelijk'] :is(p, li, dd, label) { letter-spacing: 0.02em; word-spacing: 0.08em; line-height: 1.7; }
+
+/* Prettig lezen en kijken */
+:root[data-grootte='groot'] { font-size: 112.5%; }
+:root[data-grootte='extra'] { font-size: 125%; }
+:root[data-contrast='hoog'] { --text: #ffffff; --text-dim: #dfe2f5; --text-faint: #c3c8e6; --line: rgba(255, 255, 255, 0.32); --line-strong: rgba(255, 255, 255, 0.55); }
+:root[data-contrast='hoog'][data-theme='light'] { --text: #000000; --text-dim: #23263b; --text-faint: #3c4058; --line: rgba(10, 12, 22, 0.4); --line-strong: rgba(10, 12, 22, 0.65); }
+:root[data-contrast='hoog'] :is(.pattern, .aurora) { opacity: 0.25; }
+:root[data-beweging='rustig'] :is(*, *::before, *::after) { animation-duration: 0.01ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 
 /* Vorm */
 :root[data-vorm='strak'] { --shape: 0.45; }

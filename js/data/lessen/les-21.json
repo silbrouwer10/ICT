@@ -1,0 +1,150 @@
+{
+  "id": "les-21",
+  "titel": "Denk als een hacker",
+  "periode": "Periode 3 · Media, data en AI",
+  "kleur": "--c-coral",
+  "minuten": 45,
+  "leerdoelen": [
+    "23A-2",
+    "23A-3",
+    "23A-4",
+    "23A-6"
+  ],
+  "doelen": [
+    "uitleggen wat een ethische hacker doet",
+    "zwakke plekken in een systeem herkennen",
+    "een zwakke plek ook weer dichten"
+  ],
+  "stappen": [
+    {
+      "type": "bakjes",
+      "fase": "start",
+      "titel": "Opwarmen: mag dit?",
+      "minuten": 5,
+      "opdracht": "Hacken is niet altijd slecht. Het gaat om toestemming. Wat mag wel en wat mag niet?",
+      "bakken": [
+        "Mag",
+        "Strafbaar"
+      ],
+      "items": [
+        {
+          "tekst": "Je eigen wifi thuis testen, met goedvinden van je ouders",
+          "bak": 0,
+          "uitleg": "Je hebt toestemming van de eigenaar."
+        },
+        {
+          "tekst": "Inloggen op het account van een klasgenoot omdat je het wachtwoord weet",
+          "bak": 1,
+          "uitleg": "Zonder toestemming binnenkomen is strafbaar. Ook als het wachtwoord op een briefje stond."
+        },
+        {
+          "tekst": "Een bedrijf betaalt je om lekken te zoeken",
+          "bak": 0,
+          "uitleg": "Dat is het werk van een ethische hacker, ook wel pentester."
+        },
+        {
+          "tekst": "Een lek netjes melden volgens de regels op de website",
+          "bak": 0,
+          "uitleg": "Veel organisaties hebben zulke regels. Zoek op responsible disclosure."
+        },
+        {
+          "tekst": "De schoolwebsite platleggen voor de grap",
+          "bak": 1,
+          "uitleg": "Een ddos-aanval is een misdrijf. Ook als het maar vijf minuten duurt."
+        },
+        {
+          "tekst": "Gegevens uit een lek downloaden om te kijken wie erin staat",
+          "bak": 1,
+          "uitleg": "Die gegevens zijn gestolen. Afblijven dus."
+        }
+      ],
+      "afsluiter": "Dezelfde kennis, een andere keuze. Zonder toestemming is het een misdrijf."
+    },
+    {
+      "type": "uitleg",
+      "fase": "ontdekken",
+      "titel": "Zo denkt een beveiliger",
+      "minuten": 4,
+      "kaarten": [
+        {
+          "kop": "Zoek de zwakste plek",
+          "tekst": "Een sterk slot op de voordeur helpt niet als het raam openstaat. Hackers zoeken het raam: een standaardwachtwoord, een oude versie of een medewerker die te aardig is."
+        },
+        {
+          "kop": "Mensen zijn ook een ingang",
+          "tekst": "Vaak wordt er niets gekraakt, maar gewoon gevraagd. \"Hoi, ik ben van ICT, wat is je code?\" Dat heet social engineering."
+        },
+        {
+          "kop": "Laagjes",
+          "tekst": "Goede beveiliging heeft lagen: een lang wachtwoord, een tweede stap, updates en back-ups. Valt één laag weg, dan houden de andere het tegen."
+        }
+      ]
+    },
+    {
+      "type": "module",
+      "fase": "doen",
+      "titel": "Breek in en dicht het gat",
+      "minuten": 14,
+      "module": "glitch-heist",
+      "niveau": "starter",
+      "opdracht": "Dit is een nepbedrijf dat jou toestemming geeft. Vind de zwakke plekken en repareer ze daarna."
+    },
+    {
+      "type": "koppel",
+      "fase": "doen",
+      "titel": "Aanval en verdediging",
+      "minuten": 5,
+      "opdracht": "Links staat het gevaar. Zoek rechts de beste verdediging.",
+      "paren": [
+        {
+          "begrip": "Standaardwachtwoord",
+          "uitleg": "Meteen veranderen zodra een apparaat nieuw is."
+        },
+        {
+          "begrip": "Oude software",
+          "uitleg": "Updates installeren, want die dichten bekende gaten."
+        },
+        {
+          "begrip": "Social engineering",
+          "uitleg": "Nooit een code geven. Zelf terugbellen op een bekend nummer."
+        },
+        {
+          "begrip": "Gijzelsoftware",
+          "uitleg": "Een back-up die niet aan je laptop vastzit."
+        },
+        {
+          "begrip": "Gelekt wachtwoord",
+          "uitleg": "Overal een ander wachtwoord en een tweede stap aanzetten."
+        }
+      ]
+    },
+    {
+      "type": "zelfcheck",
+      "fase": "afsluiten",
+      "titel": "Even terugkijken",
+      "minuten": 2,
+      "opdracht": "Hoe goed kun je dit nu? Wees eerlijk, dit telt niet mee voor een cijfer."
+    }
+  ],
+  "exit": {
+    "leerkeuzes": [
+      "Ik weet wat een ethische hacker doet",
+      "Ik kan zwakke plekken herkennen",
+      "Ik weet hoe je in lagen beveiligt",
+      "Ik wil hier meer over leren"
+    ],
+    "vraagVolgendeLes": "Waar wil je volgende les meer uitleg over?"
+  },
+  "extra": [
+    {
+      "titel": "Glitch Heist op Master",
+      "tekst": "Een bedrijf dat zijn zaken bijna op orde heeft. Bijna.",
+      "naar": "#/module/glitch-heist"
+    },
+    {
+      "titel": "Geheimschrift kraken",
+      "tekst": "In de Datatoren kraak je codes, etage na etage.",
+      "naar": "#/module/datatoren"
+    }
+  ]
+}

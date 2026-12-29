@@ -1,0 +1,115 @@
+{
+  "id": "les-16",
+  "titel": "Klopt dit wel?",
+  "periode": "Periode 3 · Media, data en AI",
+  "kleur": "--c-cyan",
+  "minuten": 45,
+  "leerdoelen": [
+    "21B-1",
+    "21B-2",
+    "21B-3",
+    "21A-5"
+  ],
+  "doelen": [
+    "een bericht controleren met een tweede bron",
+    "omgekeerd zoeken met een afbeelding",
+    "uitleggen waarom nepnieuws zo snel rondgaat"
+  ],
+  "stappen": [
+    {
+      "type": "sorteer",
+      "fase": "start",
+      "titel": "Opwarmen: de factcheck",
+      "minuten": 4,
+      "opdracht": "Er gaat een schokkend bericht rond in de groepsapp. In welke volgorde pak je het aan?",
+      "stappen": [
+        "Zoek of een andere, betrouwbare site hetzelfde meldt",
+        "Stop: stuur het nog niet door",
+        "Beslis: delen, niet delen of zeggen dat het niet klopt",
+        "Kijk wie het bericht heeft gemaakt en wanneer"
+      ],
+      "juisteVolgorde": [
+        1,
+        3,
+        0,
+        2
+      ],
+      "feedbackGoed": "Precies. Stoppen kost één seconde. Daarna kijk je naar de bron en zoek je een tweede bron. Pas dan beslis je.",
+      "feedbackHint": "Wat moet je als allereerste juist nog niet doen?"
+    },
+    {
+      "type": "uitleg",
+      "fase": "ontdekken",
+      "titel": "Zo check je een bericht",
+      "minuten": 4,
+      "kaarten": [
+        {
+          "kop": "Lees zijwaarts",
+          "tekst": "Factcheckers blijven niet lang op de site zelf. Ze openen een nieuw tabblad en zoeken wat anderen over die site zeggen. Dat heet zijwaarts lezen."
+        },
+        {
+          "kop": "Omgekeerd zoeken",
+          "tekst": "Je kunt ook zoeken met een foto. Klik met rechts op een afbeelding en kies zoeken met Google Lens, of ga naar tineye.com. Zo zie je of een foto al jaren oud is."
+        },
+        {
+          "kop": "Waarom trapt iedereen erin?",
+          "tekst": "Berichten die je boos, bang of blij maken deel je sneller. En iets wat past bij wat je al dacht, geloof je eerder. Voel je meteen iets sterks? Dan is dat juist het moment om te checken."
+        }
+      ]
+    },
+    {
+      "type": "module",
+      "fase": "doen",
+      "titel": "Op jacht naar bewijs",
+      "minuten": 14,
+      "module": "bronjacht",
+      "niveau": "starter",
+      "opdracht": "Zoek echt op internet. Kom terug met bewijs waarmee je een ander kunt overtuigen."
+    },
+    {
+      "type": "doe",
+      "fase": "doen",
+      "titel": "Welk gezicht bestaat echt?",
+      "minuten": 8,
+      "opdracht": "Kun jij een echte foto onderscheiden van een gezicht dat door een computer is gemaakt?",
+      "checklist": [
+        "Ik heb de web-missie geopend en tien rondes gespeeld.",
+        "Ik heb gelet op oren, brillen, haren en de achtergrond.",
+        "Ik heb mijn score ingevuld in de missie."
+      ],
+      "link": {
+        "url": "#/missie/echt-gezicht",
+        "label": "Web-missie: Welk gezicht bestaat echt?"
+      },
+      "tip": "Nieuwe AI maakt steeds minder fouten. Vertrouw daarom op de bron, niet alleen op je ogen."
+    },
+    {
+      "type": "zelfcheck",
+      "fase": "afsluiten",
+      "titel": "Even terugkijken",
+      "minuten": 2,
+      "opdracht": "Hoe goed kun je dit nu? Wees eerlijk, dit telt niet mee voor een cijfer."
+    }
+  ],
+  "exit": {
+    "leerkeuzes": [
+      "Ik kan een bericht checken met een tweede bron",
+      "Ik kan zoeken met een afbeelding",
+      "Ik weet waarom nepnieuws snel rondgaat",
+      "Ik twijfel nog vaak of iets klopt"
+    ],
+    "vraagVolgendeLes": "Waar wil je volgende les meer uitleg over?"
+  },
+  "extra": [
+    {
+      "titel": "Bronjacht op Pro",
+      "tekst": "Lastigere berichten, minder hulp.",
+      "naar": "#/module/bronjacht"
+    },
+    {
+      "titel": "Reis terug in de tijd",
+      "tekst": "Bekijk hoe een bekende website er vroeger uitzag.",
+      "naar": "#/missie/tijdmachine"
+    }
+  ]
+}

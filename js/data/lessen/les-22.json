@@ -1,0 +1,134 @@
+{
+  "id": "les-22",
+  "titel": "Storm in de groepsapp",
+  "periode": "Periode 3 · Media, data en AI",
+  "kleur": "--c-coral",
+  "minuten": 45,
+  "leerdoelen": [
+    "23B-1",
+    "23A-5",
+    "23B-4"
+  ],
+  "doelen": [
+    "ingrijpen als een groepsapp uit de hand loopt",
+    "iemand steunen die gepest wordt",
+    "vertellen waar je hulp vindt"
+  ],
+  "stappen": [
+    {
+      "type": "bakjes",
+      "fase": "start",
+      "titel": "Opwarmen: olie of water?",
+      "minuten": 5,
+      "opdracht": "Er is ruzie in de app. Wat maakt het vuur groter en wat blust het?",
+      "bakken": [
+        "Olie op het vuur",
+        "Water"
+      ],
+      "items": [
+        {
+          "tekst": "Een screenshot doorsturen naar een andere groep",
+          "bak": 0,
+          "uitleg": "Nu weten nog dertig mensen het. Het is niet meer terug te halen."
+        },
+        {
+          "tekst": "De persoon apart vragen hoe het gaat",
+          "bak": 1,
+          "uitleg": "Eén bericht kan al veel verschil maken."
+        },
+        {
+          "tekst": "Alleen een lachend plaatje sturen",
+          "bak": 0,
+          "uitleg": "Het lijkt klein, maar het voelt als partij kiezen."
+        },
+        {
+          "tekst": "\"Jongens, dit gaat te ver, stop even.\"",
+          "bak": 1,
+          "uitleg": "Rustig en duidelijk. Vaak denken meer mensen er zo over."
+        },
+        {
+          "tekst": "Een nieuwe groep maken zonder die ene persoon",
+          "bak": 0,
+          "uitleg": "Buitensluiten is ook pesten."
+        },
+        {
+          "tekst": "Bewijs bewaren en het aan je mentor vertellen",
+          "bak": 1,
+          "uitleg": "Dat is geen klikken. Dat is helpen."
+        }
+      ],
+      "afsluiter": "Niets doen is ook een keuze. De meeste mensen in een groep kijken alleen toe."
+    },
+    {
+      "type": "uitleg",
+      "fase": "ontdekken",
+      "titel": "De kracht van de kijker",
+      "minuten": 4,
+      "kaarten": [
+        {
+          "kop": "Het omstandereffect",
+          "tekst": "Hoe meer mensen iets zien, hoe minder iemand iets doet. Iedereen denkt dat een ander het wel oplost. Weet je dit, dan kun jij het doorbreken."
+        },
+        {
+          "kop": "Drie dingen die je kunt doen",
+          "tekst": "Zeg er iets van als je dat durft. Stuur het slachtoffer een aardig bericht. Haal er een volwassene bij. Eén van de drie is al goed."
+        },
+        {
+          "kop": "Hulp",
+          "tekst": "Praten kan met je mentor of iemand anders die je vertrouwt. Je kunt ook gratis en anoniem chatten of bellen met de Kindertelefoon: 0800-0432. Bij online problemen helpt helpwanted.nl."
+        }
+      ]
+    },
+    {
+      "type": "module",
+      "fase": "doen",
+      "titel": "Stop de storm",
+      "minuten": 12,
+      "module": "groepsapp-storm",
+      "niveau": "starter",
+      "opdracht": "De foto van Sam gaat hard rond. Je hebt weinig tijd. Wie spreek je aan?"
+    },
+    {
+      "type": "doe",
+      "fase": "doen",
+      "titel": "Regels voor jullie groepsapp",
+      "minuten": 10,
+      "opdracht": "Maak in een groepje van drie vier regels waar jullie je echt aan willen houden.",
+      "checklist": [
+        "We hebben besproken wat vervelend is in onze apps, zonder namen te noemen.",
+        "We hebben vier korte regels gemaakt die zeggen wat je wel doet.",
+        "We hebben afgesproken wat we doen als iemand zich er niet aan houdt.",
+        "Eén van ons vertelt de regels aan de klas."
+      ],
+      "tip": "\"Na tien uur stil\" werkt beter dan \"niet zo veel appen\"."
+    },
+    {
+      "type": "zelfcheck",
+      "fase": "afsluiten",
+      "titel": "Even terugkijken",
+      "minuten": 2,
+      "opdracht": "Hoe goed kun je dit nu? Wees eerlijk, dit telt niet mee voor een cijfer."
+    }
+  ],
+  "exit": {
+    "leerkeuzes": [
+      "Ik weet wat het omstandereffect is",
+      "Ik weet hoe ik iemand kan steunen",
+      "Ik weet waar ik hulp kan vinden",
+      "Ik vind het moeilijk om er iets van te zeggen"
+    ],
+    "vraagVolgendeLes": "Waar wil je volgende les meer uitleg over?"
+  },
+  "extra": [
+    {
+      "titel": "Groepsapp Storm op Pro",
+      "tekst": "Meer mensen, minder tijd, lastigere keuzes.",
+      "naar": "#/module/groepsapp-storm"
+    },
+    {
+      "titel": "Maak een campagne",
+      "tekst": "Ontwerp een poster die mensen laat ingrijpen.",
+      "naar": "#/module/campagne-lab"
+    }
+  ]
+}

@@ -83,6 +83,7 @@ export function renderModule(root, id) {
       stage.hidden = false;
       root.querySelector('.module-detail').hidden = true;
       document.body.classList.add('is-playing');
+      document.body.dataset.niveau = level; // voor het lesoverzicht van de docent
       const mod = await mountModule(id, {
         root: stage.querySelector('.stage__root'),
         level,
@@ -113,10 +114,10 @@ export function renderModule(root, id) {
 
   stage.querySelector('[data-act="leave"]').addEventListener('click', async () => {
     await unmountActive();
-    document.body.classList.remove('is-playing');
+    document.body.classList.remove('is-playing'); delete document.body.dataset.niveau;
     root.closest('main')?.scrollTo?.(0, 0);
     renderModule(root, id); // opnieuw tekenen met de nieuwe sterren
   });
 
-  return () => { document.body.classList.remove('is-playing'); return unmountActive(); };
+  return () => { document.body.classList.remove('is-playing'); delete document.body.dataset.niveau; return unmountActive(); };
 }

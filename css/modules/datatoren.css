@@ -1,0 +1,12 @@
+/* De Datatoren */
+.dt { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: var(--s-5); }
+.dt-kamer { display: grid; gap: var(--s-4); align-content: start; }
+.dt-toren { display: grid; align-content: start; border-radius: 12px; }
+.dt-toren > div { display: grid; grid-template-columns: 34px repeat(3, 1fr); gap: 6px; align-items: center; height: 40px; padding: 0 10px; background: #2a2f57; border-bottom: 3px solid #171b38; color: #c5caea; transition: background .3s; }
+.dt-toren b { font: 700 var(--fs-sm) var(--font-mono); } .dt-toren i { height: 18px; border-radius: 3px; background: #14172f; }
+.dt-toren .is-af i { background: #ffd76a; box-shadow: 0 0 10px #ffb54788; } .dt-toren .is-nu { background: var(--c-violet); color: #fff; } .dt-toren .is-nu i { background: #fff; animation: dt-knip 1.4s infinite alternate; } .dt-toren .is-punt { border-left: 5px solid var(--c-volt); }
+@keyframes dt-knip { to { opacity: .4; } }
+.dt-dak { height: 34px; margin: 0 14px; background: #3a4076; clip-path: polygon(48% 0, 52% 0, 53% 40%, 100% 100%, 0 100%, 47% 40%); }
+.dt-soort { display: inline-flex; align-items: center; gap: 8px; font: 700 var(--fs-md) var(--font-display); }
+.dt-leer { padding: 10px 16px; border-radius: 12px; background: color-mix(in srgb, var(--c-cyan) 10%, transparent); font-size: var(--fs-sm); }
+@media (max-width: 700px) { .dt { grid-template-columns: 1fr; } .dt-toren { display: none; } }

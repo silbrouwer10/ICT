@@ -56,6 +56,7 @@ export async function renderLive(root, sync, toast) {
           ${[5, 10, 15].map((m) => `<button type="button" class="btn" data-arcade="${m}">${icon('timer', { size: 18 })} ${m} min speeltijd</button>`).join('')}
           <button type="button" class="btn btn--ghost" data-arcade="0">Stop speeltijd</button>
         </div>
+        <label class="switch"><input type="checkbox" data-field="duels"><span></span><div><b>Duels toestaan</b><small>Leerlingen puzzelen 60 seconden tegen een klasgenoot, op schuilnaam. Zet dit uit als je rust wilt.</small></div></label>
       </section>
     </div>
     <div class="adm-live adm-samen"></div>`;
@@ -74,6 +75,7 @@ export async function renderLive(root, sync, toast) {
     $('[data-field="sound"]').checked = Boolean(state.soundLocked);
     $('[data-field="home"]').checked = Boolean(state.homeModeAllowed);
     $('[data-field="home"]').disabled = Boolean(state.soundLocked);
+    $('[data-field="duels"]').checked = state.duelsOpen;
     $('[data-field="lesson"]').value = state.activeLesson || '';
     paintArcade();
     $('.adm-samen').hidden = !state.samen;
@@ -130,6 +132,7 @@ export async function renderLive(root, sync, toast) {
       pausing ? 'Pauze staat aan.' : 'Les hervat.');
   });
   $('[data-field="sound"]').addEventListener('change', (e) => set({ soundLocked: e.target.checked, ...(e.target.checked && { homeModeAllowed: false }) }, e.target.checked ? 'Geluidsslot aan.' : 'Geluidsslot uit.'));
+  $('[data-field="duels"]').addEventListener('change', (e) => set({ duelsOpen: e.target.checked }, e.target.checked ? 'Duels staan open.' : 'Duels staan dicht.').catch(() => { toast('Dit werkt zodra de database is bijgewerkt.'); paint(); }));
   $('[data-field="home"]').addEventListener('change', (e) => set({ homeModeAllowed: e.target.checked }));
   $('[data-field="lesson"]').addEventListener('change', (e) => set({ activeLesson: e.target.value || null, lessonPhase: e.target.value ? 'start' : null }, e.target.value ? 'Les-modus gestart.' : 'Les-modus uit.'));
   root.querySelectorAll('.adm-phase').forEach((b) => guard(b, () => set({ lessonPhase: b.dataset.phase }, `Fase: ${b.querySelector('b').textContent}.`)));
