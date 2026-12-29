@@ -344,5 +344,5 @@ a.home-level:hover { transform: scale(1.05); }
 .stijl-kop { margin-top: var(--s-7); padding-top: var(--s-6); border-top: 1px solid var(--line); font: 700 var(--fs-xl) var(--font-display); }
 .stijl-kop ~ .stijl-sec h2 { font-size: var(--fs-lg); }
 .stijl-kop ~ .stijl-sec .sw { justify-items: center; }
-@media (max-width: 1500px) { .topbar__actions:has(.hand, [data-act='lees']) .avatar-chip span { display: none; } }
+@media (max-width: 1500px) { .topbar__actions:has(.hand, .lk-knop, [data-act='lees']) .avatar-chip span { display: none; } }
 :root:is([data-grootte='groot'], [data-grootte='extra']) .avatar-chip span { display: none; }

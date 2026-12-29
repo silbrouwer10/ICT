@@ -1,7 +1,8 @@
-// Live klasbediening: "Kijk op het bord", geluidsslot, Thuis-modus, lesfase en speeltijd in de arcade.
+// Live klasbediening: "Kijk op het bord", link delen, geluidsslot, Thuis-modus, lesfase en speeltijd in de arcade.
 import { icon } from '../core/icons.js';
 import { esc, guard } from '../core/ui.js';
 import { LESSEN } from '../data/lessen/index.js';
+import { maakDeelLink } from './deel-link.js';
 import { maakSamen } from './samen.js';
 import { arcadeFreeNow } from '../core/sync-adapter.js';
 
@@ -36,6 +37,7 @@ export async function renderLive(root, sync, toast) {
         <label class="switch"><input type="checkbox" data-field="sound"><span></span><div><b>Geluidsslot</b><small>Zet al het geluid en alle video uit. Leerlingen kunnen dit niet omzeilen.</small></div></label>
         <label class="switch"><input type="checkbox" data-field="home"><span></span><div><b>Thuis-modus toestaan</b><small>Leerlingen mogen zelf geluid en gecureerde video's aanzetten (alleen als het slot uit staat).</small></div></label>
       </section>
+      <section class="adm-card adm-deel"></section>
       <section class="adm-card adm-lesson">
         <h2>Les-modus</h2>
         <select class="field" data-field="lesson">
@@ -64,6 +66,8 @@ export async function renderLive(root, sync, toast) {
   const $ = (s) => root.querySelector(s);
   const samen = maakSamen($('.adm-samen'), sync, toast, { scope: () => scope, state: () => state, set: (p, m) => set(p, m) });
 
+  const deel = maakDeelLink($('.adm-deel'), sync, toast, { scope: () => scope, state: () => state, classes });
+
   const paint = () => {
     const paused = Boolean(state.paused);
     $('[data-pill="pause"]').textContent = paused ? 'Pauze actief' : 'Les loopt';
@@ -78,6 +82,7 @@ export async function renderLive(root, sync, toast) {
     $('[data-field="duels"]').checked = state.duelsOpen;
     $('[data-field="lesson"]').value = state.activeLesson || '';
     paintArcade();
+    deel.verf();
     $('.adm-samen').hidden = !state.samen;
     if (state.samen) samen.verf();
     $('.adm-phases').hidden = !state.activeLesson;

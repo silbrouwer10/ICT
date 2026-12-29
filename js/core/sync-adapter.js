@@ -31,6 +31,12 @@
 //     clearVotes(classId | null)                 (docent)
 //     classStarsFor(classId)                     -> number   (docent)
 //
+//   Links van de docent
+//     myLinks()                                  -> [{ id, url, titel, tot }]   wat er nu voor deze leerling klaarstaat
+//     listLinks()                                -> [{ id, classId | null, url, titel, tot | null, at }]   (docent) nieuwste eerst
+//     shareLink({ classId | null, url, titel, tot | null })   (docent) null = alle klassen / blijft staan
+//     endLink(id) / deleteLinks(ids[])           (docent) weghalen bij leerlingen / wissen uit de lijst
+//
 //   Duels, dagmissies en het lesoverzicht
 //     duelStart(spel)                            -> duel | { error }   spel = puzzelsoort of 'alles'; wacht op of vindt een klasgenoot
 //     duelState({ id, score, klaar })            -> duel { id, spel, seed, status, nu, start, mijn, tegen: { naam, figuur, score, klaar } | null }
@@ -102,6 +108,9 @@ export function mergeClassroomState(globalRow, classRow) {
     poll: row.poll ?? null,
     goal: row.goal ?? null,
     followUntil: row.follow_until ?? row.followUntil ?? null,
+    // Wanneer er voor het laatst een link is gedeeld of weggehaald. Staat altijd op de rij voor alle klassen.
+    linksAt: globalRow?.links_at ?? globalRow?.linksAt ?? null,
+    linksKan: Boolean(globalRow) && ('links_at' in globalRow || !('pause_message' in globalRow)),
     duelsOpen: row.duels_open ?? row.duelsOpen ?? true,
     // Kent de database stelling en klasdoel al? Zo niet (schema.sql nog niet bijgewerkt), dan verbergt het beheerpaneel ze.
     samen: 'poll' in row || !('pause_message' in row),

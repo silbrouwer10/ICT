@@ -24,7 +24,7 @@ const stap = (t) => console.log(`ok  ${t}`);
 execFileSync('createdb', [DB]);
 let rest; let browser; let site;
 try {
-  psql('-f', 'tests/db/stub.sql'); psql('-f', process.env.OUD_SCHEMA || 'supabase/schema.sql');
+  psql('-f', 'tests/db/stub.sql'); psql('-f', process.env.OUD_SCHEMA || 'supabase/schema.sql'); if (!process.env.OUD_SCHEMA) psql('-f', 'supabase/links.sql');
   sql(`do $$ begin create role authenticator login noinherit; exception when duplicate_object then null; end $$; grant anon, authenticated to authenticator;
        insert into auth.users (id, email) values ('${DOCENT}', 'docent@test'); insert into public.teachers (user_id) values ('${DOCENT}');`);
   const conf = `/tmp/${DB}.conf`;
@@ -81,6 +81,7 @@ try {
     const r = await l.evaluate(async () => { const { getSync } = await import('./js/core/sync-adapter.js'); return (await getSync()).saveProgress({ moduleId: 'pakketpost', level: 'starter', score: 5, stars: 3, xp: 45 }); });
     assert.equal(r.xp, 45); stap('oude database: voortgang komt aan');
     await d.click('a[href="#beveiliging"]'); await d.waitForSelector('.adm-main h1, .adm-main h2'); stap('oude database: tab Beveiliging opent');
+    await d.click('a[href="#live"]'); await d.waitForSelector('[data-l=oud]:visible'); assert.ok(await d.locator('.dl-form').isHidden()); stap('oude database: beheer legt uit dat links delen nog niet kan');
     assert.deepEqual([...d.fouten, ...l.fouten], []);
     process.exitCode = 0; throw Object.assign(new Error('klaar'), { klaar: true });
   }
@@ -117,6 +118,13 @@ try {
   await l.waitForSelector('.du-vs--eind.is-win', { timeout: 30000 }); await u.waitForSelector('.du-vs--eind.is-verlies', { timeout: 15000 }); assert.equal(sql('select status, score_a, score_b from public.duels'), 'klaar|10|0'); stap('allebei zien dezelfde uitslag');
   await d.click('[data-act=volg]'); await d.waitForFunction(() => /Volg deze les/.test(document.querySelector('[data-act=volg]').textContent)); assert.equal(sql('select count(*) from public.student_now'), '0'); stap('stoppen met volgen wist alles');
   sql("update public.classroom_state set active_lesson = null, lesson_phase = null");
+
+  // ---------- link delen met één klas
+  await d.click('a[href="#live"]'); await d.click('.adm-scope .chip:has-text("H1B")'); await d.fill('.dl-form [name=url]', 'kahoot.it/geheim'); await d.click('.dl-form button:has-text("Deel met H1B")'); await d.waitForSelector('.dl-lijst li:has-text("kahoot.it")');
+  await d.click('.adm-scope .chip:has-text("H1A")'); await d.click('.dl-lijst button:has-text("Deel met H1A")'); await d.waitForFunction(() => document.querySelectorAll('[data-weg]').length === 2); stap('eerder gedeelde link met één klik naar een volgende klas');
+  await d.locator('.dl-lijst li:has-text("H1A") [data-weg]').click(); await d.waitForFunction(() => document.querySelectorAll('[data-weg]').length === 1);
+  await d.fill('.dl-form [name=url]', 'https://example.org/a?b=1'); await d.fill('.dl-form [name=titel]', '<b>Bron</b>'); await d.press('.dl-form [name=url]', 'Enter');
+  await l.goto(`${site.url}index.html?live#/`); await l.reload(); await l.waitForSelector('.lk__item', { timeout: 30000 }); assert.equal(await l.locator('.lk__item').count(), 1); assert.match(await l.textContent('.lk__item'), /<b>Bron<\/b>example\.org/); assert.equal(await l.getAttribute('.lk__item', 'href'), 'https://example.org/a?b=1'); stap('leerling ziet alleen de link van de eigen klas');
 
   // ---------- docent ziet het, en kan uitloggen
   await d.click('a[href="#inbox"]'); await d.selectOption('[data-f=cls]', { label: 'H1A' }); await d.waitForSelector('.adm-needs li b'); assert.equal(await d.locator('.adm-main img[src="x"]').count(), 0); stap('exit-ticket met HTML erin is onschadelijk bij de docent');
