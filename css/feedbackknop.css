@@ -1,0 +1,42 @@
+/* Feedbackknop op iedere pagina, het venster, en het tabblad Feedback in beheer. */
+.fb-knop { position: fixed; right: max(14px, env(safe-area-inset-right)); bottom: max(14px, env(safe-area-inset-bottom)); z-index: 39; display: inline-flex; align-items: center; gap: 8px;
+  min-height: 44px; padding: 0 16px; border-radius: var(--r-pill); border: 1px solid var(--line-strong); background: color-mix(in srgb, var(--surface-1) 90%, transparent);
+  color: var(--text-dim); font: 600 var(--fs-sm) var(--font-display); cursor: pointer; box-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.6); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); transition: color var(--t-fast), border-color var(--t-fast); }
+.fb-knop:hover { color: var(--text); border-color: var(--c-violet); }
+/* Ruimte onderaan, zodat de knop nooit de laatste regel of knop van een pagina bedekt. */
+.shell, body.has-dock .shell { padding-bottom: 84px; }
+.adm-main { padding-bottom: 96px; }
+@media (max-width: 999px) {
+  .fb-knop { width: 44px; padding: 0; justify-content: center; } .fb-knop span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  body.has-dock:not(.is-playing) .fb-knop { bottom: calc(max(14px, env(safe-area-inset-bottom)) + 84px); }
+  body.has-dock .shell { padding-bottom: 160px; }
+}
+/* Tijdens een spel staat hij onder het speelveld in plaats van erboven. */
+body.is-playing .fb-knop { position: static; display: flex; margin: var(--s-5) 0 0 auto; box-shadow: none; }
+body.is-playing .shell, body.is-playing.has-dock .shell { padding-bottom: var(--s-5); }
+@media print { .fb-knop { display: none; } }
+
+.fb { position: fixed; inset: 0; z-index: 58; display: grid; place-items: center; padding: 16px; overflow: auto; background: color-mix(in srgb, var(--bg) 72%, transparent); backdrop-filter: blur(8px); }
+.fb__k { width: min(560px, 100%); display: grid; gap: var(--s-3); padding: clamp(18px, 4vw, 30px); border-radius: calc(26px * var(--shape)); background: var(--surface-1); border: 1px solid var(--line-strong); animation: fb-in 0.25s var(--ease-out); }
+@keyframes fb-in { from { opacity: 0; transform: translateY(14px); } }
+.fb__kop { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); } .fb__kop h2 { font-size: var(--fs-lg); }
+.fb__waar, .fb__let { color: var(--text-dim); font-size: var(--fs-sm); } .fb__waar b { color: var(--text); }
+.fb__soorten { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-2); }
+.fb__soort { position: relative; cursor: pointer; } .fb__soort input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.fb__soort span { display: flex; align-items: center; gap: 10px; min-height: 56px; height: 100%; padding: 8px 14px; border-radius: var(--r-md); border: 2px solid var(--line-strong); background: var(--surface-2); font-weight: 600; font-size: var(--fs-sm); line-height: 1.25; }
+.fb__soort svg { flex: none; color: var(--k); } .fb__soort:hover span { border-color: color-mix(in srgb, var(--k) 60%, transparent); }
+.fb__soort input:checked + span { border-color: var(--k); background: color-mix(in srgb, var(--k) 16%, var(--surface-2)); }
+.fb__soort input:focus-visible + span { outline: 3px solid var(--c-violet); outline-offset: 2px; }
+.fb__tekst { display: grid; gap: 6px; font-weight: 600; font-size: var(--fs-sm); } .fb__tekst textarea { padding: 12px 16px; resize: vertical; line-height: 1.5; font-size: 1rem; font-weight: 400; background: var(--surface-2); }
+.fb .form-error:empty { display: none; } .fb__acties { display: flex; justify-content: flex-end; }
+
+/* beheer */
+.fb-aantal { min-width: 22px; padding: 1px 6px; border-radius: 99px; background: var(--c-violet); color: #fff; font: 700 var(--fs-xs) var(--font-mono); text-align: center; }
+.fb-soort { text-align: left; cursor: pointer; color: inherit; font: inherit; border-left: 6px solid var(--k); } .fb-soort[aria-pressed='true'] { border-color: var(--k); background: var(--surface-2); }
+.fb-raster { display: grid; grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr); gap: var(--s-4); align-items: start; } @media (max-width: 900px) { .fb-raster { grid-template-columns: minmax(0, 1fr); } }
+.fb-lijst { display: grid; gap: var(--s-3); margin: 0; padding: 0; list-style: none; }
+.fb-item { display: grid; gap: var(--s-2); padding: var(--s-4) var(--s-5); border-radius: var(--r-lg); background: var(--surface-1); border: 1px solid var(--line); border-left: 6px solid var(--k); }
+.fb-item p { overflow-wrap: anywhere; white-space: pre-line; } .fb-item__kop { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: var(--fs-sm); } .fb-item__kop svg { color: var(--k); }
+.fb-item__voet { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); } .fb-item__voet small { margin-right: auto; color: var(--text-dim); }
+.fb-pag { display: flex; justify-content: space-between; gap: var(--s-3); width: 100%; min-height: 44px; align-items: center; padding: 0 var(--s-3); border: 0; border-radius: var(--r-sm); background: none; color: var(--text); font: 500 var(--fs-sm) var(--font-body); text-align: left; cursor: pointer; }
+.fb-pag:hover, .fb-pag[aria-pressed='true'] { background: var(--surface-3); } .fb-pag b { font-family: var(--font-mono); }

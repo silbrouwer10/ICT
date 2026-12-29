@@ -1,4 +1,4 @@
-// Beheerderspaneel: docentlogin en navigatie tussen Les, Klassen, Resultaten, Lesstof en Beveiliging.
+// Beheerderspaneel: docentlogin en navigatie tussen Les, Klassen, Resultaten, Feedback, Lesstof en Beveiliging.
 import { initTheme, toggleTheme } from '../core/theme.js';
 import { getSync } from '../core/sync-adapter.js';
 import { icon } from '../core/icons.js';
@@ -10,6 +10,8 @@ import { renderVoortgang } from './voortgang.js';
 import { renderLesstof } from './lesstof.js';
 import { renderExport } from './export.js';
 import { renderBeveiliging } from './beveiliging.js';
+import { renderFeedback } from './feedback-inbox.js';
+import { startFeedbackknop } from '../core/feedbackknop.js';
 
 initTheme();
 const root = document.getElementById('admin');
@@ -30,6 +32,7 @@ const TABS = [
     { id: 'voortgang', label: 'Voortgang', render: renderVoortgang },
     { id: 'export', label: 'Downloaden', render: renderExport },
   ] },
+  { id: 'feedback', label: 'Feedback', icoon: 'message-square-plus', render: renderFeedback },
   { id: 'lesstof', label: 'Lesstof', icoon: 'book-open', render: renderLesstof },
   { id: 'beveiliging', label: 'Beveiliging', icoon: 'shield-check', render: renderBeveiliging },
 ];
@@ -112,6 +115,16 @@ setInterval(async () => {
   binnen = false; cleanup?.(); cleanup = null; await sync.teacherLogout(); showLogin('Je bent uitgelogd omdat er 3 uur niets gebeurde.');
 }, 30000);
 
+// Hoeveel feedback staat er nog open? Klein getal op de tab.
+async function toonAantal() {
+  const n = await sync.countFeedback().catch(() => 0);
+  const tab = root.querySelector('.adm-tab[href="#feedback"]'); if (!tab) return;
+  tab.querySelector('.fb-aantal')?.remove();
+  if (n) tab.insertAdjacentHTML('beforeend', `<b class="fb-aantal" aria-label="${n} open">${n > 99 ? '99+' : n}</b>`);
+}
+for (const t of ['ictassen:feedback', 'ictassen:feedback:tel']) addEventListener(t, () => { if (binnen) toonAantal(); });
+startFeedbackknop({ docent: true });
+
 async function showPanel() {
   binnen = true;
   const deel = location.hash.slice(1);
@@ -136,6 +149,7 @@ async function showPanel() {
   root.querySelector('[data-act="theme"]').addEventListener('click', toggleTheme);
   guard(root.querySelector('[data-act="logout"]'), async () => { binnen = false; cleanup?.(); cleanup = null; await sync.teacherLogout(); showLogin(); });
   cleanup?.(); cleanup = null;
+  toonAantal();
   const view = root.querySelector('#adm-view');
   try {
     cleanup = (await scherm.render(view, sync, toast)) || null;

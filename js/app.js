@@ -33,6 +33,7 @@ import { startStelling } from './core/stelling.js';
 import { applyStyle, getStyle } from './core/style.js';
 import { kanVoorlezen, leestVoor, leesVoor, onVoorlezen } from './core/voorlezen.js';
 import { startApp } from './core/app-op-scherm.js';
+import { startFeedbackknop } from './core/feedbackknop.js';
 
 initTheme();
 startApp();
@@ -215,6 +216,7 @@ onVoorlezen(paintTopbar);
 addEventListener('ictassen:stijl', paintTopbar);
 onMeekijken((m) => { meekijken = m; paintTopbar(); });
 startMeekijken();
+startFeedbackknop();
 
 // ---------------------------------------------------------------- start
 paintTopbar();

@@ -24,7 +24,7 @@ const stap = (t) => console.log(`ok  ${t}`);
 execFileSync('createdb', [DB]);
 let rest; let browser; let site;
 try {
-  psql('-f', 'tests/db/stub.sql'); psql('-f', process.env.OUD_SCHEMA || 'supabase/schema.sql'); if (!process.env.OUD_SCHEMA) psql('-f', 'supabase/links.sql');
+  psql('-f', 'tests/db/stub.sql'); psql('-f', process.env.OUD_SCHEMA || 'supabase/schema.sql'); if (!process.env.OUD_SCHEMA) { psql('-f', 'supabase/links.sql'); psql('-f', 'supabase/feedback.sql'); }
   sql(`do $$ begin create role authenticator login noinherit; exception when duplicate_object then null; end $$; grant anon, authenticated to authenticator;
        insert into auth.users (id, email) values ('${DOCENT}', 'docent@test'); insert into public.teachers (user_id) values ('${DOCENT}');`);
   const conf = `/tmp/${DB}.conf`;
@@ -82,6 +82,8 @@ try {
     assert.equal(r.xp, 45); stap('oude database: voortgang komt aan');
     await d.click('a[href="#beveiliging"]'); await d.waitForSelector('.adm-main h1, .adm-main h2'); stap('oude database: tab Beveiliging opent');
     await d.click('a[href="#les"]'); await d.waitForSelector('[data-l=oud]:visible'); assert.ok(await d.locator('.dl-form').isHidden()); stap('oude database: beheer legt uit dat links delen nog niet kan');
+    await l.click('.fb-knop'); await l.click('.fb__soort:has([value=idee])'); await l.fill('.fb textarea', 'Mijn idee'); await l.click('.fb [type=submit]'); await l.waitForSelector('.fb .form-error:has-text("nog niet aan")'); assert.equal(await l.inputValue('.fb textarea'), 'Mijn idee');
+    await d.click('a[href="#feedback"]'); await d.waitForSelector('.adm-main:has-text("supabase/feedback.sql")'); stap('oude database: feedback legt uit wat er nog moet');
     assert.deepEqual([...d.fouten, ...l.fouten], []);
     process.exitCode = 0; throw Object.assign(new Error('klaar'), { klaar: true });
   }
@@ -125,6 +127,12 @@ try {
   await d.locator('.dl-lijst li:has-text("H1A") [data-weg]').click(); await d.waitForFunction(() => document.querySelectorAll('[data-weg]').length === 1);
   await d.fill('.dl-form [name=url]', 'https://example.org/a?b=1'); await d.fill('.dl-form [name=titel]', '<b>Bron</b>'); await d.press('.dl-form [name=url]', 'Enter');
   await l.goto(`${site.url}index.html?live#/`); await l.reload(); await l.waitForSelector('.lk__item', { timeout: 30000 }); assert.equal(await l.locator('.lk__item').count(), 1); assert.match(await l.textContent('.lk__item'), /<b>Bron<\/b>example\.org/); assert.equal(await l.getAttribute('.lk__item', 'href'), 'https://example.org/a?b=1'); stap('leerling ziet alleen de link van de eigen klas');
+
+  // ---------- feedback
+  await l.goto(`${site.url}index.html?live#/spellen`); await l.click('.fb-knop'); await l.click('.fb__soort:has([value=lastig])'); await l.fill('.fb textarea', 'Ik snap de munten niet'); await l.click('.fb [type=submit]'); await l.waitForSelector('.fb', { state: 'detached' });
+  assert.equal(sql('select bron, soort, pagina, tekst from public.feedback'), 'leerling|lastig|spellen|Ik snap de munten niet');
+  await d.click('a[href="#feedback"]'); await d.waitForSelector('.fb-item:has-text("Ik snap de munten niet"):has-text("NeonVos (H1A)")'); await d.click('.fb-item [data-act=klaar]'); await d.waitForSelector('.fb-lijst .empty'); assert.equal(sql('select klaar from public.feedback'), 't');
+  await d.click('[data-klaar="1"]'); await d.click('[data-act=weg]'); await d.click('[data-act=weg]'); await d.waitForSelector('.fb-lijst .empty'); assert.equal(sql('select count(*) from public.feedback'), '0'); stap('feedback van leerling naar docent, afvinken en verwijderen');
 
   // ---------- docent ziet het, en kan uitloggen
   await d.click('a[href="#inbox"]'); await d.selectOption('[data-f=cls]', { label: 'H1A' }); await d.waitForSelector('.adm-needs li b'); assert.equal(await d.locator('.adm-main img[src="x"]').count(), 0); stap('exit-ticket met HTML erin is onschadelijk bij de docent');

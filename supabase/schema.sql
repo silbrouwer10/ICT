@@ -1199,6 +1199,11 @@ grant execute on function
   public.teacher_move_students(uuid[], uuid, boolean, boolean, boolean)
 to authenticated;
 
+-- Losse uitbreiding (supabase/feedback.sql): die rechten zijn hierboven ook dichtgezet, dus weer openzetten.
+do $$ begin
+  if to_regprocedure('public._feedback_rechten()') is not null then perform public._feedback_rechten(); end if;
+end $$;
+
 -- ---------------------------------------------------------------- startdata
 
 insert into public.classroom_state (class_id, sound_locked) values (null, true)

@@ -47,6 +47,13 @@
 //     live(classId, lessonId)                    -> { nu, tot, leerlingen[] }   (docent)
 //     handDown(studentId)                        (docent)
 //
+//   Feedback over het platform (supabase/feedback.sql)
+//     sendFeedback({ soort, tekst, pagina, apparaat, docent? }) -> { ok } | { queued } | { error: 'te_kort' | 'te_veel' | 'niet_beschikbaar' | 'mislukt' }
+//                                                   werkt ook zonder inlog; soort = idee | kapot | lastig | leuk
+//     listFeedback()                             -> [{ id, bron, soort, tekst, pagina, apparaat, klaar, createdAt, pseudonym, classCode }]   (docent)
+//                                                   of null: feedback.sql staat nog niet in de database
+//     countFeedback() / setFeedbackDone(id, klaar) / deleteFeedback(id)   (docent)
+//
 //   Docent (Fase 2: beheerderspaneel)
 //     teacherLogin({ email, password })          -> { ok } | { ok: false, error }   error 'tweede_stap': vraag de code uit de app
 //     teacherVerify(code) / teacherLogout() / isTeacher()
