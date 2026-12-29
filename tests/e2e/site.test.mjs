@@ -32,10 +32,10 @@ try {
   for (const n of '101') await p.click(`[data-n="${n}"]`);
   await p.click('[data-p=kat]'); await p.click('[data-p=raket]'); await p.click('[data-act=ja]'); await p.waitForSelector('.home-hero'); stap('inloggen');
 
-  const routes = ['', 'spellen', 'ik', 'duel', 'kluis', 'lootbox', 'ontdek', 'maken', 'arcade', 'stijl', 'privacy', ...LESSEN.map((l) => `les/${l.id}`), 'exit/les-01', ...MISSIES.map((m) => `missie/${m.id}`), ...MAKERS.map((m) => `maken/${m.id}`), ...VIDEOS.map((v) => `film/${v.id}`)];
+  const routes = ['', 'voor-jou', 'spellen', 'ik', 'duel', 'kluis', 'lootbox', 'ontdek', 'maken', 'arcade', 'stijl', 'privacy', ...LESSEN.map((l) => `les/${l.id}`), 'exit/les-01', ...MISSIES.map((m) => `missie/${m.id}`), ...MAKERS.map((m) => `maken/${m.id}`), ...VIDEOS.map((v) => `film/${v.id}`)];
   for (const [w, h] of [doe('laptop') && [1280, 850], doe('telefoon') && [390, 780]].filter(Boolean)) {
     await p.setViewportSize({ width: w, height: h });
-    for (const r of routes) { waar = `#/${r} (${w})`; await p.goto(`${site.url}#/${r}`); await p.waitForTimeout(90); assert.ok((await p.textContent('main')).trim().length > 20, `${waar} is leeg`); await emoji(p); await breed(p); if (['', 'ik', 'duel'].includes(r)) { await p.waitForTimeout(500); await foto(p, `scherm-${r || 'start'}-${w}`); } }
+    for (const r of routes) { waar = `#/${r} (${w})`; await p.goto(`${site.url}#/${r}`); await p.waitForTimeout(90); await p.waitForFunction(() => document.querySelector('main').textContent.trim().length > 20, null, { timeout: 5000 }).catch(() => assert.fail(`${waar} is leeg`)); await emoji(p); await breed(p); if (['', 'ik', 'duel'].includes(r)) { await p.waitForTimeout(500); await foto(p, `scherm-${r || 'start'}-${w}`); } }
   }
   await p.setViewportSize({ width: 1280, height: 850 }); if (doe('laptop') || doe('telefoon')) stap(`${routes.length} schermen`);
 

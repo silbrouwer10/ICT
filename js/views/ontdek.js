@@ -21,7 +21,7 @@ export function renderOntdek(root, student) {
   const nu = MISSIES.find((m) => !klaar(student, missieKey(m.id))) || MISSIES[0];
   const aantal = MISSIES.filter((m) => klaar(student, missieKey(m.id))).length;
   const kaart = (m, i) => `
-    <a class="game" href="#/missie/${m.id}" style="--i:${i}">
+    <a class="game" href="#/missie/${m.id}" style="--i:${Math.min(i, 9)}">
       <div class="game__cover">${coverSVG(missieKey(m.id))}${klaar(student, missieKey(m.id)) ? `<span class="ont-klaar">${icon('check', { size: 16 })} Gehaald</span>` : ''}</div>
       <div class="game__body"><h3>${esc(m.titel)}</h3><p>${esc(m.pitch)}</p>
         <div class="game__meta"><span>${icon('external-link', { size: 14 })} ${esc(m.site)}</span><span>${m.minuten} min</span></div></div>

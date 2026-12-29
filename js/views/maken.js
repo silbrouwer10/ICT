@@ -28,7 +28,9 @@ export async function renderMaken(root, id, student) {
     <div class="maak-kop"><a class="back-link" href="#/maken">${icon('arrow-left', { size: 16 })} Maaklab</a><h1>${esc(m.titel)}</h1></div>
     <div class="maak-vlak maak-vlak--${m.id}"></div>
     <section class="uitd" aria-label="Uitdagingen"></section>`;
+  const blad = root.firstElementChild;
   const { uitdagingen, start } = await import(`../makers/${id}.js`);
+  if (!blad.isConnected) return undefined; // de leerling is al ergens anders
   const bak = moduleStore(makerKey(id));
   const gehaald = new Set(bak.get('gehaald', []));
   // Op een ander apparaat gehaald? Dan telt de stand uit de database.

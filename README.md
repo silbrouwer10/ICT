@@ -25,7 +25,8 @@ De site draait **live op Supabase**. Op `http://localhost` staat hij in een oefe
 | Kluis met figuren, skins, extra's en achtergronden (geen mensen), vrij per level of uit een lootbox | Les-modus starten en fase kiezen (start, ontdekken, exit-ticket) |
 | Munten (1 per XP, 25 per exit-ticket) en lootboxes met open kansen | Klassen en schuilnamen beheren, ook in bulk of gegenereerd; codes zien, nieuwe code, inlogkaartjes printen; blokkeren, heractiveren, archiveren |
 | 30 lessen voor het hele jaar, met extra uitdagingen na elke les | In de les: live overzicht van wie waar is, wie vastloopt en wie hulp vraagt |
-| 20 spellen op vier niveaus, De Datatoren (elke etage moeilijker), duels op schuilnaam en elke dag drie missies | Schooljaar afsluiten: leerlingen doorzetten naar een nieuwe klas of verwijderen |
+| Voor jou: kies uit 36 hobby's en 11 leerwensen, en zie meteen welke spellen, missies en makers erbij horen (de keuze blijft op het apparaat) | |
+| 24 spellen op vier niveaus, De Datatoren (elke etage moeilijker), duels op schuilnaam en elke dag drie missies | Schooljaar afsluiten: leerlingen doorzetten naar een nieuwe klas of verwijderen |
 | Vaardighedenkaart per kerndoel | Leerdoelen-overzicht per klas; Beveiliging met tweede inlogstap, plaatjes en logboek |
 | Mijn stijl: kleuren, grotere en duidelijke letters, contrast, rustig beeld, voorlezen | |
 | Te installeren als app; opent ook bij haperende wifi | |
@@ -60,6 +61,7 @@ In de **oefenmodus** op localhost staat alles in de browser van één apparaat. 
 
 ```sh
 tests/e2e/alles.sh                      # elk scherm, elk spel, elke les (oefenmodus, met Playwright)
+node tests/e2e/hobby.test.mjs           # speelt de spellen en makers per hobby echt uit
 node tests/e2e/puzzels.test.mjs         # duizenden puzzels: is elke puzzel op te lossen?
 PGHOST=localhost PGUSER=postgres tests/db/run.sh                                  # database en rechten
 PGHOST=localhost PGUSER=postgres POSTGREST=postgrest node tests/e2e/database.test.mjs  # hele keten
@@ -84,6 +86,8 @@ Voeg het item toe in `js/core/catalog.js` (en de tekening in `js/core/avatar.js`
 | `js/admin/` | beheerderspaneel |
 | `js/views/` | schermen van de leerling-app |
 | `js/data/` | web-missies (`missies.js`), films (`videos.js`), leerdoelen, hobby's, leerwensen, module-register, lessen |
+| `js/data/werelden.js` | eigen inhoud voor elke losse hobby: stappenplan, metingen, winkel, app en plaatje |
+| `js/core/aanbod.js` | rekent uit wat er is per hobby, leerwens en leerdoel, met het minimum dat `check-register.mjs` bewaakt |
 | `js/makers/` | werkplaatsen van het Maaklab; toevoegen via `js/data/makers.js` |
 | `js/modules/` | games en Web-Missies (Fase 3) |
 | `supabase/` | database-schema met RLS |

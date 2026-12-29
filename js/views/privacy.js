@@ -9,7 +9,7 @@ export function renderPrivacy(root) {
     ['user-round', 'Je echte naam staat nergens', 'Je logt in met een code en twee plaatjes. Daar hoort een schuilnaam bij. Alleen je docent weet welke schuilnaam bij jou hoort. Die lijst staat niet op internet.'],
     ['shield-check', 'We bewaren zo weinig mogelijk', 'Alleen je XP, munten, badges, je figuur en items, welke missies je deed en je exit-tickets. Geen e-mail, geen foto, geen telefoonnummer. Hieronder kun je alles zelf bekijken.'],
     ['x', 'Geen reclame en geen volgers', 'Er zitten geen advertenties of trackers op deze site. Niemand verdient geld aan jouw klikken.'],
-    ['globe', 'Naar een andere site', 'Een web-missie opent een andere site in een nieuw tabblad. Die site heeft eigen regels. Je hebt er geen account nodig. Typ er nooit je naam, adres of wachtwoord. Je bewijs en alles uit het Maaklab blijft op je eigen apparaat.'],
+    ['globe', 'Naar een andere site', 'Een web-missie opent een andere site in een nieuw tabblad. Die site heeft eigen regels. Je hebt er geen account nodig. Typ er nooit je naam, adres of wachtwoord. Je bewijs en alles uit het Maaklab blijft op je eigen apparaat. Je keuzes bij Voor jou ook.'],
     ['hand', 'Jouw mening telt, zonder naam', 'Doet je docent een live stelling? Dan komt er een stip op het bord zonder naam. Stopt de stelling, dan wissen we de antwoorden.'],
     ['eye', 'Meekijken in de les', 'Je docent kan in de les zien bij welke stap of welk spel je bent. Dan staat bovenin de knop Hulp vragen. Je docent ziet niet wat je typt en niet wat je op andere sites doet. Na de les wissen we het.'],
     ['gamepad-2', 'Samen spelen', 'In een duel ziet de ander alleen je schuilnaam en je figuur. Je kunt elkaar geen berichten sturen. Na een dag wissen we de uitslag.'],
