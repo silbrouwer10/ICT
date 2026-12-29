@@ -1171,6 +1171,8 @@ revoke execute on all functions in schema public from public, anon, authenticate
 alter default privileges in schema public revoke all on tables from anon, authenticated;
 alter default privileges in schema public revoke all on sequences from anon, authenticated;
 alter default privileges in schema public revoke execute on functions from public, anon, authenticated;
+-- Links delen staat in supabase/links.sql. Is dat al gedraaid, zet dan de rechten daarvan weer goed.
+do $$ begin if to_regprocedure('public._links_rechten()') is not null then perform public._links_rechten(); end if; end $$;
 
 grant select on public.classroom_state, public.items to anon, authenticated;
 grant select on public.teachers, public.audit_log to authenticated;
@@ -1196,6 +1198,11 @@ grant execute on function
   public.teacher_follow(uuid, integer), public.teacher_live(uuid, text), public.teacher_hand_down(uuid),
   public.teacher_move_students(uuid[], uuid, boolean, boolean, boolean)
 to authenticated;
+
+-- Losse uitbreiding (supabase/feedback.sql): die rechten zijn hierboven ook dichtgezet, dus weer openzetten.
+do $$ begin
+  if to_regprocedure('public._feedback_rechten()') is not null then perform public._feedback_rechten(); end if;
+end $$;
 
 -- ---------------------------------------------------------------- startdata
 

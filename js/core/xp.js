@@ -13,9 +13,9 @@ export function levelInfo(xp = 0) {
 }
 
 export const BADGES = {
-  'eerste-stap':  { label: 'Eerste stap',   uitleg: 'Je eerste missie gespeeld.',                       icoon: 'compass',         kleur: '--c-cyan' },
+  'eerste-stap':  { label: 'Eerste stap',   uitleg: 'Je eerste spel gespeeld.',                       icoon: 'compass',         kleur: '--c-cyan' },
   'doorzetter':   { label: 'Doorzetter',    uitleg: 'Een level gehaald na drie of meer pogingen.',      icoon: 'flame',           kleur: '--c-coral' },
-  'ontdekker':    { label: 'Ontdekker',     uitleg: 'Drie verschillende modules geprobeerd.',           icoon: 'radar',           kleur: '--c-violet' },
+  'ontdekker':    { label: 'Ontdekker',     uitleg: 'Drie verschillende dingen gedaan.',           icoon: 'radar',           kleur: '--c-violet' },
   'meester':      { label: 'Meester',       uitleg: 'Een Master-level met drie sterren.',               icoon: 'trophy',          kleur: '--c-amber' },
   'reflecteerder':{ label: 'Reflecteerder', uitleg: 'Vijf exit-tickets ingevuld.',                      icoon: 'clipboard-check', kleur: '--c-volt' },
   'streak-3':     { label: 'Drie op rij',   uitleg: 'Drie dagen achter elkaar actief.',                 icoon: 'zap',             kleur: '--c-amber' },

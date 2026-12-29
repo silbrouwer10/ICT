@@ -24,6 +24,9 @@ export function renderIk(root, student) {
   const kaarten = MODULES.filter((m) => m.status !== 'gepland' && BEROEPEN[m.id]).map((m) => ({ m, b: BEROEPEN[m.id], n: perSpel.get(m.id) || 0 })).sort((a, b) => b.n - a.n);
   const top = kaarten[0]?.n > 0 ? kaarten[0].m.id : null;
 
+  // Laat zien wat je hebt en wat dichtbij is. Een muur van slotjes maakt niemand blij.
+  const jouwKaarten = [...kaarten.filter((k) => k.n), ...kaarten.filter((k) => !k.n).slice(0, 4)];
+
   const vaardig = vaardigheden(prog);
   const kans = [...vaardig].sort((a, b) => a.deel - b.deel).filter((v) => v.tip && v.deel < 1).slice(0, 3);
 
@@ -61,7 +64,7 @@ export function renderIk(root, student) {
 
     <h2 class="section-title">Beroepen achter de spellen <small>${kaarten.filter((k) => k.n).length} van ${kaarten.length}</small></h2>
     <div class="job-grid">
-      ${kaarten.map(({ m, b, n }) => (n ? `
+      ${jouwKaarten.map(({ m, b, n }) => (n ? `
         <article class="job-card is-on"><span class="job-card__icon">${icon(m.icoon, { size: 24 })}</span>
           ${m.id === top ? '<em>Past nu het best bij jou</em>' : ''}<b>${esc(b.naam)}</b><p>${esc(b.wat)}</p><small>${esc(b.dag)}</small></article>` : `
         <a class="job-card" href="#/module/${m.id}"><span class="job-card__icon">${icon('lock', { size: 22 })}</span><b>Nog geheim</b><small>Haal een ster bij ${esc(m.titel)}</small></a>`)).join('')}

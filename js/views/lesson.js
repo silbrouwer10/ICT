@@ -63,6 +63,7 @@ export async function renderLesson(root, lessonId) {
 
   root.innerHTML = `
     <section class="les" style="--les: var(${esc(lesson.kleur || '--c-cyan')})">
+      <a class="back-link" href="#/" title="Je stappen zijn bewaard">${icon('arrow-left', { size: 16 })} Start</a>
       <header class="les__head">
         <div>
           <span class="eyebrow">${esc(lesson.periode || 'Les')}</span>

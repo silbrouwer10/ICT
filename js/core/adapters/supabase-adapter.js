@@ -37,11 +37,15 @@ export async function createAdapter(config) {
     if (error) {
       const err = new Error(error.message || 'netwerk');
       err.oud = error.code === 'PGRST202'; // functie bestaat nog niet: supabase/schema.sql is nog niet bijgewerkt
+      err.code = error.code;
       err.offline = !status || status >= 500 || status === 429; // geen antwoord of server druk: later opnieuw
       throw err;
     }
     return data;
   };
+
+  /** Staat supabase/feedback.sql nog niet (goed) in de database? Tabel of functie onbekend, of geen rechten. */
+  const dicht = (e) => ['PGRST200', 'PGRST202', 'PGRST205', '42P01', '42501'].includes(e?.code);
 
   // ---------------------------------------------------------------- wachtrij bij slechte wifi
   let bezig = null;
@@ -138,7 +142,15 @@ export async function createAdapter(config) {
         p_token: token(), p_module: moduleId, p_level: level, p_score: score, p_stars: stars, p_xp_gain: xp, p_badges: badges,
       });
     },
-    async myData() { return rpc('student_my_data', { p_token: token() }); },
+    async myData() {
+      const [data, feedback] = await Promise.all([rpc('student_my_data', { p_token: token() }), rpc('student_my_feedback', { p_token: token() }).catch((e) => { if (dicht(e)) return []; throw e; })]);
+      return { ...data, feedback };
+    },
+    async sendFeedback({ soort, tekst, pagina, apparaat, docent = false }) {
+      try {
+        return await opslaan('send_feedback', { p_token: docent ? null : token() ?? null, p_soort: soort, p_tekst: tekst, p_pagina: pagina, p_apparaat: apparaat });
+      } catch (e) { return { error: dicht(e) ? 'niet_beschikbaar' : 'mislukt' }; }
+    },
     async saveAvatar(avatar) {
       await rpc('student_update_avatar', { p_token: token(), p_avatar: avatar });
     },
@@ -157,6 +169,7 @@ export async function createAdapter(config) {
     async duelStop() { await rpc('student_duel_stop', { p_token: token() }).catch(() => {}); },
     async daily() { try { return await rpc('student_daily', { p_token: token() }); } catch { return null; } },
     async here({ plek, niveau = null, hulp = null }) { return rpc('student_here', { p_token: token(), p_plek: plek, p_niveau: niveau, p_hulp: hulp }); },
+    async myLinks() { return rpc('student_links', { p_token: token() }); },
     async classStars() { return rpc('student_class_stars', { p_token: token() }); },
     async saveLessonStep({ lessonId, step, done = [] }) {
       return opslaan('student_lesson_step', { p_token: token(), p_lesson: lessonId, p_step: step, p_done: done });
@@ -308,6 +321,18 @@ export async function createAdapter(config) {
       const [{ id: _id, goal: _doel, follow_until: _volg, ...globaal } = {}] = must(await sb.from('classroom_state').select('*').is('class_id', null));
       must(await sb.from('classroom_state').insert({ ...globaal, ...row, class_id: classId }));
     },
+    async listLinks() {
+      const rows = must(await sb.from('shared_links').select('*').order('created_at', { ascending: false }).limit(200));
+      return rows.map((r) => ({ id: r.id, classId: r.class_id, url: r.url, titel: r.titel, tot: r.tot, at: r.created_at }));
+    },
+    async shareLink({ classId = null, url, titel, tot = null }) {
+      const { id } = must(await sb.from('shared_links').insert({ class_id: classId, url, titel, tot }).select('id').single());
+      // Dezelfde link stond er al voor deze klas? De nieuwe komt ervoor in de plaats.
+      const q = sb.from('shared_links').delete().eq('url', url).neq('id', id);
+      must(await (classId ? q.eq('class_id', classId) : q.is('class_id', null)));
+    },
+    async endLink(id) { must(await sb.from('shared_links').update({ tot: new Date().toISOString() }).eq('id', id)); },
+    async deleteLinks(ids) { must(await sb.from('shared_links').delete().in('id', ids)); },
     async pollVotes(classId, pollId) {
       let q = sb.from('poll_votes').select('waarde').eq('poll_id', pollId);
       if (classId) q = q.eq('class_id', classId);
@@ -329,6 +354,18 @@ export async function createAdapter(config) {
       if (lessonId) q = q.eq('lesson_id', lessonId);
       return must(await q);
     },
+    async listFeedback() {
+      const { data, error } = await sb.from('feedback').select('id, bron, soort, tekst, pagina, apparaat, klaar, created_at, students(pseudonym, classes(code))').order('created_at', { ascending: false }).limit(1000);
+      if (error) { if (dicht(error)) return null; throw new Error(error.message); }
+      const grens = Date.now() - 365 * 864e5; // ouder dan een jaar: wordt gewist bij de volgende inzending
+      return data.filter((r) => new Date(r.created_at) > grens).map(({ students: s, created_at: createdAt, ...r }) => ({ ...r, createdAt, pseudonym: s?.pseudonym || null, classCode: s?.classes?.code || null }));
+    },
+    async countFeedback() {
+      const { count, error } = await sb.from('feedback').select('id', { count: 'exact', head: true }).eq('klaar', false);
+      return error ? 0 : count || 0;
+    },
+    async setFeedbackDone(id, klaar) { must(await sb.from('feedback').update({ klaar }).eq('id', id)); },
+    async deleteFeedback(id) { must(await sb.from('feedback').delete().eq('id', id)); },
     async exportAll() {
       // Supabase geeft maximaal 1000 rijen per keer. Met vier klassen zit je daar zo overheen.
       const alles = async (tabel, kolommen, ...volgorde) => {

@@ -11,6 +11,7 @@ import { recordResult, settleBadges } from '../core/rewards.js';
 import { currentStudent } from '../core/session.js';
 import { loadCss } from '../core/game-kit.js';
 import { icon } from '../core/icons.js';
+import { spelKop } from './spelkop.js';
 import { esc } from '../core/ui.js';
 
 const DUUR = 60;
@@ -36,7 +37,7 @@ export function renderDuel(root, student) {
 
   function menu(melding = '') {
     schoon(); zoekt = false; const open = classroomState().duelsOpen !== false; let bot = 'vlot';
-    root.innerHTML = `<header class="page-head"><h1>Duel</h1><p class="lead">60 seconden, twee spelers, dezelfde puzzels. Wie haalt de meeste punten?</p></header>
+    root.innerHTML = `${spelKop('duel', '60 seconden, twee spelers, dezelfde puzzels. Wie haalt de meeste punten?')}
       ${melding ? `<p class="du-meld" role="status">${esc(melding)}</p>` : ''}
       <section class="du-start"><div><h2>Tegen een klasgenoot</h2><p>We zoeken iemand uit jouw klas die nu ook wil spelen. Jullie zien alleen elkaars schuilnaam en figuur.</p></div>
         <button type="button" class="btn btn--primary btn--lg" data-spel="alles" ${open ? '' : 'disabled'}>${icon('users', { size: 22 })} ${open ? 'Zoek een tegenstander' : 'Je docent heeft duels nu dichtgezet'}</button></section>

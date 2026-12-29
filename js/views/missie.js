@@ -117,7 +117,7 @@ export function renderFilm(root, id, student) {
   if (!v) { location.hash = '#/ontdek'; return undefined; }
   const key = filmKey(id);
   root.innerHTML = `
-    <a class="back-link" href="#/ontdek">${icon('arrow-left', { size: 16 })} Terug naar Ontdek</a>
+    <a class="back-link" href="#/ontdek">${icon('arrow-left', { size: 16 })} Alle missies</a>
     <section class="mis mis--film">
       <div class="mis-brief"><div class="film-scherm" style="--h:${v.tint}"></div><h1>${esc(v.titel)}</h1><p class="mis-taal">Van ${esc(v.kanaal)}</p>
         <p class="mis-weetje">${icon('eye', { size: 20 })}<span><b>Let tijdens het kijken op:</b> ${esc(v.kijk)}</span></p></div>

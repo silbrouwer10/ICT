@@ -1,16 +1,17 @@
-// Beheerderspaneel: docentlogin en navigatie tussen Live, Klassen, Exit-tickets, Lesstof, Export en Beveiliging.
+// Beheerderspaneel: docentlogin en navigatie tussen Les, Klassen, Resultaten, Feedback, Lesstof en Beveiliging.
 import { initTheme, toggleTheme } from '../core/theme.js';
 import { getSync } from '../core/sync-adapter.js';
 import { icon } from '../core/icons.js';
 import { esc, guard } from '../core/ui.js';
 import { renderLive } from './live-control.js';
-import { renderLesoverzicht } from './lesoverzicht.js';
 import { renderKlassen } from './klassen.js';
 import { renderInbox } from './exit-inbox.js';
 import { renderVoortgang } from './voortgang.js';
 import { renderLesstof } from './lesstof.js';
 import { renderExport } from './export.js';
 import { renderBeveiliging } from './beveiliging.js';
+import { renderFeedback } from './feedback-inbox.js';
+import { startFeedbackknop } from '../core/feedbackknop.js';
 
 initTheme();
 const root = document.getElementById('admin');
@@ -22,14 +23,17 @@ if (window.top !== window.self) {
 const sync = await getSync();
 let cleanup = null;
 
+// Een tab kan onderdelen hebben (`sub`). Elk onderdeel heeft een eigen adres, dus #voortgang werkt ook direct.
 const TABS = [
-  { id: 'live', label: 'Live', icoon: 'radar', render: renderLive },
-  { id: 'les', label: 'In de les', icoon: 'users', render: renderLesoverzicht },
-  { id: 'klassen', label: 'Klassen', icoon: 'user-round', render: renderKlassen },
-  { id: 'inbox', label: 'Exit-tickets', icoon: 'clipboard-check', render: renderInbox },
-  { id: 'voortgang', label: 'Voortgang', icoon: 'chart-column', render: renderVoortgang },
+  { id: 'les', label: 'Les', icoon: 'presentation', render: renderLive },
+  { id: 'klassen', label: 'Klassen', icoon: 'users', render: renderKlassen },
+  { id: 'inbox', label: 'Resultaten', icoon: 'chart-column', render: renderInbox, sub: [
+    { id: 'inbox', label: 'Exit-tickets', render: renderInbox },
+    { id: 'voortgang', label: 'Voortgang', render: renderVoortgang },
+    { id: 'export', label: 'Downloaden', render: renderExport },
+  ] },
+  { id: 'feedback', label: 'Feedback', icoon: 'message-square-plus', render: renderFeedback },
   { id: 'lesstof', label: 'Lesstof', icoon: 'book-open', render: renderLesstof },
-  { id: 'export', label: 'Export', icoon: 'layout-grid', render: renderExport },
   { id: 'beveiliging', label: 'Beveiliging', icoon: 'shield-check', render: renderBeveiliging },
 ];
 
@@ -39,7 +43,7 @@ function toast(text, ms = 4000) {
   const n = document.createElement('div');
   n.className = 'coach'; n.style.setProperty('--accent', 'var(--c-violet)');
   n.innerHTML = `<span class="coach__icon">${icon('check', { size: 18 })}</span><span>${esc(text)}</span>`;
-  r.append(n);
+  r.replaceChildren(n); // alleen de laatste melding, zodat er niets over je scherm stapelt
   setTimeout(() => { n.classList.add('coach--out'); setTimeout(() => n.remove(), 300); }, ms);
 }
 
@@ -103,7 +107,7 @@ function showTweedeStap() {
 }
 
 // Laptop onbeheerd achtergelaten? Na 3 uur zonder klik of toets is beheer vanzelf dicht. Ruim genoeg
-// voor een blokuur waarin het scherm gewoon op Live blijft staan.
+// voor een blokuur waarin het scherm gewoon op Les blijft staan.
 let laatst = Date.now(); let binnen = false;
 ['pointerdown', 'keydown'].forEach((t) => addEventListener(t, () => { laatst = Date.now(); }, { capture: true, passive: true }));
 setInterval(async () => {
@@ -111,9 +115,21 @@ setInterval(async () => {
   binnen = false; cleanup?.(); cleanup = null; await sync.teacherLogout(); showLogin('Je bent uitgelogd omdat er 3 uur niets gebeurde.');
 }, 30000);
 
+// Hoeveel feedback staat er nog open? Klein getal op de tab.
+async function toonAantal() {
+  const n = await sync.countFeedback().catch(() => 0);
+  const tab = root.querySelector('.adm-tab[href="#feedback"]'); if (!tab) return;
+  tab.querySelector('.fb-aantal')?.remove();
+  if (n) tab.insertAdjacentHTML('beforeend', `<b class="fb-aantal" aria-label="${n} open">${n > 99 ? '99+' : n}</b>`);
+}
+for (const t of ['ictassen:feedback', 'ictassen:feedback:tel']) addEventListener(t, () => { if (binnen) toonAantal(); });
+startFeedbackknop({ docent: true });
+
 async function showPanel() {
   binnen = true;
-  const current = TABS.find((t) => t.id === location.hash.slice(1)) || TABS[0];
+  const deel = location.hash.slice(1);
+  const current = TABS.find((t) => t.id === deel || t.sub?.some((s) => s.id === deel)) || TABS[0];
+  const scherm = current.sub?.find((s) => s.id === deel) || current;
   root.innerHTML = `
     <header class="adm-top">
       <a class="brand" href="./"><img class="brand-mark" src="assets/brand-mark.svg" alt="" width="32" height="32"> ICTassen <span class="adm-badge">Beheer</span></a>
@@ -126,17 +142,23 @@ async function showPanel() {
         <button class="btn btn--icon" data-act="logout">${icon('log-out', { label: 'Uitloggen' })}</button>
       </div>
     </header>
-    <main class="adm-main" id="adm-view"></main>`;
+    <main class="adm-main">
+      ${current.sub ? `<nav class="adm-sub" aria-label="${current.label}">${current.sub.map((s) => `<a href="#${s.id}" aria-current="${s.id === scherm.id ? 'page' : 'false'}">${s.label}</a>`).join('')}</nav>` : ''}
+      <div id="adm-view"></div>
+    </main>`;
   root.querySelector('[data-act="theme"]').addEventListener('click', toggleTheme);
   guard(root.querySelector('[data-act="logout"]'), async () => { binnen = false; cleanup?.(); cleanup = null; await sync.teacherLogout(); showLogin(); });
   cleanup?.(); cleanup = null;
+  toonAantal();
   const view = root.querySelector('#adm-view');
   try {
-    cleanup = (await current.render(view, sync, toast)) || null;
+    cleanup = (await scherm.render(view, sync, toast)) || null;
   } catch (e) {
     view.innerHTML = `<div class="empty">Er ging iets mis: ${esc(e.message)}</div>`;
   }
 }
 
+// Klik ernaast sluit een open "Meer"-menu.
+document.addEventListener('click', (e) => document.querySelectorAll('.adm-menu[open]').forEach((m) => { if (!m.contains(e.target)) m.open = false; }));
 addEventListener('hashchange', async () => { if (await sync.isTeacher()) showPanel(); });
 (await sync.isTeacher()) ? showPanel() : showLogin();

@@ -182,6 +182,64 @@ reset role; set role anon;
 select t.fout(format('select public.student_me(%L)', vos), '28000', 'na doorzetten opnieuw inloggen') from z;
 reset role;
 
+-- ---------- links van de docent
+create temp table lt as select gen_random_uuid() a, gen_random_uuid() b;
+grant select on lt to anon, authenticated;
+insert into public.students (class_id, pseudonym) select h1a, 'LinkA' from z union all select h1b, 'LinkB' from z;
+insert into public.student_sessions (token_hash, student_id) select public._token_hash(case s.pseudonym when 'LinkA' then lt.a else lt.b end), s.id from public.students s, lt where s.pseudonym in ('LinkA', 'LinkB');
+set role authenticated;
+insert into public.shared_links (class_id, url, titel) select h1a, 'https://kahoot.it/x', 'Kahoot' from z;
+insert into public.shared_links (class_id, url, titel, tot) values (null, '#/module/pakketpost', 'Pakketpost', now() + interval '1 hour'), (null, 'https://oud.nl/', 'Oud', now() - interval '1 minute');
+select t.fout('insert into public.shared_links (url, titel) values (''javascript:alert(1)'', ''x'')', '23514', 'alleen gewone webadressen');
+reset role; set role anon;
+select t.ok(json_array_length(public.student_links(a)) = 2, 'eigen klas en alle klassen, verlopen link niet') from lt;
+select t.ok(json_array_length(public.student_links(b)) = 1 and public.student_links(b)::text not like '%kahoot%', 'andere klas ziet de link niet') from lt;
+select t.ok((select links_at is not null from public.classroom_state where class_id is null), 'leerlingschermen krijgen een seintje');
+select t.fout('select * from public.shared_links', '42501', 'zonder inloggen geen links');
+select t.fout('select public.student_links(gen_random_uuid())', '28000', 'links vragen om een geldige sessie');
+reset role;
+
+-- ---------- feedback (supabase/feedback.sql; run.sh draait schema.sql er daarna nog eens overheen)
+select code as fcode, plaat as fplaat from (select login_code code, login_symbols plaat from public.students where pseudonym = 'TestVos2') x \gset
+truncate public.login_failures;
+set role anon;
+select set_config('request.jwt.claims', '', false);
+select t.net('203.0.113.50');
+select public.student_login(:'fcode', :'fplaat') ->> 'token' as ftok \gset
+select t.fout('select * from public.feedback', '42501', 'anon leest geen feedback');
+select t.fout('insert into public.feedback (bron, soort, tekst, pagina) values (''docent'', ''idee'', ''hoi'', ''start'')', '42501', 'anon schrijft niet direct in feedback');
+select t.fout('select public._feedback_rechten()', '42501', 'anon mag geen rechten zetten');
+select t.ok(public.send_feedback(:'ftok', 'kapot', 'Mail mij op vos@school.nl of 06-12345678 of +31 6 1234 5678. Score 100 200 300 op 01-02-2026', 'module/datatoren', 'laptop') ->> 'ok' = 'true', 'leerling stuurt feedback');
+select t.ok(public.student_my_feedback(:'ftok') -> 0 ->> 'tekst' = 'Mail mij op [e-mail weggehaald] of [nummer weggehaald] of [nummer weggehaald]. Score 100 200 300 op 01-02-2026', 'e-mail en telefoon weg, gewone getallen blijven');
+select t.ok(public.send_feedback(:'ftok', 'idee', ' x ', 'start') ->> 'error' = 'te_kort', 'te korte feedback wordt geweigerd');
+select t.fout(format('select public.send_feedback(%L, ''hack'', ''hallo'', ''start'')', :'ftok'), '23514', 'onbekende soort wordt geweigerd');
+select t.fout('select public.send_feedback(gen_random_uuid(), ''idee'', ''hallo'', ''start'')', '28000', 'verzonnen token stuurt niets');
+select t.fout('select public.student_my_feedback(null)', '28000', 'zonder token geen feedback te lezen');
+do $$ begin for i in 1..35 loop perform public.send_feedback(null, 'idee', 'bezoeker ' || i, '<script>'); end loop; end $$;
+select t.ok(public.send_feedback(null, 'idee', 'nog een', 'login') ->> 'error' = 'te_veel', 'rem op feedback zonder inlog');
+select t.ok(count(*) filter (where x ->> 'ok' = 'true') = 9, 'een leerling stuurt hooguit 10 per dag') from (select public.send_feedback(:'ftok', 'idee', 'nummer ' || i, 'start') x from generate_series(1, 12) i) y;
+reset role;
+select t.ok(count(*) = 30 and bool_and(student_id is null and pagina = 'onbekend'), 'zonder inlog geen afzender, vreemde pagina wordt onbekend') from public.feedback where bron = 'bezoeker';
+set role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-00000000000b","role":"authenticated","aal":"aal1"}', false);
+select t.ok((select count(*) from public.feedback) = 0, 'een account dat geen docent is ziet geen feedback');
+reset role; delete from auth.mfa_factors; set role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-00000000000a","role":"authenticated","aal":"aal1"}', false);
+select t.ok((select count(*) from public.feedback) = 40, 'docent ziet alle feedback');
+select t.ok(public.send_feedback(null, 'idee', 'notitie', 'beheer') ->> 'ok' = 'true', 'docent stuurt zelf feedback');
+select t.ok(exists (select 1 from public.feedback where bron = 'docent'), 'en die staat op naam van docent');
+update public.feedback set klaar = true where bron = 'docent';
+select t.ok((select klaar from public.feedback where bron = 'docent'), 'docent vinkt af');
+select t.fout('update public.feedback set tekst = ''anders''', '42501', 'docent kan de tekst niet veranderen');
+delete from public.feedback where bron = 'docent';
+select t.ok(not exists (select 1 from public.feedback where bron = 'docent'), 'docent verwijdert feedback');
+reset role; select set_config('request.jwt.claims', '', false);
+update public.feedback set created_at = now() - interval '13 months' where bron = 'bezoeker';
+select public.send_feedback(null, 'leuk', 'mooie site', 'login');
+select t.ok((select count(*) from public.feedback where bron = 'bezoeker') = 1, 'na een jaar is feedback gewist');
+begin; delete from public.students where pseudonym = 'TestVos2';
+select t.ok(not exists (select 1 from public.feedback where bron = 'leerling'), 'leerling weg is feedback weg'); rollback;
+
 -- ---------- algemeen
 select t.ok(not exists (select 1 from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname = 'public' and c.relkind = 'r' and not c.relrowsecurity), 'elke tabel heeft Row Level Security');
 select t.ok(not exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.prosecdef and p.proconfig is null), 'elke security definer-functie heeft een vast search_path');

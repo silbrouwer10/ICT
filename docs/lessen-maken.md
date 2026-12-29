@@ -108,4 +108,4 @@ De lessen van periode 1 en 2 staan in `tools/lessen-bron.py`, die van periode 3 
 
 ## De arcade
 
-Na de les (route en exit-ticket af) gaat de arcade open: korte minigames van een minuut. Een rondje kost 15 munten. In het beheerderspaneel zet je onder Live **speeltijd** aan voor 5, 10 of 15 minuten; dan is de arcade voor iedereen gratis open, ook tijdens de les. Nieuwe arcade-games komen in `js/arcade/games/` en in `js/arcade/register.js`.
+Na de les (route en exit-ticket af) gaat de arcade open: korte minigames van een minuut. Een rondje kost 15 munten. In het beheerderspaneel zet je bij Les, onder Meer, **speeltijd** aan voor 5, 10 of 15 minuten; dan is de arcade voor iedereen gratis open, ook tijdens de les. Nieuwe arcade-games komen in `js/arcade/games/` en in `js/arcade/register.js`.

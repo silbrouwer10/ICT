@@ -2,8 +2,6 @@
    Arcade: korte minigames na de les
    ========================================================================== */
 
-.arc-head { grid-template-columns: 1fr auto; align-items: end; gap: var(--s-4); }
-@media (max-width: 760px) { .arc-head { grid-template-columns: 1fr; } }
 .arc-pill { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: var(--r-pill);
   background: var(--surface-1); border: 1px solid var(--line-strong); color: var(--text-dim); font-size: var(--fs-sm); }
 .arc-pill b { color: var(--text); font-variant-numeric: tabular-nums; }
@@ -44,7 +42,7 @@
 .arc-lock { max-width: 560px; margin: var(--s-6) auto; display: grid; justify-items: center; gap: var(--s-4); text-align: center; animation: rise 0.5s var(--ease-out) both; }
 .arc-lock__icon { width: 96px; height: 96px; display: grid; place-items: center; border-radius: calc(30px * var(--shape)); color: var(--c-violet);
   background: color-mix(in srgb, var(--c-violet) 14%, transparent); box-shadow: var(--glow); }
-.arc-lock h1 { font: 700 var(--fs-xl) var(--font-display); }
+.arc-lock h2 { font: 700 var(--fs-xl) var(--font-display); }
 .arc-lock > p { color: var(--text-dim); font-size: var(--fs-md); }
 .arc-lock__steps { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--s-2); width: 100%; }
 .arc-lock__steps li { display: flex; align-items: center; gap: var(--s-3); padding: 14px 18px; border-radius: calc(16px * var(--shape)); text-align: left;
