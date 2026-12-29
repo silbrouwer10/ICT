@@ -32,10 +32,10 @@ try {
   for (const n of '101') await p.click(`[data-n="${n}"]`);
   await p.click('[data-p=kat]'); await p.click('[data-p=raket]'); await p.click('[data-act=ja]'); await p.waitForSelector('.home-hero'); stap('inloggen');
 
-  const routes = ['', 'spellen', 'ik', 'duel', 'kluis', 'lootbox', 'ontdek', 'maken', 'arcade', 'stijl', 'privacy', ...LESSEN.map((l) => `les/${l.id}`), 'exit/les-01', ...MISSIES.map((m) => `missie/${m.id}`), ...MAKERS.map((m) => `maken/${m.id}`), ...VIDEOS.map((v) => `film/${v.id}`)];
+  const routes = ['', 'voor-jou', 'spellen', 'ik', 'duel', 'kluis', 'lootbox', 'ontdek', 'maken', 'arcade', 'stijl', 'privacy', ...LESSEN.map((l) => `les/${l.id}`), 'exit/les-01', ...MISSIES.map((m) => `missie/${m.id}`), ...MAKERS.map((m) => `maken/${m.id}`), ...VIDEOS.map((v) => `film/${v.id}`)];
   for (const [w, h] of [doe('laptop') && [1280, 850], doe('telefoon') && [390, 780]].filter(Boolean)) {
     await p.setViewportSize({ width: w, height: h });
-    for (const r of routes) { waar = `#/${r} (${w})`; await p.goto(`${site.url}#/${r}`); await p.waitForTimeout(90); assert.ok((await p.textContent('main')).trim().length > 20, `${waar} is leeg`); await emoji(p); await breed(p); if (['', 'ik', 'duel'].includes(r)) { await p.waitForTimeout(500); await foto(p, `scherm-${r || 'start'}-${w}`); } }
+    for (const r of routes) { waar = `#/${r} (${w})`; await p.goto(`${site.url}#/${r}`); await p.waitForTimeout(90); await p.waitForFunction(() => document.querySelector('main').textContent.trim().length > 20, null, { timeout: 5000 }).catch(() => assert.fail(`${waar} is leeg`)); await emoji(p); await breed(p); if (['', 'ik', 'duel'].includes(r)) { await p.waitForTimeout(500); await foto(p, `scherm-${r || 'start'}-${w}`); } }
   }
   await p.setViewportSize({ width: 1280, height: 850 }); if (doe('laptop') || doe('telefoon')) stap(`${routes.length} schermen`);
 
@@ -128,6 +128,18 @@ try {
   const d = await c.newPage(); kijk(d); waar = 'beheer'; await d.goto(`${site.url}beheer.html`); await d.fill('[name=password]', 'demo'); await d.click('[type=submit]'); await d.waitForSelector('.adm-tabs');
   for (const t of await d.locator('.adm-tabs a').evaluateAll((l) => l.map((a) => a.getAttribute('href')))) { waar = `beheer ${t}`; await d.click(`.adm-tabs a[href="${t}"]`); await d.waitForTimeout(250); await d.waitForFunction(() => document.querySelector('.adm-main').textContent.trim().length > 20); await emoji(d); if (t === '#voortgang') { for (const v of await d.locator('.adm-main select').first().locator('option').evaluateAll((l) => l.map((o) => o.value))) { await d.locator('.adm-main select').first().selectOption(v); await d.waitForTimeout(150); if (await d.locator('.vg, .adm-main table').count()) break; } await d.click('[data-wat=doelen]'); await d.waitForSelector('.vg--doel'); } await foto(d, `beheer-${t.slice(1)}`); }
   stap('alle tabs van beheer');
+
+  // ---------- link delen: van plakken tot klikken
+  waar = 'link delen'; await p.goto(`${site.url}#/module/pakketpost`); await p.waitForSelector('.levelpick'); await d.click('.adm-tabs a[href="#live"]'); await d.waitForSelector('.dl-form');
+  assert.deepEqual(await d.evaluate(async () => { const { leesLink } = await import('./js/admin/deel-link.js'); const h = 'https://x.nl/ICT/beheer.html'; return ['kahoot.it', 'Kijk op https://a.nl/b?c=1 voor de les', 'javascript:alert(1)', 'hallo klas', 'https://x.nl/ICT/#/les/les-03', 'https://x.nl/ICT/beheer.html#live', '#/duel', 'https://x.nl/anders'].map((t) => leesLink(t, h)); }),
+    ['https://kahoot.it/', 'https://a.nl/b?c=1', null, null, '#/les/les-03', '#/', '#/duel', 'https://x.nl/anders']);
+  await d.click('.dl-form [type=submit]'); assert.match(await d.textContent('.dl-form .form-error'), /Plak eerst/);
+  await d.fill('.dl-form [name=url]', 'kahoot.it'); await d.press('.dl-form [name=url]', 'Enter'); await p.waitForSelector('.lk__item.is-nieuw'); assert.equal(await p.getAttribute('.lk__item', 'target'), '_blank'); await foto(p, 'link-leerling'); assert.equal(await p.locator('.levelpick').count(), 1);
+  await p.click('.lk [data-act=dicht]'); await p.waitForFunction(() => !document.querySelector('.lk')); await p.reload(); await p.waitForSelector('.lk-knop'); await p.waitForTimeout(300); assert.equal(await p.locator('.lk').count(), 0, 'gesloten link springt niet opnieuw open');
+  await d.selectOption('.dl-form [name=plek]', '#/les/les-03'); await d.click('.dl-form [type=submit]'); await p.waitForSelector('.lk__item >> nth=1'); await d.waitForTimeout(300); await foto(d, 'link-beheer');
+  for (const w of [390, 1280]) { await p.setViewportSize({ width: w, height: 780 }); await breed(p); await foto(p, `link-${w}`); await d.setViewportSize({ width: w, height: 850 }); await breed(d); await foto(d, `link-beheer-${w}`); }
+  await p.click('.lk__item.is-nieuw'); await p.waitForSelector('.les'); assert.match(p.url(), /les-03/); await p.click('[data-act=links]'); await p.waitForSelector('.lk'); await p.keyboard.press('Escape'); await p.waitForFunction(() => !document.querySelector('.lk'));
+  for (let i = 0; i < 2; i += 1) { await d.locator('[data-weg]').first().click(); await d.waitForFunction((n) => document.querySelectorAll('[data-weg]').length === n, 1 - i); } await p.waitForFunction(() => !document.querySelector('.lk-knop')); stap('link delen, openen, terugvinden en weghalen');
   }
   assert.deepEqual([...new Set(fouten)], []); stap('geen fouten, geen geblokkeerde onderdelen, geen emoji');
 } finally { if (fouten.length) console.log([...new Set(fouten)].slice(0, 25).join('\n')); await browser.close(); site.stop(); }

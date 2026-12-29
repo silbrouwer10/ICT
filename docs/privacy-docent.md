@@ -12,6 +12,7 @@
 | Voortgang per module en niveau | Zien waar leerlingen vastlopen |
 | Antwoord op een live stelling (getal 0 tot 100) | Stip op het bord, zonder naam. Wordt gewist als de docent de stelling stopt of een nieuwe start |
 | Plek in het platform tijdens de les: één regel per leerling met les, stap of spel, tijdstip en of er hulp is gevraagd | Lesoverzicht. Alleen zolang de docent *Volg deze les* aan heeft (hooguit twee uur). De regel wordt steeds overschreven, dus er ontstaat geen geschiedenis. Stoppen wist alles meteen |
+| Links die de docent deelt (adres, naam, klas) | Alleen zichtbaar voor ingelogde leerlingen van die klas. Wie klikt, wordt niet bewaard |
 | Duels: twee schuilnamen en twee scores | Samen spelen. Na een dag gewist |
 | Dagmissies van vandaag | Elke dag drie nieuwe doelen. Alleen de laatste dag blijft staan |
 | Logboek van beheeracties (tijd, soort actie, klas of schuilnaam) | Nagaan wat er in het beheer is gebeurd |

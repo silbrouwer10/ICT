@@ -46,7 +46,7 @@ export function renderSpeelhal(root, student) {
     const live = list.filter((m) => m.status !== 'gepland');
     const later = list.filter((m) => m.status === 'gepland');
     games.innerHTML = live.map((m, i) => `
-      <a class="game" href="#/module/${m.id}" style="--i:${i}">
+      <a class="game" href="#/module/${m.id}" style="--i:${Math.min(i, 9)}">
         <div class="game__cover">${coverSVG(m.id)}<span class="game__type">${TYPE_LABEL[m.type]}</span></div>
         <div class="game__body">
           <h3>${esc(m.titel)}</h3>

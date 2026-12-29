@@ -11,8 +11,10 @@ export const LEERWENSEN = [
   { id: 'hacken',       label: 'Hacken & beveiligen',        aantal: 10, voorbeelden: ['hacken', 'veiligheid online', 'veilige website'] },
   { id: 'nepnieuws',    label: 'Nepnieuws & nepmail herkennen', aantal: 4, voorbeelden: ['fake nieuws', 'fake mail'] },
   { id: 'apps',         label: 'Apps maken & slim gebruiken', aantal: 4, voorbeelden: ['app', 'apps handig gebruiken'] },
-  { id: 'animeren',     label: 'Animeren, renderen & AI-video', aantal: 4, voorbeelden: ['animeren', 'renderen', 'AI-filmpjes'] },
+  { id: 'animeren',     label: 'Animeren, renderen & AI-video', aantal: 4, voorbeelden: ['animeren', 'renderen', '3D', 'AI-filmpjes'] },
   { id: 'computer',     label: 'Snappen hoe je computer werkt', aantal: 6, voorbeelden: ['laptop gebruiken', 'opslaan', 'meer over computers'] },
+  { id: 'leren',        label: 'Slim leren & rustig blijven', aantal: 5, voorbeelden: ['met druk omgaan', 'overgaan', 'slimmer worden'] },
+  { id: 'bedrijf',      label: 'Een eigen bedrijf',          aantal: null, voorbeelden: ['bedrijf'] }, // te weinig leerlingen om een aantal te noemen
 ];
 
 export const wensById = new Map(LEERWENSEN.map((w) => [w.id, w]));

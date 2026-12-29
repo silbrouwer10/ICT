@@ -8,6 +8,7 @@
 //
 // g (het spel-object) heeft:
 //   g.root, g.level, g.audio, g.store
+//   g.vlak()                 schoon vlak voor een nieuwe ronde (oude luisteraars verdwijnen mee)
 //   g.on(doel, type, fn)     luisteraar die vanzelf wordt opgeruimd en stil is tijdens de pauze
 //   g.after(ms, fn)          wachten; de tijd staat stil tijdens de pauze
 //   g.good / g.wrong / g.hint / g.say   coachende melding met geluid
@@ -48,6 +49,8 @@ export function defineModule({ css, levels }) {
     const game = {
       root, level: ctx.level, audio, feedback, store: ctx.store,
       get paused() { return paused; },
+      /** Schoon vlak voor een nieuwe ronde. Luisteraars op het oude vlak verdwijnen vanzelf mee. */
+      vlak() { const d = document.createElement('div'); d.className = 'gk-ronde'; root.replaceChildren(d); return d; },
       on(target, type, fn, opts = {}) { target.addEventListener(type, (e) => { if (!paused) fn(e); }, { ...opts, signal: abort.signal }); },
       after(ms, fn) { const t = { left: ms, fn }; timers.add(t); if (!paused) run(t); return () => { clearTimeout(t.id); timers.delete(t); }; },
       freeze() { timers.forEach((t) => { clearTimeout(t.id); t.left = Math.max(0, t.left - (Date.now() - t.since)); }); },

@@ -89,6 +89,8 @@ export async function createAdapter() {
     return db.progress.filter((p) => wie.has(p.studentId)).reduce((n, p) => n + p.stars, 0);
   };
 
+  const linksGewijzigd = () => { db.state.global.linksAt = new Date().toISOString(); save(); };
+
   return {
     mode: 'local',
 
@@ -258,6 +260,10 @@ export async function createAdapter() {
       return { xp: s.xp, coins: s.coins, done: row.done };
     },
 
+    async myLinks() {
+      const s = currentStudent(); if (!s) throw new Error('sessie_ongeldig');
+      return (db.links || []).filter((l) => (!l.classId || l.classId === s.classId) && (!l.tot || new Date(l.tot) > Date.now())).map(({ id, url, titel, tot }) => ({ id, url, titel, tot }));
+    },
     // ---------------------------------------------------------------- live klasstatus
     async getClassroomState(classId) {
       load();
@@ -333,6 +339,14 @@ export async function createAdapter() {
       else for (const key of Object.keys(db.state)) db.state[key] = { ...db.state[key], ...patch };
       save();
     },
+    async listLinks() { requireTeacher(); load(); return db.links || []; },
+    async shareLink({ classId = null, url, titel, tot = null }) {
+      requireTeacher(); load();
+      db.links = [{ id: uid(), classId, url, titel, tot, at: new Date().toISOString() }, ...(db.links || []).filter((l) => l.url !== url || l.classId !== classId)];
+      linksGewijzigd();
+    },
+    async endLink(id) { requireTeacher(); load(); const l = (db.links || []).find((x) => x.id === id); if (l) { l.tot = new Date().toISOString(); linksGewijzigd(); } },
+    async deleteLinks(ids) { requireTeacher(); load(); db.links = (db.links || []).filter((l) => !ids.includes(l.id)); linksGewijzigd(); },
     async pollVotes(classId, pollId) {
       requireTeacher(); load();
       return (db.votes || []).filter((v) => v.pollId === pollId && (!classId || v.classId === classId)).map((v) => v.waarde);
@@ -390,6 +404,7 @@ export async function createAdapter() {
       for (const k of ['progress', 'exitTickets', 'lessonProgress', 'votes']) db[k] = (db[k] || []).filter((r) => !weg.has(r.studentId));
       db.students = db.students.filter((s) => s.classId !== classId);
       db.classes = db.classes.filter((c) => c.id !== classId);
+      db.links = (db.links || []).filter((l) => l.classId !== classId);
       delete db.state[classId]; save();
     },
     async listExitTickets({ classId, lessonId } = {}) {

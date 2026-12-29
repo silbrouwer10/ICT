@@ -182,6 +182,23 @@ reset role; set role anon;
 select t.fout(format('select public.student_me(%L)', vos), '28000', 'na doorzetten opnieuw inloggen') from z;
 reset role;
 
+-- ---------- links van de docent
+create temp table lt as select gen_random_uuid() a, gen_random_uuid() b;
+grant select on lt to anon, authenticated;
+insert into public.students (class_id, pseudonym) select h1a, 'LinkA' from z union all select h1b, 'LinkB' from z;
+insert into public.student_sessions (token_hash, student_id) select public._token_hash(case s.pseudonym when 'LinkA' then lt.a else lt.b end), s.id from public.students s, lt where s.pseudonym in ('LinkA', 'LinkB');
+set role authenticated;
+insert into public.shared_links (class_id, url, titel) select h1a, 'https://kahoot.it/x', 'Kahoot' from z;
+insert into public.shared_links (class_id, url, titel, tot) values (null, '#/module/pakketpost', 'Pakketpost', now() + interval '1 hour'), (null, 'https://oud.nl/', 'Oud', now() - interval '1 minute');
+select t.fout('insert into public.shared_links (url, titel) values (''javascript:alert(1)'', ''x'')', '23514', 'alleen gewone webadressen');
+reset role; set role anon;
+select t.ok(json_array_length(public.student_links(a)) = 2, 'eigen klas en alle klassen, verlopen link niet') from lt;
+select t.ok(json_array_length(public.student_links(b)) = 1 and public.student_links(b)::text not like '%kahoot%', 'andere klas ziet de link niet') from lt;
+select t.ok((select links_at is not null from public.classroom_state where class_id is null), 'leerlingschermen krijgen een seintje');
+select t.fout('select * from public.shared_links', '42501', 'zonder inloggen geen links');
+select t.fout('select public.student_links(gen_random_uuid())', '28000', 'links vragen om een geldige sessie');
+reset role;
+
 -- ---------- algemeen
 select t.ok(not exists (select 1 from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname = 'public' and c.relkind = 'r' and not c.relrowsecurity), 'elke tabel heeft Row Level Security');
 select t.ok(not exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.prosecdef and p.proconfig is null), 'elke security definer-functie heeft een vast search_path');

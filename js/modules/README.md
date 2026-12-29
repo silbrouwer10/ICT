@@ -24,3 +24,11 @@ export default defineModule({
 ```
 
 Gebruik `g.on` en `g.after` in plaats van `addEventListener` en `setTimeout`. Dan staat je spel vanzelf stil als de docent op pauze drukt. Een plaatje voor de speelhal maak je in [`/js/core/covers.js`](../core/covers.js).
+
+Teken je meer rondes achter elkaar? Vraag dan per ronde een leeg vlak met `g.vlak()`. De luisteraars van de vorige ronde verdwijnen dan mee.
+
+## Een spel dat de hobby van de leerling gebruikt
+
+`metHobby(g, begin)` uit [`/js/core/voorkeur.js`](../core/voorkeur.js) vraagt een hobby als de leerling die nog niet koos. `mijnWerelden(n)` geeft daarna werelden uit [`/js/data/werelden.js`](../data/werelden.js), met de eigen hobby vooraan. Zet in het register `werelden: true`, dan telt het spel mee als eigen inhoud voor alle hobby's.
+
+Een nieuwe hobby? Voeg één object toe aan `werelden.js`. `node tools/check-register.mjs` keurt af als er iets mist, of als een hobby, leerwens of leerdoel onder het minimum zakt.
