@@ -1,5 +1,5 @@
-// Spellen: alle games als echte game-kaarten met cover. Eén rij filters op wat je vet vindt.
-// Games die nog gebouwd worden staan apart onder "Komt eraan", zodat je nooit op een lege game klikt.
+// Spellen: alle games op één pagina. Zoeken op naam, of alleen zien wat bij een hobby past.
+// Wat je al begon staat vooraan, dan wat nieuw is, en wat je helemaal af hebt staat achteraan.
 
 import { MODULES, NIVEAUS } from '../data/module-register.js';
 import { HOBBYS } from '../data/hobbys.js';
@@ -8,62 +8,56 @@ import { coverSVG } from '../core/covers.js';
 import { icon } from '../core/icons.js';
 import { esc } from '../core/ui.js';
 import { store } from '../core/store.js';
+import { spelKop } from './spelkop.js';
 
-const TYPE_LABEL = { game: 'Game', simulatie: 'Simulatie', 'web-missie': 'Web-missie', puzzel: 'Puzzel' };
-
-function starsFor(student, m) {
+/** Hoever ben je met dit spel? Eén regel in gewone woorden. */
+function stand(student, m) {
   const prog = (student.progress || []).filter((p) => p.moduleId === m.id);
-  return NIVEAUS.filter((n) => m.niveaus.includes(n.id) && n.id !== 'eindeloos').map((n) => {
-    const s = prog.find((p) => p.level === n.id)?.stars || 0;
-    return `<span class="lvl" title="${n.label}: ${s} van 3 sterren"><small>${n.label[0]}</small>${[0, 1, 2].map((i) => `<i class="${s > i ? 'on' : ''}"></i>`).join('')}</span>`;
-  }).join('');
+  const max = m.niveaus.filter((n) => n !== 'eindeloos').length * 3;
+  const n = NIVEAUS.filter((l) => l.id !== 'eindeloos' && m.niveaus.includes(l.id))
+    .reduce((s, l) => s + (prog.find((p) => p.level === l.id)?.stars || 0), 0);
+  if (!prog.length) return { rang: 1, k: 'nieuw', t: (student.progress || []).length ? 'Nieuw' : '' };
+  if (max > 0 && n >= max) return { rang: 2, k: 'af', t: 'Alle sterren' };
+  return { rang: 0, k: 'bezig', t: max ? `${n} van ${max} sterren` : 'Gespeeld' };
 }
 
 export function renderSpeelhal(root, student) {
-  const saved = store.get('speelhal-filter', {});
-  const filters = { hobby: saved.hobby || null };
-  const hobbyCount = countBy(MODULES.filter((m) => m.status !== 'gepland'), 'hobbys');
+  const spellen = MODULES.filter((m) => m.status !== 'gepland').map((m) => ({ m, s: stand(student, m) }));
+  const aantal = countBy(spellen.map((x) => x.m), 'hobbys');
+  const hobbys = HOBBYS.filter((h) => aantal.get(h.id));
+  const bewaard = store.get('speelhal-filter', {}).hobby;
+  const filters = { hobby: hobbys.some((h) => h.id === bewaard) ? bewaard : '', zoek: '' };
 
-  root.innerHTML = `
-    <header class="page-head">
-      <h1>Spellen</h1>
-    </header>
-    <a class="duel-banner" href="#/duel">${icon('users', { size: 28 })}<span><b>Duel</b><small>60 seconden puzzelen tegen een klasgenoot. Jullie zien alleen elkaars schuilnaam.</small></span>${icon('arrow-right', { size: 22 })}</a>
-    <div class="filter-row" role="group" aria-label="Wat vind jij vet?" data-field="hobby">
-      <button type="button" class="chip" data-id="">Alles</button>
-      ${HOBBYS.filter((h) => hobbyCount.get(h.id)).map((h) => `<button type="button" class="chip" data-id="${h.id}">${icon(h.icoon, { size: 16 })} ${esc(h.label)}</button>`).join('')}
+  root.innerHTML = `${spelKop('spellen')}
+    <div class="zoekrij">
+      <label class="zoek">${icon('search', { size: 20 })}<span class="visually-hidden">Zoek een spel</span><input type="search" class="field" data-f="zoek" placeholder="Zoek een spel" autocomplete="off" maxlength="40"></label>
+      <select class="field" data-f="hobby" aria-label="Laat spellen zien die passen bij"><option value="">Alle hobby's</option>${hobbys.map((h) => `<option value="${h.id}" ${h.id === filters.hobby ? 'selected' : ''}>${esc(h.label)}</option>`).join('')}</select>
     </div>
-    <div class="games" aria-live="polite"></div>
-    <p class="soon-line"></p>`;
-
+    <p class="visually-hidden" role="status"></p>
+    <div class="games"></div>`;
   const games = root.querySelector('.games');
-  const soon = root.querySelector('.soon-line');
 
   const draw = () => {
-    root.querySelectorAll('[data-field]').forEach((bar) => bar.querySelectorAll('.chip').forEach((c) =>
-      c.setAttribute('aria-pressed', String((filters[bar.dataset.field] || '') === c.dataset.id))));
-    const list = filterModules(MODULES, filters);
-    const live = list.filter((m) => m.status !== 'gepland');
-    const later = list.filter((m) => m.status === 'gepland');
-    games.innerHTML = live.map((m, i) => `
+    const past = new Set(filterModules(spellen.map((x) => x.m), filters));
+    const lijst = spellen.filter((x) => past.has(x.m)).sort((a, b) => a.s.rang - b.s.rang);
+    root.querySelector('[role=status]').textContent = `${lijst.length} ${lijst.length === 1 ? 'spel' : 'spellen'}`;
+    games.innerHTML = lijst.map(({ m, s }, i) => `
       <a class="game" href="#/module/${m.id}" style="--i:${Math.min(i, 9)}">
-        <div class="game__cover">${coverSVG(m.id)}<span class="game__type">${TYPE_LABEL[m.type]}</span></div>
+        <div class="game__cover">${coverSVG(m.id)}</div>
         <div class="game__body">
-          <h3>${esc(m.titel)}</h3>
+          <h2>${esc(m.titel)}</h2>
           <p>${esc(m.pitch)}</p>
-          <div class="game__meta"><span>${icon('zap', { size: 14 })} ${m.minuten} min</span><span class="game__stars">${starsFor(student, m)}</span></div>
+          <div class="game__meta">${s.t ? `<span class="game__stand game__stand--${s.k}">${s.k === 'nieuw' ? '' : icon(s.k === 'af' ? 'check' : 'sparkles', { size: 14 })} ${s.t}</span>` : ''}<span>${m.minuten} min</span></div>
         </div>
-        <span class="game__play" aria-hidden="true">${icon('arrow-right', { size: 22 })}</span>
-      </a>`).join('') || '<div class="empty">Met dit filter is er nog geen game. Kies <b>Alles</b>.</div>';
-    soon.textContent = later.length ? `We bouwen nog aan: ${later.map((m) => m.titel).join(', ')}.` : '';
+      </a>`).join('') || '<div class="empty"><p>Geen spel gevonden.</p><button type="button" class="btn" data-act="alles">Laat alle spellen zien</button></div>';
   };
 
-  root.querySelectorAll('[data-field]').forEach((bar) => bar.addEventListener('click', (e) => {
-    const chip = e.target.closest('.chip'); if (!chip) return;
-    const f = bar.dataset.field;
-    filters[f] = chip.dataset.id && filters[f] !== chip.dataset.id ? chip.dataset.id : null;
-    store.set('speelhal-filter', filters);
-    draw();
-  }));
+  const veld = (n) => root.querySelector(`[data-f="${n}"]`);
+  veld('zoek').addEventListener('input', (e) => { filters.zoek = e.target.value; draw(); });
+  veld('hobby').addEventListener('change', (e) => { filters.hobby = e.target.value; store.set('speelhal-filter', { hobby: filters.hobby }); draw(); });
+  games.addEventListener('click', (e) => {
+    if (!e.target.closest('[data-act="alles"]')) return;
+    filters.zoek = ''; filters.hobby = ''; veld('zoek').value = ''; veld('hobby').value = ''; store.set('speelhal-filter', {}); draw(); veld('zoek').focus();
+  });
   draw();
 }

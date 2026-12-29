@@ -52,10 +52,10 @@ export function levelUpCard(level, avatar) {
       <div class="lvlup__rays" aria-hidden="true"></div>
       <p class="lvlup__kicker">Level omhoog</p>
       <div class="lvlup__num">${level}</div>
-      <p class="lvlup__text">${nieuw.length ? 'Dit is nu vrij in je kluis:' : 'Lekker bezig. Op naar het volgende level.'}</p>
+      <p class="lvlup__text">${nieuw.length ? 'Dit is nu vrij voor je figuur:' : 'Lekker bezig. Op naar het volgende level.'}</p>
       ${nieuw.length ? `<div class="lvlup__items">${nieuw.map((i) => `<figure>${itemPreview(i, avatar, 72)}<figcaption>${esc(i.naam)}</figcaption></figure>`).join('')}</div>` : ''}
       <div class="lvlup__actions">
-        ${nieuw.length ? `<a class="btn btn--primary" href="#/kluis">${icon('palette', { size: 18 })} Naar je kluis</a>` : ''}
+        ${nieuw.length ? `<a class="btn btn--primary" href="#/kluis">${icon('palette', { size: 18 })} Bekijk het</a>` : ''}
         <button class="btn btn--ghost" type="button" data-close>Verder</button>
       </div>
     </div>`;

@@ -21,7 +21,7 @@ const NIVEAU_UITLEG = {
   eindeloos: 'Steeds moeilijker. Hoe ver kom jij?',
 };
 
-export function renderModule(root, id) {
+export function renderModule(root, id, terug = false) {
   const m = moduleById.get(id);
   if (!m) { location.hash = '#/spellen'; return; }
   const student = currentStudent();
@@ -116,8 +116,11 @@ export function renderModule(root, id) {
     await unmountActive();
     document.body.classList.remove('is-playing'); delete document.body.dataset.niveau;
     root.closest('main')?.scrollTo?.(0, 0);
-    renderModule(root, id); // opnieuw tekenen met de nieuwe sterren
+    renderModule(root, id, true); // opnieuw tekenen met de nieuwe sterren
   });
+
+  // Vanaf Start klik je op "Speel": dan begint het spel meteen, zonder nog eens een niveau te kiezen.
+  if (!terug && query().get('start') === '1' && m.status !== 'gepland') play(suggest.id);
 
   return () => { document.body.classList.remove('is-playing'); delete document.body.dataset.niveau; return unmountActive(); };
 }

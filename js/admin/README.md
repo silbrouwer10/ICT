@@ -5,7 +5,8 @@ Pagina: `/beheer.html`. Alle acties lopen via `getSync()` (demo of Supabase).
 | Bestand | Functie |
 | --- | --- |
 | `admin-app.js` | Docentlogin (Supabase Auth of demo-wachtwoord), tabs |
-| `live-control.js` | Pauzeknop "Kijk op het bord" (alle klassen of één klas), geluidsslot, Thuis-modus, les-modus en fase |
+| `live-control.js` | Het scherm Les: les starten, exit-ticket, pauzeknop "Kijk op het bord", geluid, en onder Meer speeltijd, duels, stelling en klasdoel |
+| `klaskeuze.js` | Onthoudt met welke klas je bezig bent, voor alle tabs |
 | `klassen.js` | Klassen en schuilnamen: toevoegen (bulk/plakken/genereren), blokkeren, heractiveren, archiveren, nieuwe code |
 | `exit-inbox.js` | Exit-tickets per klas en les, gevoel, vragen om uitleg, wie nog niet inleverde, wie vastloopt |
 | `lesoverzicht.js` | In de les: live waar iedereen is, wie vastloopt, wie hulp vraagt. Namen te verbergen voor op het bord |

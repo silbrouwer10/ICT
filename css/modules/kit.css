@@ -35,5 +35,5 @@
 .gk input[type='text']:focus { outline: none; border-color: var(--c-violet); }
 .gk-ronde { display: grid; gap: var(--s-4); align-content: start; } .gk-ronde > * { min-width: 0; }
 /* Hobby kiezen (voorkeur.js), in spellen en op de pagina Voor jou */
-.hk-lijst { display: grid; gap: var(--s-4); } .hk { border: 0; margin: 0; padding: 0; min-width: 0; } .hk legend { padding: 0 0 8px; font: 600 var(--fs-md) var(--font-display); } .hk > div { display: flex; flex-wrap: wrap; gap: 8px; }
+.hk-lijst { display: flex; flex-wrap: wrap; gap: 8px; } .hk, .hk > div { display: contents; } .hk legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .hk__b { display: inline-flex; align-items: center; gap: 10px; min-height: 56px; padding: 6px 18px 6px 6px; border: 2px solid var(--line-strong); border-radius: calc(16px * var(--shape)); background: var(--surface-1); color: var(--text); font: 600 var(--fs-sm) var(--font-body); cursor: pointer; } .hk__b:hover { border-color: var(--c-violet); } .hk__b[aria-pressed='true'] { background: var(--c-violet); border-color: var(--c-violet); color: #fff; } .hk__b .ding { padding: 4px; border-radius: calc(11px * var(--shape)); background: #242a55; }

@@ -39,7 +39,7 @@ export function renderLootbox(root) {
   let student = currentStudent();
 
   root.innerHTML = `
-    <a class="back-link" href="#/kluis">${icon("palette", { size: 16 })} Naar je kluis</a>
+    <a class="back-link" href="#/kluis">${icon("palette", { size: 16 })} Mijn figuur</a>
     <section class="lootbox">
       <div class="lootbox__stage">
         <div class="lootbox__rays" aria-hidden="true"></div>
@@ -62,7 +62,7 @@ export function renderLootbox(root) {
         </table>
         <h3>Munten verdienen</h3>
         <ul class="lootbox__earn">
-          <li>${icon('zap', { size: 16 })} Elke XP uit een missie is ook 1 munt.</li>
+          <li>${icon('zap', { size: 16 })} Elke XP is ook 1 munt. XP krijg je met lessen, spellen en missies.</li>
           <li>${icon('clipboard-check', { size: 16 })} Exit-ticket ingevuld: 25 munten per les.</li>
         </ul>
       </aside>
@@ -78,12 +78,12 @@ export function renderLootbox(root) {
     const c = student.coins || 0;
     const short = LOOTBOX_PRIJS - c;
     openBtn.setAttribute('aria-disabled', String(short > 0));
-    need.textContent = short > 0 ? `Nog ${short} munten nodig. Speel een missie of vul je exit-ticket in.` : '';
+    need.textContent = short > 0 ? `Nog ${short} munten nodig. Speel een spel of vul je exit-ticket in.` : '';
   };
 
   guard(openBtn, async () => {
     if (openBtn.getAttribute('aria-disabled') === 'true') {
-      feedback.hint(`Je hebt ${LOOTBOX_PRIJS} munten nodig. Elke XP uit een missie is 1 munt.`);
+      feedback.hint(`Je hebt ${LOOTBOX_PRIJS} munten nodig. Elke XP is ook 1 munt.`);
       return;
     }
     const sync = await getSync();
@@ -103,7 +103,7 @@ export function renderLootbox(root) {
     stage.classList.remove('is-shaking');
     if (res?.error) {
       student = (await refresh()) || student; paintCoins();
-      feedback.hint('Je hebt net niet genoeg munten. Speel nog een missie.');
+      feedback.hint('Je hebt net niet genoeg munten. Speel nog een spel.');
       return;
     }
     student = (await refresh()) || student;
@@ -128,14 +128,14 @@ export function renderLootbox(root) {
       <p class="lootbox__slot">${SLOT_LABEL[it.slot]}</p>
       <div class="lootbox__actions">
         <button type="button" class="btn btn--primary" data-act="wear">${icon('sparkles', { size: 18 })} Meteen gebruiken</button>
-        <a class="btn" href="#/kluis">${icon('palette', { size: 18 })} Naar je kluis</a>
+        <a class="btn" href="#/kluis">${icon('palette', { size: 18 })} Mijn figuur</a>
       </div>`;
     reveal.hidden = false;
     feedback.burst(reveal, { count: it.zeldzaamheid === 'legendarisch' ? 64 : 32 });
     guard(reveal.querySelector('[data-act="wear"]'), async (e, btn) => {
       const owner = { level: levelInfo(student.xp).level, inventory: student.inventory || [] };
       const next = { ...normalizeAvatar(student.avatar, owner), [it.slot]: it.id };
-      try { await sync.saveAvatar(next); } catch { feedback.coach('Opslaan lukte niet. Probeer het in je kluis.', { type: 'fout' }); return; }
+      try { await sync.saveAvatar(next); } catch { feedback.coach('Opslaan lukte niet. Probeer het bij Mijn figuur.', { type: 'fout' }); return; }
       const before = student;
       student = (await refresh()) || student;
       await settleBadges(before, { avatarChanged: true });

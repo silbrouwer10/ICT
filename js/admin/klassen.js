@@ -3,6 +3,7 @@ import { icon } from '../core/icons.js';
 import { esc, guard, download } from '../core/ui.js';
 import { genereerSchuilnamen, parseSchuilnamen } from './schuilnamen.js';
 import { f, toCSV } from './util.js';
+import { startKlas, onthoudKlas } from './klaskeuze.js';
 import { avatarSVG } from '../core/avatar.js';
 import { renderJaarovergang } from './jaarovergang.js';
 import { plaatjeSVG, splits, paarNaam } from '../core/plaatjes.js';
@@ -11,7 +12,7 @@ const STATUS = { active: 'Actief', blocked: 'Geblokkeerd', archived: 'Gearchivee
 
 export async function renderKlassen(root, sync, toast) {
   let classes = await sync.listClasses();
-  let selected = classes.find((c) => c.status !== 'archived')?.id || classes[0]?.id || null;
+  let selected = await startKlas(classes.filter((c) => c.status !== 'archived'), (id) => sync.listStudents(id)) || classes[0]?.id || null;
   let showArchived = false;
 
   const { plaatjes: metPlaatjes } = await sync.loginConfig();
@@ -28,7 +29,7 @@ export async function renderKlassen(root, sync, toast) {
           <h2>Klassen</h2>
           <ul>${visible.map((c) => `
             <li><button type="button" class="adm-class ${c.id === selected ? 'is-on' : ''}" data-id="${esc(c.id)}">
-              <b>${esc(c.code)}</b><span class="adm-status adm-status--${esc(c.status)}">${STATUS[c.status]}</span></button></li>`).join('')}
+              <b>${esc(c.code)}</b>${c.status === 'active' ? '' : `<span class="adm-status adm-status--${esc(c.status)}">${STATUS[c.status]}</span>`}</button></li>`).join('')}
           </ul>
           <label class="adm-check"><input type="checkbox" data-act="archived" ${showArchived ? 'checked' : ''}> Toon gearchiveerd</label>
           <form class="adm-newclass">
@@ -41,14 +42,28 @@ export async function renderKlassen(root, sync, toast) {
             <div class="adm-row">
               <h2>${esc(cls.code)} <small>${students.length} schuilnamen</small></h2>
               <div class="adm-actions">
-                ${students.some((s) => s.status === 'active') ? `<button class="btn" data-act="print">${icon('printer', { size: 16 })} Inlogkaartjes</button>
-                <button class="btn btn--ghost" data-act="csv">Codes als CSV</button>` : ''}
-                ${students.length ? `<button class="btn" data-act="jaar">${icon('arrow-right', { size: 16 })} Schooljaar afsluiten</button>` : ''}
+                ${students.some((s) => s.status === 'active') ? `<button class="btn" data-act="print">${icon('printer', { size: 16 })} Inlogkaartjes</button>` : ''}
                 ${cls.status !== 'active' ? `<button class="btn" data-class-status="active">${icon('check', { size: 16 })} Activeren</button>` : ''}
+                <details class="adm-menu"><summary class="btn">Meer</summary><div>
+                ${students.some((s) => s.status === 'active') ? '<button class="btn" data-act="csv">Codes als CSV</button>' : ''}
+                ${students.length ? `<button class="btn" data-act="jaar">${icon('arrow-right', { size: 16 })} Schooljaar afsluiten</button>` : ''}
                 ${cls.status === 'active' ? `<button class="btn" data-class-status="blocked">${icon('lock', { size: 16 })} Hele klas blokkeren</button>` : ''}
                 ${cls.status !== 'archived' ? `<button class="btn btn--ghost" data-class-status="archived">Archiveren</button>` : `<button class="btn btn--ghost" data-act="del-class">${icon('trash-2', { size: 16 })} Klas verwijderen</button>`}
+                </div></details>
               </div>
             </div>
+            <details class="adm-bulk" ${students.length ? '' : 'open'}>
+              <summary>${icon('user-round', { size: 16 })} Schuilnamen toevoegen</summary>
+              <p class="adm-muted">Plak één schuilnaam per regel, of laat ze genereren. Elke leerling krijgt automatisch een eigen code van 3 cijfers${metPlaatjes ? ' en twee geheime plaatjes' : ''}. Die staan op het inlogkaartje.</p>
+              <div class="adm-row">
+                <input class="field field--sm" type="number" min="1" max="40" value="26" data-field="count" aria-label="Aantal">
+                <button class="btn" data-act="generate">${icon('sparkles', { size: 16 })} Genereer schuilnamen</button>
+              </div>
+              <textarea class="field adm-textarea" data-field="bulk" rows="8" placeholder="NeonVos&#10;PixelUil&#10;TurboLynx"></textarea>
+              <p class="form-error" data-field="err"></p>
+              <button class="btn btn--primary" data-act="add">${icon('check', { size: 16 })} Toevoegen aan ${esc(cls.code)}</button>
+              <p class="adm-note">${icon('lock', { size: 14 })} Na toevoegen download je meteen een lijst met schuilnamen en codes. Koppel die <b>alleen lokaal</b> aan echte namen, nooit hier.</p>
+            </details>
             <table class="adm-table">
               <thead><tr><th>Code</th><th>Schuilnaam</th><th>XP</th><th>Munten</th><th>Laatst actief</th><th>Status</th><th></th></tr></thead>
               <tbody>${students.map((s) => `
@@ -70,26 +85,14 @@ export async function renderKlassen(root, sync, toast) {
                   </td>
                 </tr>`).join('') || '<tr><td colspan="7" class="adm-muted">Nog geen schuilnamen in deze klas.</td></tr>'}
               </tbody>
-            </table>
-            <details class="adm-bulk" ${students.length ? '' : 'open'}>
-              <summary>${icon('user-round', { size: 16 })} Schuilnamen toevoegen</summary>
-              <p class="adm-muted">Plak één schuilnaam per regel, of laat ze genereren. Elke leerling krijgt automatisch een eigen code van 3 cijfers${metPlaatjes ? ' en twee geheime plaatjes' : ''}. Die staan op het inlogkaartje.</p>
-              <div class="adm-row">
-                <input class="field field--sm" type="number" min="1" max="40" value="26" data-field="count" aria-label="Aantal">
-                <button class="btn" data-act="generate">${icon('sparkles', { size: 16 })} Genereer schuilnamen</button>
-              </div>
-              <textarea class="field adm-textarea" data-field="bulk" rows="8" placeholder="NeonVos&#10;PixelUil&#10;TurboLynx"></textarea>
-              <p class="form-error" data-field="err"></p>
-              <button class="btn btn--primary" data-act="add">${icon('check', { size: 16 })} Toevoegen aan ${esc(cls.code)}</button>
-              <p class="adm-note">${icon('lock', { size: 14 })} Na toevoegen download je meteen een lijst met schuilnamen en codes. Koppel die <b>alleen lokaal</b> aan echte namen, nooit hier.</p>
-            </details>` : '<p class="adm-muted">Maak eerst een klas aan.</p>'}
+            </table>` : '<p class="adm-muted">Maak eerst een klas aan.</p>'}
         </section>
       </div>`;
     wire(cls, students);
   };
 
   const wire = (cls, students) => {
-    root.querySelectorAll('.adm-class').forEach((b) => b.addEventListener('click', () => { selected = b.dataset.id; draw(); }));
+    root.querySelectorAll('.adm-class').forEach((b) => b.addEventListener('click', () => { selected = b.dataset.id; onthoudKlas(selected); draw(); }));
     root.querySelector('[data-act="archived"]').addEventListener('change', (e) => { showArchived = e.target.checked; draw(); });
     root.querySelector('.adm-newclass').addEventListener('submit', async (e) => {
       e.preventDefault();

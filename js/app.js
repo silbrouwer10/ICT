@@ -46,17 +46,19 @@ let currentPath = '';
 
 // ---------------------------------------------------------------- topbar en dock
 const dock = document.getElementById('dock');
+// Vier knoppen, meer niet. Duel en Arcade zitten bij Spellen, alles over jezelf zit achter je figuur rechtsboven.
 const DOCK = [
   { path: '/', label: 'Start', ic: 'house', match: /^#\/?(hub|voor-jou)?$/ },
-  { path: '/spellen', label: 'Spellen', ic: 'gamepad-2', match: /^#\/(spellen|duel|module\/)/ },
-  { path: '/ontdek', label: 'Ontdek', ic: 'compass', match: /^#\/(ontdek|missie|film)/ },
+  { path: '/spellen', label: 'Spellen', ic: 'gamepad-2', match: /^#\/(spellen|duel|arcade|module\/)/ },
+  { path: '/ontdek', label: 'Missies', ic: 'compass', match: /^#\/(ontdek|missie|film)/ },
   { path: '/maken', label: 'Maken', ic: 'pencil', match: /^#\/maken/ },
-  { path: '/arcade', label: 'Arcade', ic: 'joystick', match: /^#\/arcade/ },
-  { path: '/kluis', label: 'Kluis', ic: 'palette', match: /^#\/(kluis|avatar|lootbox)/ },
 ];
 
+/** Pas na "Ja, dat ben ik" is iemand echt binnen. Tot die tijd geen menu, munten of figuur in beeld. */
+const binnen = () => (/^#\/login/.test(location.hash) ? null : currentStudent());
+
 function paintDock() {
-  const s = currentStudent();
+  const s = binnen();
   const h0 = location.hash || '#/';
   const focus = /^#\/(exit|les)\//.test(h0); // in een les of exit-ticket: geen afleiding onderin
   dock.hidden = !s || focus;
@@ -64,11 +66,11 @@ function paintDock() {
   document.body.classList.toggle('is-in', Boolean(s)); // links voor de docent alleen op het inlogscherm
   if (!s) return;
   const h = location.hash || '#/';
-  dock.innerHTML = DOCK.map((d) => `<a href="#${d.path}" class="dock__item" ${d.match.test(h) ? 'aria-current="page"' : ''}>${icon(d.ic, { size: 24 })}<span>${d.label}</span>${d.path === '/arcade' && arcadeFreeNow(liveState) ? '<i class="dock__ping" title="Speeltijd"></i>' : ''}</a>`).join('');
+  dock.innerHTML = DOCK.map((d) => `<a href="#${d.path}" class="dock__item" ${d.match.test(h) ? 'aria-current="page"' : ''}>${icon(d.ic, { size: 24 })}<span>${d.label}</span>${d.path === '/spellen' && arcadeFreeNow(liveState) ? '<i class="dock__ping" title="Speeltijd"></i>' : ''}</a>`).join('');
 }
 
 function paintTopbar() {
-  const s = currentStudent();
+  const s = binnen();
   const live = liveState;
   const homeAllowed = live && !live.soundLocked && live.homeModeAllowed;
   const homeOn = homeAllowed && homeMode.get();
@@ -83,8 +85,8 @@ function paintTopbar() {
       <div class="me-menu">
         <button type="button" class="avatar-chip" data-act="menu" aria-expanded="false" aria-haspopup="true">${avatarSVG(s.avatar, { size: 36 })}<span>${esc(s.pseudonym)}</span></button>
         <div class="me-menu__pop" role="menu" hidden>
+          <a role="menuitem" href="#/kluis">${icon('user-round', { size: 18 })} Mijn figuur</a>
           <a role="menuitem" href="#/ik">${icon('trophy', { size: 18 })} Prestaties</a>
-          <a role="menuitem" href="#/voor-jou">${icon('sparkles', { size: 18 })} Voor jou</a>
           <a role="menuitem" href="#/stijl">${icon('palette', { size: 18 })} Mijn stijl</a>
           <a role="menuitem" href="#/privacy">${icon('shield-check', { size: 18 })} Privacy</a>
           <button type="button" role="menuitem" data-act="logout" class="me-menu__out">${icon('log-out', { size: 18 })} Uitloggen</button>
@@ -112,7 +114,7 @@ actions.addEventListener('click', async (e) => {
     homeMode.set(!homeMode.get()); paintTopbar(); dispatchEvent(new Event('ictassen:geluid'));
   }
 });
-addEventListener('hashchange', paintDock);
+addEventListener('hashchange', () => { paintDock(); paintTopbar(); });
 
 // ---------------------------------------------------------------- routes
 let beurt = 0;
@@ -183,7 +185,7 @@ onClassroomState((st) => {
   // De les zelf niet opnieuw tekenen (dan raakt een leerling zijn stap kwijt), alleen de startpagina.
   if ((lessonChanged || arcadeChanged) && /^#?\/?(hub)?$/.test(location.hash)) dispatchEvent(new HashChangeEvent('hashchange'));
   if (arcadeChanged && arcadeFreeNow(st) && currentStudent() && !/^#\/arcade/.test(location.hash)) {
-    feedback.coach('Speeltijd! De arcade is nu gratis open.', { type: 'goed', ms: 7000 });
+    feedback.coach('Speeltijd! De arcade is nu gratis. Je vindt hem bij Spellen.', { type: 'goed', ms: 7000 });
   }
   if (lessonChanged && st.lessonPhase === 'exit' && st.activeLesson && location.hash.startsWith('#/les/')) go(`/exit/${st.activeLesson}`);
   if (lessonChanged && st.lessonPhase === 'exit' && currentStudent() && st.activeLesson) {

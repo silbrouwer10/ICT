@@ -20,9 +20,9 @@ De site draait **live op Supabase**. Op `http://localhost` staat hij in een oefe
 
 | Leerling (`index.html`) | Docent (`beheer.html`) |
 | --- | --- |
-| Inloggen in één stap: eigen code van 3 cijfers en twee plaatjes, daarna "Ben jij dit?" | Live: pauzeknop "Kijk op het bord" voor alle klassen of één klas, met bericht |
-| Startscherm met "dit kun je nu doen", menu onderin (Start, Spellen, Kluis, Prestaties), XP, level, streak, badges en filters op hobby en leerwens | Geluidsslot en Thuis-modus vrijgeven |
-| Kluis met figuren, skins, extra's en achtergronden (geen mensen), vrij per level of uit een lootbox | Les-modus starten en fase kiezen (start, ontdekken, exit-ticket) |
+| Inloggen in één stap: eigen code van 3 cijfers en twee plaatjes, daarna "Ben jij dit?" | Les: les starten, pauzeknop "Kijk op het bord" voor één klas of alle klassen, en zien wie waar is, op één scherm |
+| Startscherm met "dit kun je nu doen" en een menu met vier knoppen: Start, Spellen (ook Duel en Arcade), Missies en Maken. Tijdens een les staat alleen de les op Start | Geluid en video met één schakelaar (geluidsslot en Thuis-modus samen) |
+| Mijn figuur, via je figuur rechtsboven: figuren, skins, extra's en achtergronden (geen mensen), vrij per level of uit een lootbox | De volgende les staat klaar. Met één klik naar het exit-ticket |
 | Munten (1 per XP, 25 per exit-ticket) en lootboxes met open kansen | Klassen en schuilnamen beheren, ook in bulk of gegenereerd; codes zien, nieuwe code, inlogkaartjes printen; blokkeren, heractiveren, archiveren |
 | 30 lessen voor het hele jaar, met extra uitdagingen na elke les | In de les: live overzicht van wie waar is, wie vastloopt en wie hulp vraagt |
 | Voor jou: kies uit 36 hobby's en 11 leerwensen, en zie meteen welke spellen, missies en makers erbij horen (de keuze blijft op het apparaat) | |
@@ -30,7 +30,7 @@ De site draait **live op Supabase**. Op `http://localhost` staat hij in een oefe
 | Vaardighedenkaart per kerndoel | Leerdoelen-overzicht per klas; Beveiliging met tweede inlogstap, plaatjes en logboek |
 | Mijn stijl: kleuren, grotere en duidelijke letters, contrast, rustig beeld, voorlezen | |
 | Te installeren als app; opent ook bij haperende wifi | |
-| Ontdek: web-missies op echte externe sites, met bewijs dat op het apparaat wordt nagekeken | Live stelling op het bord (anonieme stippen) en een klasdoel in sterren |
+| Missies: web-missies op echte externe sites, met bewijs dat op het apparaat wordt nagekeken | Live stelling op het bord (anonieme stippen) en een klasdoel in sterren |
 | Maken: Pixelstudio (GIF), Beatlab (WAV) en Webstudio (HTML en CSS) | |
 | Exit-ticket in 60 seconden | Exit-ticket inbox: wie leverde in, gevoel, wat ze nodig hebben, wie vastloopt |
 | Privacy-uitleg voor leerlingen | Export als CSV of JSON (zonder codes) |
@@ -62,6 +62,7 @@ In de **oefenmodus** op localhost staat alles in de browser van één apparaat. 
 ```sh
 tests/e2e/alles.sh                      # elk scherm, elk spel, elke les (oefenmodus, met Playwright)
 node tests/e2e/hobby.test.mjs           # speelt de spellen en makers per hobby echt uit
+node tests/e2e/les.test.mjs             # speelt een les na met docent en leerling
 node tests/e2e/puzzels.test.mjs         # duizenden puzzels: is elke puzzel op te lossen?
 PGHOST=localhost PGUSER=postgres tests/db/run.sh                                  # database en rechten
 PGHOST=localhost PGUSER=postgres POSTGREST=postgrest node tests/e2e/database.test.mjs  # hele keten

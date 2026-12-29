@@ -63,7 +63,7 @@ Telefoon kwijt? Verwijder de tweede stap in Supabase onder *Authentication → U
 
 ### 7. Testen in de les
 - Open de site op twee apparaten: één als leerling, één als docent.
-- Druk in **Live** op *Zet alles op pauze*. Binnen een paar seconden staat het leerlingscherm op pauze.
+- Kies in **Les** je klas en druk op *Zet op pauze*. Binnen een paar seconden staat het leerlingscherm op pauze.
 - Blokkeer een testleerling onder **Klassen**: binnen 30 seconden is die uitgelogd.
 
 ---
@@ -75,7 +75,7 @@ Telefoon kwijt? Verwijder de tweede stap in Supabase onder *Authentication → U
 | Nieuwe game of les | Nieuw bestand in `js/modules/` of `js/data/lessen/`, regel in het register; merge naar `main` |
 | Elke les | *In de les → Volg deze les* voor het live overzicht. Het stopt vanzelf |
 | Update van de site met een nieuw `schema.sql` | Eerst het schema draaien in de SQL Editor, daarna pas mergen |
-| Einde schooljaar | *Export → Alles (JSON)* als back-up. Daarna *Klassen → Schooljaar afsluiten*: per leerling doorzetten naar een nieuwe klas of verwijderen. Print nieuwe kaartjes |
+| Einde schooljaar | *Resultaten → Downloaden → Alles (JSON)* als back-up. Daarna *Klassen → Meer → Schooljaar afsluiten*: per leerling doorzetten naar een nieuwe klas of verwijderen. Print nieuwe kaartjes |
 | Na de afgesproken bewaartermijn | Onder *Klassen*: zet *Toon gearchiveerd* aan en klik *Klas verwijderen*. Alles van die klas is dan weg |
 | Vakantie | Gratis projecten gaan na een week zonder gebruik op pauze. De taak *Database wakker houden* (GitHub Actions) voorkomt dat. Toch gepauzeerd? Klik in Supabase op *Restore* |
 

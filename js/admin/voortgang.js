@@ -10,6 +10,7 @@ import { MAKERS, makerKey } from '../data/makers.js';
 import { VIDEOS, filmKey } from '../data/videos.js';
 import { vaardigheden } from '../core/vaardig.js';
 import { f } from './util.js';
+import { startKlas, onthoudKlas } from './klaskeuze.js';
 
 const nr = (id) => Number(id.replace(/\D/g, ''));
 
@@ -21,7 +22,7 @@ export async function renderVoortgang(root, sync) {
   let games = spellen;
   const bij = (lijst) => lijst.reduce((m, r) => { const k = f(r, 'studentId'); if (!m.has(k)) m.set(k, []); m.get(k).push(r); return m; }, new Map());
   const lessen = bij(data.lessonProgress || []); const tickets = bij(data.exitTickets); const spel = bij(data.progress);
-  let cls = classes[0]?.id || ''; let wat = 'lessen'; let open = null;
+  let cls = await startKlas(classes, async (id) => data.students.filter((s) => f(s, 'classId') === id)) || ''; let wat = 'lessen'; let open = null;
 
   const lesVan = (s, l) => {
     const rij = (lessen.get(s.id) || []).find((r) => f(r, 'lessonId') === l.id);
@@ -66,7 +67,7 @@ export async function renderVoortgang(root, sync) {
         <div class="adm-scope" role="group" aria-label="Wat wil je zien" style="margin:0">
           <button type="button" class="chip" data-wat="lessen" aria-pressed="${wat === 'lessen'}">Lessen</button>
           <button type="button" class="chip" data-wat="spellen" aria-pressed="${wat === 'spellen'}">Spellen</button>
-          <button type="button" class="chip" data-wat="ontdek" aria-pressed="${wat === 'ontdek'}">Ontdek en maken</button>
+          <button type="button" class="chip" data-wat="ontdek" aria-pressed="${wat === 'ontdek'}">Missies en maken</button>
           <button type="button" class="chip" data-wat="doelen" aria-pressed="${wat === 'doelen'}">Leerdoelen</button>
         </div>
         <button class="btn btn--ghost" data-act="refresh">${icon('rotate-ccw', { size: 16 })} Vernieuwen</button>
@@ -83,7 +84,7 @@ export async function renderVoortgang(root, sync) {
         <p class="adm-muted">${wat === 'lessen' ? 'Hoe voller het vakje, hoe verder in de les. Een vinkje betekent: exit-ticket ingeleverd.' : 'Het getal is het aantal sterren. Drie per niveau.'} Klik op een schuilnaam voor meer.</p>`
         : '<p class="adm-muted">Nog geen leerlingen in deze klas. Voeg ze toe onder Klassen.</p>'}
       </section>`;
-    root.querySelector('[data-f="cls"]').addEventListener('change', (e) => { cls = e.target.value; open = null; draw(); });
+    root.querySelector('[data-f="cls"]').addEventListener('change', (e) => { cls = e.target.value; onthoudKlas(cls); open = null; draw(); });
     root.querySelectorAll('[data-wat]').forEach((b) => b.addEventListener('click', () => { wat = b.dataset.wat; games = wat === 'ontdek' ? ontdek : spellen; draw(); }));
     root.querySelectorAll('[data-s]').forEach((b) => b.addEventListener('click', () => { open = open === b.dataset.s ? null : b.dataset.s; draw(); root.querySelector(`[data-s="${b.dataset.s}"]`)?.focus(); }));
     root.querySelector('[data-act="refresh"]').addEventListener('click', () => renderVoortgang(root, sync));

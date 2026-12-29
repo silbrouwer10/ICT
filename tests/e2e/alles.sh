@@ -9,4 +9,5 @@ ronde() { # ronde <testbestand> <delen...>
 }
 ronde site laptop telefoon spellen uitspelen beheer lessen prettig voorlezen
 ronde hobby spellen makers
+ronde les alles
 exit $code

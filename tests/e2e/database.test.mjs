@@ -136,7 +136,7 @@ try {
   await l.reload(); await l.waitForSelector('.pin-key'); for (const n of code) await l.click(`[data-n="${n}"]`); await l.waitForSelector('[data-act=ja]'); stap('plaatjes uit: code alleen is genoeg');
   assert.ok(!(await dc.storageState()).origins.some((o) => o.localStorage.some((x) => /docent-auth/.test(x.name)))); stap('docentsessie blijft niet achter op de computer');
   // ---------- schooljaar afsluiten
-  await d.click('a[href="#klassen"]'); await d.click('.adm-class:has-text("H1A")'); await d.waitForSelector('.adm-students h2:has-text("H1A")'); await d.click('[data-act=jaar]');
+  await d.click('a[href="#klassen"]'); await d.click('.adm-class:has-text("H1A")'); await d.waitForSelector('.adm-students h2:has-text("H1A")'); await d.click('.adm-menu summary'); await d.click('[data-act=jaar]');
   await d.fill('[data-f=nieuw]', 'H2A'); await d.click('[data-act=maak]'); await d.waitForSelector('[data-f=alles] option:has-text("H2A")', { state: 'attached' }); await d.selectOption('[data-f=alles]', { label: 'Naar H2A' });
   await d.locator('tr:has-text("PixelUil") select').selectOption('weg'); assert.match(await d.textContent('[data-som]'), /1 naar H2A, 1 voorgoed verwijderen/); await foto(d, 'jaar');
   await d.click('[data-act=doe]'); const csv = d.waitForEvent('download'); await d.click('[data-act=doe]'); assert.match((await csv).suggestedFilename(), /H2A/); await d.waitForSelector('.adm-students h2:has-text("H2A")');

@@ -9,6 +9,7 @@ import { esc, guard } from '../core/ui.js';
 import { go } from '../core/router.js';
 import { loadLesson } from './lesson.js';
 import { markExitDone } from '../arcade/gate.js';
+import { classroomState } from '../core/classroom-live.js';
 
 const MOODS = [
   { v: 1, label: 'Lastig', face: 'M8 16q4-3 8 0' },
@@ -24,9 +25,12 @@ export async function renderExitTicket(root, lessonId) {
   const keuzes = (lesson?.exit || lesson?.fases?.exit)?.leerkeuzes || ['Ik heb iets nieuws geleerd', 'Ik heb iets gemaakt', 'Ik heb geoefend met wat ik al kon'];
   const vraag = (lesson?.exit || lesson?.fases?.exit)?.vraagVolgendeLes || 'Waar wil je volgende les meer uitleg over?';
   const pick = { mood: null, learned: null };
+  const st = classroomState();
+  const inLes = !(st.activeLesson === lessonId && st.lessonPhase === 'exit'); // is de exit-fase gestart, dan is de les zelf dicht
 
   root.innerHTML = `
     <section class="exit">
+      <a class="back-link" href="${inLes ? `#/les/${esc(lessonId)}` : '#/'}">${icon('arrow-left', { size: 16 })} ${inLes ? 'Terug naar de les' : 'Start'}</a>
       <span class="eyebrow">Exit-ticket · ${esc(lesson?.titel || lessonId)}</span>
       <h1>Hoe ging het vandaag?</h1>
       <div class="moods" role="radiogroup" aria-label="Hoe ging het">

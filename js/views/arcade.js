@@ -11,6 +11,7 @@ import { audio } from '../core/audio.js';
 import { feedback } from '../core/feedback.js';
 import { store } from '../core/store.js';
 import { icon } from '../core/icons.js';
+import { spelKop } from './spelkop.js';
 import { esc, guard } from '../core/ui.js';
 
 const bestKey = (sid, gid) => `arcade-best:${sid}:${gid}`;
@@ -27,6 +28,11 @@ export function renderArcade(root) {
   // Alleen tonen als er iets bijzonders is: speeltijd loopt. De prijs staat al op elke knop.
   const statusPill = () => access.free
     ? `<span class="arc-pill arc-pill--free">${icon('timer', { size: 16 })} Speeltijd: nog <b data-left>${mmss(new Date(access.until) - Date.now())}</b> gratis</span>` : '';
+  // Te weinig munten? Zeg meteen hoeveel er nog nodig is en waar je ze haalt.
+  const tekort = () => {
+    const mist = access.free ? 0 : access.price - (currentStudent()?.coins || 0);
+    return mist > 0 ? `<p class="arc-tekort">${icon('coins', { size: 20 })}<span>Nog <b>${mist} ${mist === 1 ? 'munt' : 'munten'}</b> en je kunt spelen. Munten verdien je met lessen en spellen.</span><a class="btn btn--small" href="#/spellen">Verdien munten</a></p>` : '';
+  };
   const kost = () => `${icon('coins', { size: 16 })} ${access.price}`;
 
   function renderLock() {
@@ -34,10 +40,10 @@ export function renderArcade(root) {
     const st = classroomState();
     const routeOk = ls.routeDone || st.lessonPhase === 'exit';
     const href = !routeOk ? `#/les/${access.lessonId}` : `#/exit/${access.lessonId}`;
-    root.innerHTML = `
+    root.innerHTML = `${spelKop('arcade')}
       <section class="arc-lock">
         <div class="arc-lock__icon">${icon('lock', { size: 44, stroke: 1.5 })}</div>
-        <h1>De arcade is dicht tijdens de les</h1>
+        <h2>De arcade is dicht tijdens de les</h2>
         <p>Eerst de les, dan spelen. Zo heb je straks echt verdiend wat je speelt.</p>
         <ol class="arc-lock__steps">
           <li class="${routeOk ? 'done' : ''}">${icon(routeOk ? 'check' : 'route', { size: 18 })} Maak je lesroute af <small>${ls.done} van ${ls.total} stappen</small></li>
@@ -52,13 +58,8 @@ export function renderArcade(root) {
   function renderLobby() {
     const sid = currentStudent()?.id;
     root.innerHTML = `
-      <header class="page-head arc-head">
-        <div>
-          <h1>Arcade</h1>
-          <p class="page-head__sub">Eén minuut per rondje. Hoe hoog kom jij?</p>
-        </div>
-        ${statusPill()}
-      </header>
+      ${spelKop('arcade', access.free ? 'Eén minuut per rondje. Hoe hoog kom jij?' : `Eén minuut per rondje. Een rondje kost ${access.price} munten.`)}
+      ${statusPill()}${tekort()}
       <section class="arc-grid">
         ${ARCADE.map((g) => {
           const best = store.get(bestKey(sid, g.id), 0);

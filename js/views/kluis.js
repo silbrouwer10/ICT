@@ -30,7 +30,7 @@ export function renderKluis(root) {
       </div>
       <div class="studio__editor">
         <div class="kluis__head">
-          <h1 class="section-title">Jouw kluis</h1>
+          <h1 class="section-title">Mijn figuur</h1>
           <p class="kluis__count"></p>
         </div>
         <div class="tabs" role="tablist">
@@ -75,8 +75,8 @@ export function renderKluis(root) {
     const it = itemById.get(s.dataset.id);
     if (s.getAttribute('aria-disabled') === 'true') {
       feedback.hint(it.level
-        ? `${it.naam} komt vrij op level ${it.level}. Speel missies om XP te verdienen.`
-        : `${it.naam} zit in de lootbox. Munten verdien je met missies en exit-tickets.`);
+        ? `${it.naam} komt vrij op level ${it.level}. Speel spellen om XP te verdienen.`
+        : `${it.naam} zit in de lootbox. Munten verdien je met spellen en exit-tickets.`);
       return;
     }
     if (draft[tab] === it.id) return;

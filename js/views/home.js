@@ -1,5 +1,5 @@
-// Start: het eerste scherm na inloggen. Eén duidelijke volgende stap, je figuur, je level en een rij spellen.
-// Alles wat al in het menu staat (arcade, kluis, prestaties) herhalen we hier niet.
+// Start: het eerste scherm na inloggen. Bovenaan één duidelijke volgende stap, daaronder zelf kiezen.
+// Loopt er een les en is die nog niet af? Dan staat alleen de les hier, zonder afleiding.
 // Doel: een leerling van 12 weet binnen 3 seconden wat hij of zij nu kan doen.
 
 import { MODULES, NIVEAUS } from '../data/module-register.js';
@@ -15,8 +15,24 @@ import { DAGMISSIES } from '../data/dagmissies.js';
 import { refresh } from '../core/session.js';
 import { voorkeur, wereldById, dingSVG } from '../core/voorkeur.js';
 import { feedback } from '../core/feedback.js';
+import { lessonStatus } from '../arcade/gate.js';
 
 const playable = () => MODULES.filter((m) => m.status !== 'gepland');
+
+/** Spellen die bij je hobby's passen eerst. Niets gekozen? Dan blijft de volgorde zoals hij is. */
+const opHobby = (lijst) => {
+  const groepen = new Set(voorkeur().hobbys.map((id) => wereldById.get(id).groep));
+  const past = (m) => m.hobbys.some((h) => groepen.has(h));
+  return groepen.size ? [...lijst.filter(past), ...lijst.filter((m) => !past(m))] : lijst;
+};
+
+/** De les die nu loopt en nog niet klaar is (route en exit-ticket). Anders null. */
+function lesBezig(student) {
+  const st = classroomState();
+  if (!st.activeLesson) return null;
+  const les = lessonStatus(student, st.activeLesson);
+  return les.exitDone && (les.routeDone || st.lessonPhase === 'exit') ? null : st.activeLesson;
+}
 
 /** Welke game is "de volgende stap"? Eerst iets wat je al speelde maar nog niet af is, anders de eerste game. */
 export function nextGame(student) {
@@ -27,7 +43,7 @@ export function nextGame(student) {
     const next = levels.find((n) => !prog.some((p) => p.moduleId === m.id && p.level === n.id && p.stars > 0));
     if (played && next) return { m, level: next, verder: true };
   }
-  const fresh = playable().find((m) => !prog.some((p) => p.moduleId === m.id));
+  const fresh = opHobby(playable()).find((m) => !prog.some((p) => p.moduleId === m.id));
   if (fresh) return { m: fresh, level: NIVEAUS[0], verder: false };
   const any = playable()[0];
   return any ? { m: any, level: NIVEAUS.find((n) => n.id === 'eindeloos') || NIVEAUS[0], verder: true, alles: true } : null;
@@ -44,7 +60,7 @@ function levelRing(lv) {
 
 function nowCard(student) {
   const st = classroomState();
-  if (st.activeLesson) {
+  if (lesBezig(student)) {
     const les = LESSEN.find((l) => l.id === st.activeLesson);
     const exit = st.lessonPhase === 'exit';
     const mine = student.lessons?.find((l) => l.lessonId === st.activeLesson);
@@ -70,7 +86,7 @@ function nowCard(student) {
   if (!next) return '';
   const { m, level, verder, alles } = next;
   return `
-    <a class="now" href="#/module/${m.id}?niveau=${level.id}">
+    <a class="now" href="#/module/${m.id}?niveau=${level.id}&start=1">
       <div class="now__cover">${coverSVG(m.id)}</div>
       <div class="now__text">
         <span class="eyebrow">${alles ? 'Alles gehaald. Hoe ver kom je?' : verder ? 'Ga verder waar je was' : 'Begin hier'}</span>
@@ -81,18 +97,20 @@ function nowCard(student) {
     </a>`;
 }
 
-/** Een rij met de andere spellen: één klik en je zit erin. Het spel uit de grote kaart laten we weg. */
+/** Een rij om zelf uit te kiezen, met je hobby voorop. Het spel uit de grote kaart laten we weg. */
 function moreGames(student) {
-  const big = classroomState().activeLesson ? null : nextGame(student)?.m.id;
+  const big = nextGame(student)?.m.id;
+  const w = voorkeur().hobbys.map((id) => wereldById.get(id));
   // Elke dag een andere vier, en spellen die je nog niet kent gaan voor.
   const dag = Math.floor(Date.now() / 864e5);
   const kan = playable().filter((m) => m.id !== big);
   const draai = kan.map((_, i) => kan[(i + dag * 4) % kan.length]);
   const nieuw = (m) => !(student.progress || []).some((p) => p.moduleId === m.id);
-  const list = [...draai.filter(nieuw), ...draai.filter((m) => !nieuw(m))].slice(0, 4);
+  const list = opHobby([...draai.filter(nieuw), ...draai.filter((m) => !nieuw(m))]).slice(0, 4);
   if (!list.length) return '';
   return `
-    <h2 class="section-title">Of speel iets anders</h2>
+    <div class="kies-kop"><h2 class="section-title">Of kies zelf</h2>
+      <a class="btn" href="#/voor-jou">${w.length ? `${dingSVG(w[0].id, 26)} Alles over ${esc(w[0].label.toLowerCase())}` : `${icon('sparkles', { size: 18 })} Kies je hobby`}</a></div>
     <section class="quick">
       ${list.map((m, i) => `
       <a class="quick__card" href="#/module/${m.id}" style="--i:${i}">
@@ -106,20 +124,15 @@ async function toonDagmissies(vak) {
   if (!d?.missies || !vak.isConnected) return;
   const af = d.missies.filter((m) => m.klaar).length;
   vak.hidden = false;
-  vak.innerHTML = `<h2 class="section-title">Missies van vandaag <small>${af} van 3${af === 3 ? ', alles gehaald' : ''}</small></h2>
+  vak.innerHTML = `<h2 class="section-title">Doelen van vandaag <small>${af} van 3${af === 3 ? ', alles gehaald' : ''}</small></h2>
     <div class="dag__rij">${d.missies.map((m) => { const i = DAGMISSIES[m.id]; return i ? `<a class="dag__m ${m.klaar ? 'is-klaar' : ''}" href="${i.naar}"><span>${icon(m.klaar ? 'check' : i.ic, { size: 22 })}</span><div><b>${esc(i.t)}</b><small>${m.klaar ? 'Gehaald' : `${m.n} van ${m.doel} · 25 XP`}</small></div></a>` : ''; }).join('')}
       <div class="dag__bonus ${af === 3 ? 'is-klaar' : ''}">${icon('gift', { size: 24 })}<small>${af === 3 ? 'Bonus gepakt. Morgen zijn er nieuwe.' : 'Alle drie? 40 XP extra'}</small></div></div>`;
-  if (d.verdiend) { feedback.coach(`Dagmissie gehaald: ${d.verdiend} XP en munten erbij.`, { type: 'goed', ms: 6000 }); refresh(); }
-}
-
-/** Wegwijzer naar "Voor jou". Nog niets gekozen? Dan vragen we ernaar. */
-function voorJou() {
-  const w = voorkeur().hobbys.map((id) => wereldById.get(id));
-  return `<a class="duel-banner" href="#/voor-jou">${w.length ? dingSVG(w[0].id, 44) : icon('sparkles', { size: 28 })}<span><b>${w.length ? 'Voor jou uitgezocht' : 'Wat vind jij leuk?'}</b><small>${w.length ? `Spellen, missies en makers over ${esc(w.map((x) => x.label.toLowerCase()).join(', '))}` : 'Kies je hobby en wat je wilt leren. Dan zoeken wij de spellen erbij.'}</small></span>${icon('arrow-right', { size: 22 })}</a>`;
+  if (d.verdiend) { feedback.coach(`Dagdoel gehaald: ${d.verdiend} XP en munten erbij.`, { type: 'goed', ms: 6000 }); refresh(); }
 }
 
 export function renderHome(root, student) {
   const lv = levelInfo(student.xp);
+  const inLes = lesBezig(student);
   const stars = (student.progress || []).reduce((s, p) => s + (p.stars || 0), 0);
   const hour = new Date().getHours();
   const groet = hour < 12 ? 'Goedemorgen' : hour < 18 ? 'Hoi' : 'Goedenavond';
@@ -143,20 +156,18 @@ export function renderHome(root, student) {
           </div>
         </div>
       </div>
-      <a class="home-hero__fig" href="#/kluis" aria-label="Naar je kluis">
+      <a class="home-hero__fig" href="#/kluis" aria-label="Pas je figuur aan">
         <span class="pedestal" aria-hidden="true"></span>
-        ${avatarSVG(student.avatar, { size: 220 })}
+        ${avatarSVG(student.avatar, { size: 160 })}
         <span class="home-hero__edit">${icon('palette', { size: 16 })} Aanpassen</span>
       </a>
     </section>
 
     ${nowCard(student)}
-    <section class="dag" hidden></section>
     <section class="doel" hidden></section>
-    ${voorJou()}
-    ${moreGames(student)}`;
+    ${inLes ? '' : `${moreGames(student)}<section class="dag" hidden></section>`}`;
 
-  toonDagmissies(root.querySelector('.dag'));
+  if (!inLes) toonDagmissies(root.querySelector('.dag'));
 
   // Klasdoel: samen sterren halen. Alleen het totaal van de klas, nooit wie wat heeft gedaan.
   const vak = root.querySelector('.doel');
