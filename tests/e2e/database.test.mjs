@@ -24,7 +24,7 @@ const stap = (t) => console.log(`ok  ${t}`);
 execFileSync('createdb', [DB]);
 let rest; let browser; let site;
 try {
-  psql('-f', 'tests/db/stub.sql'); psql('-f', process.env.OUD_SCHEMA || 'supabase/schema.sql');
+  psql('-f', 'tests/db/stub.sql'); psql('-f', process.env.OUD_SCHEMA || 'supabase/schema.sql'); if (!process.env.OUD_SCHEMA) psql('-f', 'supabase/feedback.sql');
   sql(`do $$ begin create role authenticator login noinherit; exception when duplicate_object then null; end $$; grant anon, authenticated to authenticator;
        insert into auth.users (id, email) values ('${DOCENT}', 'docent@test'); insert into public.teachers (user_id) values ('${DOCENT}');`);
   const conf = `/tmp/${DB}.conf`;
@@ -81,6 +81,8 @@ try {
     const r = await l.evaluate(async () => { const { getSync } = await import('./js/core/sync-adapter.js'); return (await getSync()).saveProgress({ moduleId: 'pakketpost', level: 'starter', score: 5, stars: 3, xp: 45 }); });
     assert.equal(r.xp, 45); stap('oude database: voortgang komt aan');
     await d.click('a[href="#beveiliging"]'); await d.waitForSelector('.adm-main h1, .adm-main h2'); stap('oude database: tab Beveiliging opent');
+    await l.click('.fb-knop'); await l.click('.fb__soort:has([value=idee])'); await l.fill('.fb textarea', 'Mijn idee'); await l.click('.fb [type=submit]'); await l.waitForSelector('.fb .form-error:has-text("nog niet aan")'); assert.equal(await l.inputValue('.fb textarea'), 'Mijn idee');
+    await d.click('a[href="#feedback"]'); await d.waitForSelector('.adm-main:has-text("supabase/feedback.sql")'); stap('oude database: feedback legt uit wat er nog moet');
     assert.deepEqual([...d.fouten, ...l.fouten], []);
     process.exitCode = 0; throw Object.assign(new Error('klaar'), { klaar: true });
   }
@@ -117,6 +119,12 @@ try {
   await l.waitForSelector('.du-vs--eind.is-win', { timeout: 30000 }); await u.waitForSelector('.du-vs--eind.is-verlies', { timeout: 15000 }); assert.equal(sql('select status, score_a, score_b from public.duels'), 'klaar|10|0'); stap('allebei zien dezelfde uitslag');
   await d.click('[data-act=volg]'); await d.waitForFunction(() => /Volg deze les/.test(document.querySelector('[data-act=volg]').textContent)); assert.equal(sql('select count(*) from public.student_now'), '0'); stap('stoppen met volgen wist alles');
   sql("update public.classroom_state set active_lesson = null, lesson_phase = null");
+
+  // ---------- feedback
+  await l.goto(`${site.url}index.html?live#/spellen`); await l.click('.fb-knop'); await l.click('.fb__soort:has([value=lastig])'); await l.fill('.fb textarea', 'Ik snap de munten niet'); await l.click('.fb [type=submit]'); await l.waitForSelector('.fb', { state: 'detached' });
+  assert.equal(sql('select bron, soort, pagina, tekst from public.feedback'), 'leerling|lastig|spellen|Ik snap de munten niet');
+  await d.click('a[href="#feedback"]'); await d.waitForSelector('.fb-item:has-text("Ik snap de munten niet"):has-text("NeonVos (H1A)")'); await d.click('.fb-item [data-act=klaar]'); await d.waitForSelector('.fb-lijst .empty'); assert.equal(sql('select klaar from public.feedback'), 't');
+  await d.click('[data-klaar="1"]'); await d.click('[data-act=weg]'); await d.click('[data-act=weg]'); await d.waitForSelector('.fb-lijst .empty'); assert.equal(sql('select count(*) from public.feedback'), '0'); stap('feedback van leerling naar docent, afvinken en verwijderen');
 
   // ---------- docent ziet het, en kan uitloggen
   await d.click('a[href="#inbox"]'); await d.selectOption('[data-f=cls]', { label: 'H1A' }); await d.waitForSelector('.adm-needs li b'); assert.equal(await d.locator('.adm-main img[src="x"]').count(), 0); stap('exit-ticket met HTML erin is onschadelijk bij de docent');

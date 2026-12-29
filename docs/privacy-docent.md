@@ -15,6 +15,7 @@
 | Duels: twee schuilnamen en twee scores | Samen spelen. Na een dag gewist |
 | Dagmissies van vandaag | Elke dag drie nieuwe doelen. Alleen de laatste dag blijft staan |
 | Logboek van beheeracties (tijd, soort actie, klas of schuilnaam) | Nagaan wat er in het beheer is gebeurd |
+| Feedback over het platform: soort, tekst (hooguit 500 tekens), pagina, soort apparaat, en bij een ingelogde leerling de schuilnaam | Het platform gericht verbeteren. Na een jaar gewist, of eerder als je de feedback of de leerling verwijdert |
 | Exit-tickets (score 1–5, twee korte tekstregels) | Lesevaluatie |
 
 Niet opgeslagen: echte namen, e-mailadressen, geboortedata, foto's, trackers of advertenties. Om het raden van codes af te remmen, bewaart de database bij een foute code een tijdstip en een hash van het netwerkadres met een dagzout. Die rijen worden na een uur verwijderd.
@@ -22,6 +23,10 @@ Niet opgeslagen: echte namen, e-mailadressen, geboortedata, foto's, trackers of 
 ## Meekijken tijdens de les
 
 Het lesoverzicht laat zien waar een leerling is, niet wat die typt, aanklikt of fout doet. Het werkt alleen op dit platform; andere tabbladen of programma's zijn niet zichtbaar. Leerlingen zien bovenin de knop *Hulp vragen* zolang het aanstaat, en de privacy-uitleg vertelt erover. "Loopt misschien vast" is een signaal om even langs te lopen, geen beoordeling. Leg dit voor aan de FG of privacycoördinator als dat op jullie school gebruikelijk is, want het is meer dan de vaste lijst met voortgang.
+
+## Feedback in een vrij tekstveld
+
+In een vrij tekstveld kan een leerling toch iets persoonlijks typen. Het venster vraagt daarom om geen namen te gebruiken en zegt dat de docent de schuilnaam ziet. De database haalt e-mailadressen en telefoonnummers uit de tekst voordat die wordt opgeslagen. Namen herkent de computer niet betrouwbaar. Zie je er een, verwijder dan die feedback in het tabblad *Feedback*. Wie niet is ingelogd, stuurt feedback zonder afzender. Er wordt dan ook geen netwerkadres bewaard. Een leerling ziet de eigen feedback terug bij *Privacy*.
 
 ## Inloggen: code met twee plaatjes
 

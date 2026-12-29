@@ -13,11 +13,14 @@
 //   leerdoelen    ids uit js/data/leerdoelen.js (minimaal 1)
 //   hobbys        ids uit js/data/hobbys.js
 //   wensen        ids uit js/data/leerwensen.js
+//   werelden      true = het spel gebruikt eigen inhoud per hobby uit js/data/werelden.js
 //   niveaus       welke van 'starter' | 'pro' | 'master' | 'eindeloos' de module ondersteunt
 //   minuten       richttijd voor één ronde
 //   geluid        true als de module audio of video gebruikt (wordt gedempt door het geluidsslot)
 //   status        'gepland' | 'beta' | 'live'
 //   bestand       pad vanaf /js/modules/ (alleen nodig zodra status niet 'gepland' is)
+
+import { HOBBYS } from './hobbys.js';
 
 export const NIVEAUS = [
   { id: 'starter',   label: 'Starter' },
@@ -25,6 +28,8 @@ export const NIVEAUS = [
   { id: 'master',    label: 'Master' },
   { id: 'eindeloos', label: 'Eindeloos' },
 ];
+
+const ALLE = HOBBYS.map((h) => h.id);
 
 export const MODULES = [
   {
@@ -65,7 +70,7 @@ export const MODULES = [
     jijLeert: ['Bestanden ordenen in mappen', 'Namen geven waar je later nog iets aan hebt', 'Snel zoeken, filteren en sorteren'],
     leerdoelen: ['21A-3', '21B-1', '21C-2'],
     hobbys: ['gamen', 'muziek', 'creatief'],
-    wensen: ['computer'],
+    wensen: ['computer', 'leren'],
     niveaus: ['starter', 'pro', 'master', 'eindeloos'],
     minuten: 10,
     geluid: false,
@@ -213,7 +218,7 @@ export const MODULES = [
     pitch: 'Een foto van Sam gaat rond en het gaat hard. Wie spreek je aan, en wie heeft jou nodig?',
     type: 'simulatie',
     jijLeert: ['Hoe snel een foto rondgaat', 'Wat jij kunt doen als omstander', 'Waarom een bot niet alles snapt'],
-    leerdoelen: ['23B-1', '23A-5', '23A-1'],
+    leerdoelen: ['23B-1', '23A-5', '23A-1', '23B-3'],
     hobbys: ['gamen', 'dans', 'voetbal', 'balsport'],
     wensen: ['apps', 'nepnieuws'],
     niveaus: ['starter', 'pro', 'master', 'eindeloos'],
@@ -290,7 +295,7 @@ export const MODULES = [
     jijLeert: ['Een poster maken die opvalt en duidelijk is', 'Nadenken over wie je wilt bereiken', 'Testen wat werkt met een A/B-test'],
     leerdoelen: ['23C-1', '22A-1'],
     hobbys: ['creatief', 'mode', 'paarden', 'balsport'],
-    wensen: ['presenteren', 'animeren', 'website'],
+    wensen: ['presenteren', 'animeren', 'website', 'bedrijf'],
     niveaus: ['starter', 'pro', 'master', 'eindeloos'],
     minuten: 15,
     geluid: false,
@@ -326,6 +331,70 @@ export const MODULES = [
     geluid: false,
     status: 'live',
     icoon: 'binary',
+  },
+  {
+    id: 'plan-de-move',
+    titel: 'Plan de Move',
+    pitch: 'Een salto, een vlog of een visdag: alles is een algoritme. Bouw het schema van jouw hobby en vind de stap waar het misgaat.',
+    type: 'puzzel',
+    jijLeert: ['Een grote taak opdelen in kleine stappen', 'Een stroomschema tekenen met een vraag en een lus', 'De fout vinden in het plan van een ander'],
+    leerdoelen: ['22B-1', '22B-2', '22B-3', '22A-6'],
+    hobbys: ALLE,
+    wensen: ['programmeren', 'game-maken', 'leren'],
+    werelden: true,
+    niveaus: ['starter', 'pro', 'master', 'eindeloos'],
+    minuten: 10,
+    geluid: false,
+    status: 'live',
+    icoon: 'list-ordered',
+  },
+  {
+    id: 'meetcoach',
+    titel: 'Meetcoach',
+    pitch: 'Jij krijgt de cijfers van je eigen hobby. Vis de meetfout eruit, voorspel wat er komt en ontmasker een oneerlijke poll.',
+    type: 'simulatie',
+    jijLeert: ['Een rare meting herkennen in een grafiek', 'Voorspellen met gegevens, en weten hoe onzeker dat is', 'Zien wie er in een poll ontbreekt'],
+    leerdoelen: ['21C-1', '21C-2', '21C-4', '21B-5'],
+    hobbys: ALLE,
+    wensen: ['computer', 'nepnieuws', 'leren'],
+    werelden: true,
+    niveaus: ['starter', 'pro', 'master', 'eindeloos'],
+    minuten: 10,
+    geluid: false,
+    status: 'live',
+    icoon: 'radar',
+  },
+  {
+    id: 'webshop-baas',
+    titel: 'Webshopbaas',
+    pitch: 'Open een webshop voor jouw hobby. Kies je prijs, je reclame en hoeveel je van klanten wilt weten. Wie te gretig is, raakt ze kwijt.',
+    type: 'simulatie',
+    jijLeert: ['Hoe een webshop geld verdient en gegevens gebruikt', 'Trucs herkennen waarmee sites jou laten kopen', 'Waarom vertrouwen meer oplevert dan een slimme truc'],
+    leerdoelen: ['21C-3', '21C-4', '23A-1', '23A-4', '21A-4', '23C-4', '21B-4', '23B-2', '23B-5'],
+    hobbys: ALLE,
+    wensen: ['bedrijf', 'website', 'apps'],
+    werelden: true,
+    niveaus: ['starter', 'pro', 'master', 'eindeloos'],
+    minuten: 12,
+    geluid: false,
+    status: 'live',
+    icoon: 'coins',
+  },
+  {
+    id: 'focus-modus',
+    titel: 'Focusmodus',
+    pitch: 'Morgen heb je een toets en je telefoon blijft trillen. Stel hem slim in, haal je avond en vergeet je vrienden niet.',
+    type: 'simulatie',
+    jijLeert: ['Hoe meldingen jouw aandacht pakken', 'Je telefoon zo instellen dat jij de baas bent', 'Rustig blijven door werk en pauze te plannen'],
+    leerdoelen: ['23B-1', '23B-2', '23B-3', '21B-4'],
+    hobbys: ALLE,
+    wensen: ['leren', 'apps'],
+    werelden: true,
+    niveaus: ['starter', 'pro', 'master', 'eindeloos'],
+    minuten: 8,
+    geluid: false,
+    status: 'live',
+    icoon: 'volume-x',
   },
 ];
 
