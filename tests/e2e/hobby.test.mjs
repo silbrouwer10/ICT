@@ -8,9 +8,9 @@ import { WERELDEN } from '../../js/data/werelden.js';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
 const site = await serve(); const browser = await chromium.launch(); const fouten = []; const deel = process.argv[2];
-const c = await browser.newContext({ viewport: { width: 1280, height: 900 }, acceptDownloads: true });
-await c.route((u) => u.hostname !== 'localhost', (r) => r.abort());
-const nieuw = async () => { const p = await c.newPage(); p.setDefaultTimeout(45000); await p.addLocatorHandler(p.locator('.lvlup'), async (l) => { await l.locator('button').last().click(); }); p.on('pageerror', (e) => fouten.push(`${p.url()}: ${e.message}`)); p.on('console', (m) => { if (m.type() === 'error' && !/ERR_FAILED/.test(m.text())) fouten.push(`${p.url()}: ${m.text()}`); }); return p; };
+const context = async (extra) => { const x = await browser.newContext({ viewport: { width: 1280, height: 900 }, acceptDownloads: true, ...extra }); await x.route((u) => u.hostname !== 'localhost', (r) => r.abort()); return x; };
+const c = await context();
+const nieuw = async (x = c) => { const p = await x.newPage(); p.setDefaultTimeout(45000); await p.addLocatorHandler(p.locator('.lvlup'), async (l) => { await l.locator('button').last().click(); }); p.on('pageerror', (e) => fouten.push(`${p.url()}: ${e.message}`)); p.on('console', (m) => { if (m.type() === 'error' && !/ERR_FAILED/.test(m.text())) fouten.push(`${p.url()}: ${m.text()}`); }); return p; };
 const foto = (p, n) => (process.env.SHOTS ? p.screenshot({ path: `${process.env.SHOTS}/${n}.png`, fullPage: true }) : null);
 const speel = async (p, id, lvl) => { await p.goto(`${site.url}#/module/${id}?niveau=${lvl}`); await p.click(`[data-level="${lvl}"]`); };
 const klaar = async (p, sterren) => { await p.waitForSelector('.gk-done'); assert.equal(await p.locator('.gk-done__stars .on').count(), sterren, `${p.url()}: ${await p.textContent('.gk-done')}`); };
@@ -62,16 +62,17 @@ try {
     for (let d = 0; d < dagen; d += 1) { await zet(q.locator('.wb-prijs input'), min * (lvl === 'master' ? 2.25 : [2.1, 2.25, 2.4, 2.55, 2.2, 2.3][d])); if (await q.locator('[data-lek=meld]').count()) await q.click('[data-lek=meld]'); await q.click('[data-act=open]'); if (lvl === 'master' && d === 3) { await q.waitForSelector('[data-lek=meld]'); await foto(q, 'shop-lek'); await q.click('[data-lek=meld]'); } }
     await foto(q, `shop-${lvl}`); await klaar(q, 3); await q.close(); console.log(`ok  webshop-baas ${lvl}`);
   };
-  // Een avond duurt 80 tellen. We zetten de klok van de browser sneller.
+  // Een avond duurt 80 tellen. We zetten de klok van de browser sneller. Die klok geldt voor een hele context,
+  // dus elke avond krijgt een eigen context. Anders zitten twee tests elkaar in de weg.
   const focus = async (lvl) => {
-    const q = await nieuw(); await q.clock.install(); await speel(q, 'focus-modus', lvl); await q.waitForSelector('.fm-apps');
+    const eigen = await context({ storageState: await c.storageState() }); const q = await nieuw(eigen); await q.clock.install(); await speel(q, 'focus-modus', lvl); await q.waitForSelector('.fm-apps');
     for (const a of await q.locator('[data-app]').all()) { await a.click(); await q.clock.runFor(2000); }
     for (let i = 0; i < 400 && !(await q.locator('.gk-done').count()); i += 1) {
       const bel = q.locator('.fm-m', { hasText: 'Bel' }).locator('[data-doe=open]'); const bezig = await q.locator('.fm.is-weg').count();
       if (!bezig) { if (await bel.count()) await bel.first().click(); else if (Number(await q.textContent('[data-en]')) < 40) await q.click('[data-act=pauze]'); else { const uit = q.locator('[data-app][aria-pressed=false]'); if (await uit.count()) await uit.first().click(); else { const onzin = q.locator('.fm-m', { hasText: 'Kijk' }).locator('[data-doe=weg]'); if (await onzin.count()) await onzin.first().click(); } } }
       if (i === 40) await foto(q, `focus-${lvl}`); await q.clock.runFor(400);
     }
-    await klaar(q, 3); await q.close(); console.log(`ok  focus-modus ${lvl}`);
+    await klaar(q, 3); await eigen.close(); console.log(`ok  focus-modus ${lvl}`);
   };
   const bewaar = async (q, knop, naam) => { const [d] = await Promise.all([q.waitForEvent('download'), q.click(knop)]); assert.equal(d.suggestedFilename(), naam); return readFile(await d.path(), 'utf8').catch(() => ''); };
   const uitd = (q, n) => q.waitForFunction((x) => document.querySelectorAll('.uitd__k.is-ok').length >= x, n);
