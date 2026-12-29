@@ -23,6 +23,7 @@ De site draait **live op Supabase**. Op `http://localhost` staat hij in een oefe
 | Inloggen in één stap: eigen code van 3 cijfers en twee plaatjes, daarna "Ben jij dit?" | Les: les starten, pauzeknop "Kijk op het bord" voor één klas of alle klassen, en zien wie waar is, op één scherm |
 | Startscherm met "dit kun je nu doen" en een menu met vier knoppen: Start, Spellen (ook Duel en Arcade), Missies en Maken. Tijdens een les staat alleen de les op Start | Geluid en video met één schakelaar (geluidsslot en Thuis-modus samen) |
 | Mijn figuur, via je figuur rechtsboven: figuren, skins, extra's en achtergronden (geen mensen), vrij per level of uit een lootbox | De volgende les staat klaar. Met één klik naar het exit-ticket |
+| Links van de docent verschijnen meteen in beeld en staan daarna bovenin | Deel een link met één klas of alle klassen: een site of een onderdeel van het platform |
 | Munten (1 per XP, 25 per exit-ticket) en lootboxes met open kansen | Klassen en schuilnamen beheren, ook in bulk of gegenereerd; codes zien, nieuwe code, inlogkaartjes printen; blokkeren, heractiveren, archiveren |
 | 30 lessen voor het hele jaar, met extra uitdagingen na elke les | In de les: live overzicht van wie waar is, wie vastloopt en wie hulp vraagt |
 | Voor jou: kies uit 36 hobby's en 11 leerwensen, en zie meteen welke spellen, missies en makers erbij horen (de keuze blijft op het apparaat) | |
@@ -48,7 +49,7 @@ In de **oefenmodus** op localhost staat alles in de browser van één apparaat. 
 ## Supabase koppelen (gratis, voor live klasbeheer)
 
 1. Maak een project op [supabase.com](https://supabase.com) in een **EU-regio**.
-2. Open **SQL Editor**, plak de inhoud van `supabase/schema.sql` en voer uit. Na een update van de site draai je het opnieuw; bestaande gegevens blijven staan.
+2. Open **SQL Editor**, plak de inhoud van `supabase/schema.sql` en voer uit. Doe daarna hetzelfde met `supabase/links.sql` (links delen met de klas). Na een update van de site draai je het opnieuw; bestaande gegevens blijven staan.
 3. Maak onder **Authentication → Users** een account voor jezelf aan (e-mail + wachtwoord) en voer daarna in de SQL Editor uit:
    ```sql
    insert into public.teachers (user_id, display_name)

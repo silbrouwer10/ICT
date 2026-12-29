@@ -157,6 +157,7 @@ export async function createAdapter(config) {
     async duelStop() { await rpc('student_duel_stop', { p_token: token() }).catch(() => {}); },
     async daily() { try { return await rpc('student_daily', { p_token: token() }); } catch { return null; } },
     async here({ plek, niveau = null, hulp = null }) { return rpc('student_here', { p_token: token(), p_plek: plek, p_niveau: niveau, p_hulp: hulp }); },
+    async myLinks() { return rpc('student_links', { p_token: token() }); },
     async classStars() { return rpc('student_class_stars', { p_token: token() }); },
     async saveLessonStep({ lessonId, step, done = [] }) {
       return opslaan('student_lesson_step', { p_token: token(), p_lesson: lessonId, p_step: step, p_done: done });
@@ -308,6 +309,18 @@ export async function createAdapter(config) {
       const [{ id: _id, goal: _doel, follow_until: _volg, ...globaal } = {}] = must(await sb.from('classroom_state').select('*').is('class_id', null));
       must(await sb.from('classroom_state').insert({ ...globaal, ...row, class_id: classId }));
     },
+    async listLinks() {
+      const rows = must(await sb.from('shared_links').select('*').order('created_at', { ascending: false }).limit(200));
+      return rows.map((r) => ({ id: r.id, classId: r.class_id, url: r.url, titel: r.titel, tot: r.tot, at: r.created_at }));
+    },
+    async shareLink({ classId = null, url, titel, tot = null }) {
+      const { id } = must(await sb.from('shared_links').insert({ class_id: classId, url, titel, tot }).select('id').single());
+      // Dezelfde link stond er al voor deze klas? De nieuwe komt ervoor in de plaats.
+      const q = sb.from('shared_links').delete().eq('url', url).neq('id', id);
+      must(await (classId ? q.eq('class_id', classId) : q.is('class_id', null)));
+    },
+    async endLink(id) { must(await sb.from('shared_links').update({ tot: new Date().toISOString() }).eq('id', id)); },
+    async deleteLinks(ids) { must(await sb.from('shared_links').delete().in('id', ids)); },
     async pollVotes(classId, pollId) {
       let q = sb.from('poll_votes').select('waarde').eq('poll_id', pollId);
       if (classId) q = q.eq('class_id', classId);

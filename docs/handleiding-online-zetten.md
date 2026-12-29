@@ -28,7 +28,7 @@ Reken op 15 minuten voor A en 20 minuten voor B.
 
 ### 2. Tabellen en beveiliging installeren
 1. Open in Supabase *SQL Editor → New query*.
-2. Plak de volledige inhoud van [`supabase/schema.sql`](../supabase/schema.sql) en klik op *Run*.
+2. Plak de volledige inhoud van [`supabase/schema.sql`](../supabase/schema.sql) en klik op *Run*. Doe daarna hetzelfde met [`supabase/links.sql`](../supabase/links.sql), voor het delen van links met de klas.
 3. Je ziet "Success". Het script kun je later opnieuw draaien bij een update; bestaande gegevens blijven staan.
 
 

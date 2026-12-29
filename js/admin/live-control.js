@@ -1,9 +1,10 @@
-// Les: alles wat je tijdens de les nodig hebt op één scherm. Les starten, "Kijk op het bord", geluid en
+// Les: alles wat je tijdens de les nodig hebt op één scherm. Les starten, "Kijk op het bord", geluid, link delen en
 // zien wie waar is. Wat je minder vaak gebruikt (speeltijd, duels, stelling, klasdoel) zit onder "Meer".
 import { icon } from '../core/icons.js';
 import { esc, guard } from '../core/ui.js';
 import { store } from '../core/store.js';
 import { LESSEN } from '../data/lessen/index.js';
+import { maakDeelLink } from './deel-link.js';
 import { maakSamen } from './samen.js';
 import { renderLesoverzicht } from './lesoverzicht.js';
 import { startKlas, onthoudKlas } from './klaskeuze.js';
@@ -60,6 +61,7 @@ export async function renderLive(root, sync, toast) {
         <p class="adm-muted">Leerlingen gaan daarna precies verder waar ze waren.</p>
       </section>
     </div>
+    <section class="adm-card adm-deel"></section>
     <div class="adm-wie"></div>
     <details class="adm-meer">
       <summary>${icon('chevron-right', { size: 20 })} <b>Meer voor in de les</b> <span>Speeltijd, duels, stelling en klasdoel</span></summary>
@@ -83,6 +85,8 @@ export async function renderLive(root, sync, toast) {
   const $ = (s) => root.querySelector(s);
   const samen = maakSamen($('.adm-samen'), sync, toast, { scope: () => scope, state: () => state, set: (p, m) => set(p, m) });
 
+  const deel = maakDeelLink($('.adm-deel'), sync, toast, { scope: () => scope, state: () => state, classes });
+
   const paint = () => {
     const paused = Boolean(state.paused); const les = LESSEN.find((l) => l.id === state.activeLesson); const exit = state.lessonPhase === 'exit';
     $('[data-pill="pause"]').hidden = !paused;
@@ -99,6 +103,7 @@ export async function renderLive(root, sync, toast) {
       b.innerHTML = exit ? 'Terug naar de les' : `${icon('clipboard-check', { size: 20 })} Naar het exit-ticket`;
     }
     paintArcade();
+    deel.verf();
     $('.adm-samen').hidden = !state.samen;
     if (state.samen) samen.verf();
   };

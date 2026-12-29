@@ -1171,6 +1171,8 @@ revoke execute on all functions in schema public from public, anon, authenticate
 alter default privileges in schema public revoke all on tables from anon, authenticated;
 alter default privileges in schema public revoke all on sequences from anon, authenticated;
 alter default privileges in schema public revoke execute on functions from public, anon, authenticated;
+-- Links delen staat in supabase/links.sql. Is dat al gedraaid, zet dan de rechten daarvan weer goed.
+do $$ begin if to_regprocedure('public._links_rechten()') is not null then perform public._links_rechten(); end if; end $$;
 
 grant select on public.classroom_state, public.items to anon, authenticated;
 grant select on public.teachers, public.audit_log to authenticated;
