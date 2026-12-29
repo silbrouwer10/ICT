@@ -58,9 +58,9 @@ for (const l of LESSEN) {
   });
   // Links binnen het platform (web-missies, maaklab, extra uitdagingen) moeten ergens uitkomen.
   for (const naar of [...les.stappen.map((st) => st.link?.url), ...(les.extra || []).map((x) => x.naar)].filter((u) => u?.startsWith('#'))) {
-    const [, soort, id] = naar.match(/^#\/([a-z]+)(?:\/([a-z0-9-]+))?$/) || [];
+    const [, soort, id] = naar.match(/^#\/([a-z-]+)(?:\/([a-z0-9-]+))?$/) || [];
     const lijst = { module: MODULES, missie: MISSIES, maken: MAKERS, film: VIDEOS }[soort];
-    if (!soort || (id ? !lijst?.some((x) => x.id === id) : !['duel', 'ik', 'spellen', 'ontdek', 'maken'].includes(soort))) e(`link ${naar} bestaat niet`);
+    if (!soort || (id ? !lijst?.some((x) => x.id === id) : !['duel', 'ik', 'spellen', 'ontdek', 'maken', 'voor-jou'].includes(soort))) e(`link ${naar} bestaat niet`);
   }
   les.stappen.forEach((st, i) => { if (st.type === 'sorteer' && new Set(st.juisteVolgorde).size !== st.stappen.length) e(`stap ${i + 1}: juisteVolgorde klopt niet`); if (st.type === 'bakjes' && st.items.some((x) => !st.bakken[x.bak])) e(`stap ${i + 1}: kaartje in een vak dat niet bestaat`); });
   if (!les.exit?.leerkeuzes?.length) e('exit.leerkeuzes ontbreekt');
@@ -75,6 +75,7 @@ for (const [soort, lijst] of [['missie', MISSIES], ['maker', MAKERS], ['film', V
     if (!x.leerdoelen?.length) e('minimaal één leerdoel nodig');
     x.leerdoelen?.forEach((id) => leerdoelById.has(id) || e(`onbekend leerdoel "${id}"`));
     x.hobbys?.forEach((id) => hobbyById.has(id) || e(`onbekende hobby "${id}"`));
+    x.wensen?.forEach((id) => wensById.has(id) || e(`onbekende wens "${id}"`));
     if (soort === 'missie' && !/^https:\/\//.test(x.url)) e('url moet met https beginnen');
     if (soort === 'film' && !/^[\w-]{11}$/.test(x.youtubeId)) e('youtubeId klopt niet');
     if (soort === 'maker' && !existsSync(`${root}js/makers/${x.id}.js`)) e('bestand ontbreekt in js/makers/');
@@ -101,9 +102,27 @@ const { PLAATJES } = await import('../js/core/plaatjes.js');
 const inSql = readFileSync(`${root}supabase/schema.sql`, 'utf8').match(/w text\[\] := array\[([^\]]+)\]/)?.[1].replace(/'/g, '').split(',') || [];
 if (inSql.join() !== PLAATJES.map((p) => p.id).join()) errors.push('plaatjes.js en _new_symbols() in schema.sql zijn niet gelijk');
 
+// Elke losse hobby heeft complete eigen inhoud, en er is overal genoeg te doen.
+const { WERELDEN } = await import('../js/data/werelden.js');
+const { voorHobby, voorWens, voorLeerdoel, MINIMUM } = await import('../js/core/aanbod.js');
+const wids = new Set();
+for (const w of WERELDEN) {
+  const e = (msg) => errors.push(`hobby ${w.id}: ${msg}`);
+  if (!/^[a-z0-9-]{2,30}$/.test(w.id) || wids.has(w.id)) e('id is ongeldig of dubbel'); wids.add(w.id);
+  if (!hobbyById.has(w.groep)) e(`onbekende groep "${w.groep}"`);
+  if (!w.label || !w.ding || !w.plan?.t || w.plan.voor?.length !== 3 || ['vraag', 'ja', 'nee', 'na', 'tot'].some((k) => !w.plan[k]) || !w.meet?.wat || !w.meet.eenheid || w.shop?.length !== 3 || w.app?.length !== 2) e('inhoud is niet compleet (plan, meet, shop, app, ding)');
+  const { eigen, rest } = voorHobby(w.id); const missies = rest.filter((x) => x.soort === 'missie').length;
+  if (eigen.length < MINIMUM.hobbyEigen) e(`maar ${eigen.length} items met eigen inhoud, minimaal ${MINIMUM.hobbyEigen}`);
+  if (missies < MINIMUM.hobbyMissies) e(`maar ${missies} missies, minimaal ${MINIMUM.hobbyMissies}`);
+}
+for (const id of hobbyById.keys()) if (!WERELDEN.some((w) => w.groep === id)) errors.push(`hobbygroep ${id}: geen enkele hobby in werelden.js`);
+for (const id of wensById.keys()) { const n = voorWens(id).length; if (n < MINIMUM.wens) errors.push(`wens ${id}: maar ${n} items, minimaal ${MINIMUM.wens}`); }
+for (const id of leerdoelById.keys()) { const n = voorLeerdoel(id).length; if (n < MINIMUM.leerdoel) errors.push(`leerdoel ${id}: maar ${n} items, minimaal ${MINIMUM.leerdoel}`); }
+
 if (errors.length) {
   console.error(`Module-register: ${errors.length} fout(en)\n - ${errors.join('\n - ')}`);
   process.exit(1);
 }
-const doelen = new Set([...MODULES.flatMap((m) => m.leerdoelen), '23B-5']); // 23B-5: beroepenkaarten bij elk spel
-console.log(`Module-register OK: ${MODULES.length} modules, ${doelen.size} van ${leerdoelById.size} leerdoelen gedekt. ${LESSEN.length} lessen in orde.`);
+const laagste = (l) => Math.min(...l);
+console.log(`Module-register OK: ${MODULES.length} modules, ${MAKERS.length} makers, ${MISSIES.length} missies, ${VIDEOS.length} films. ${LESSEN.length} lessen in orde.`);
+console.log(`Aanbod: ${WERELDEN.length} hobby's met minstens ${laagste(WERELDEN.map((w) => { const h = voorHobby(w.id); return h.eigen.length + h.rest.length; }))} items, ${wensById.size} wensen met minstens ${laagste([...wensById.keys()].map((id) => voorWens(id).length))}, ${leerdoelById.size} leerdoelen met minstens ${laagste([...leerdoelById.keys()].map((id) => voorLeerdoel(id).length))}.`);

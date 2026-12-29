@@ -13,6 +13,7 @@ import { icon } from '../core/icons.js';
 import { esc } from '../core/ui.js';
 import { DAGMISSIES } from '../data/dagmissies.js';
 import { refresh } from '../core/session.js';
+import { voorkeur, wereldById, dingSVG } from '../core/voorkeur.js';
 import { feedback } from '../core/feedback.js';
 
 const playable = () => MODULES.filter((m) => m.status !== 'gepland');
@@ -111,6 +112,12 @@ async function toonDagmissies(vak) {
   if (d.verdiend) { feedback.coach(`Dagmissie gehaald: ${d.verdiend} XP en munten erbij.`, { type: 'goed', ms: 6000 }); refresh(); }
 }
 
+/** Wegwijzer naar "Voor jou". Nog niets gekozen? Dan vragen we ernaar. */
+function voorJou() {
+  const w = voorkeur().hobbys.map((id) => wereldById.get(id));
+  return `<a class="duel-banner" href="#/voor-jou">${w.length ? dingSVG(w[0].id, 44) : icon('sparkles', { size: 28 })}<span><b>${w.length ? 'Voor jou uitgezocht' : 'Wat vind jij leuk?'}</b><small>${w.length ? `Spellen, missies en makers over ${esc(w.map((x) => x.label.toLowerCase()).join(', '))}` : 'Kies je hobby en wat je wilt leren. Dan zoeken wij de spellen erbij.'}</small></span>${icon('arrow-right', { size: 22 })}</a>`;
+}
+
 export function renderHome(root, student) {
   const lv = levelInfo(student.xp);
   const stars = (student.progress || []).reduce((s, p) => s + (p.stars || 0), 0);
@@ -146,6 +153,7 @@ export function renderHome(root, student) {
     ${nowCard(student)}
     <section class="dag" hidden></section>
     <section class="doel" hidden></section>
+    ${voorJou()}
     ${moreGames(student)}`;
 
   toonDagmissies(root.querySelector('.dag'));

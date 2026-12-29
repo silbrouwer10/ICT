@@ -19,6 +19,7 @@ import { renderKluis } from './views/kluis.js';
 import { renderLootbox } from './views/lootbox.js';
 import { renderExitTicket } from './views/exit-ticket.js';
 import { renderLesson } from './views/lesson.js';
+import { renderVoorJou } from './views/voorjou.js';
 import { renderPrivacy } from './views/privacy.js';
 import { renderOntdek } from './views/ontdek.js';
 import { renderMissie, renderFilm } from './views/missie.js';
@@ -46,7 +47,7 @@ let currentPath = '';
 // ---------------------------------------------------------------- topbar en dock
 const dock = document.getElementById('dock');
 const DOCK = [
-  { path: '/', label: 'Start', ic: 'house', match: /^#\/?(hub)?$/ },
+  { path: '/', label: 'Start', ic: 'house', match: /^#\/?(hub|voor-jou)?$/ },
   { path: '/spellen', label: 'Spellen', ic: 'gamepad-2', match: /^#\/(spellen|duel|module\/)/ },
   { path: '/ontdek', label: 'Ontdek', ic: 'compass', match: /^#\/(ontdek|missie|film)/ },
   { path: '/maken', label: 'Maken', ic: 'pencil', match: /^#\/maken/ },
@@ -83,6 +84,7 @@ function paintTopbar() {
         <button type="button" class="avatar-chip" data-act="menu" aria-expanded="false" aria-haspopup="true">${avatarSVG(s.avatar, { size: 36 })}<span>${esc(s.pseudonym)}</span></button>
         <div class="me-menu__pop" role="menu" hidden>
           <a role="menuitem" href="#/ik">${icon('trophy', { size: 18 })} Prestaties</a>
+          <a role="menuitem" href="#/voor-jou">${icon('sparkles', { size: 18 })} Voor jou</a>
           <a role="menuitem" href="#/stijl">${icon('palette', { size: 18 })} Mijn stijl</a>
           <a role="menuitem" href="#/privacy">${icon('shield-check', { size: 18 })} Privacy</a>
           <button type="button" role="menuitem" data-act="logout" class="me-menu__out">${icon('log-out', { size: 18 })} Uitloggen</button>
@@ -113,14 +115,19 @@ actions.addEventListener('click', async (e) => {
 addEventListener('hashchange', paintDock);
 
 // ---------------------------------------------------------------- routes
+let beurt = 0;
 function page(render, { auth = true } = {}) {
   return async (params) => {
+    const deze = ++beurt;
     if (cleanup) { try { await cleanup(); } catch { /* opruimen mag niet blokkeren */ } cleanup = null; }
+    if (deze !== beurt) return;
     if (auth && !currentStudent()) { go('/login'); return; }
     if (!auth && render === renderLogin && currentStudent()) { go('/'); return; }
     currentPath = location.hash;
     view.classList.remove('view-enter'); void view.offsetWidth; view.classList.add('view-enter');
-    cleanup = (await render(view, ...Object.values(params))) || null;
+    const opruimen = (await render(view, ...Object.values(params))) || null;
+    if (deze !== beurt) { opruimen?.(); return; } // intussen naar een ander scherm gegaan
+    cleanup = opruimen;
     // Heeft het scherm zelf al iets gekozen (zoals het codeveld bij inloggen)? Laat de focus dan staan.
     if (!view.contains(document.activeElement) || document.activeElement === view) view.focus({ preventScroll: true });
     scrollTo({ top: 0 });
@@ -133,6 +140,7 @@ route('/login', page(renderLogin, { auth: false }));
 route('/privacy', page(renderPrivacy, { auth: false }));
 route('/hub', home);
 route('/spellen', page((root) => renderSpeelhal(root, currentStudent())));
+route('/voor-jou', page((root) => renderVoorJou(root, currentStudent())));
 route('/ik', page((root) => renderIk(root, currentStudent())));
 route('/module/:id', page(renderModule));
 route('/kluis', page(renderKluis));
